@@ -423,7 +423,7 @@
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <button class="btn-primary btn-sm" onclick="enableAlerts()">
               <svg class="ico"><use href="#i-bell"></use></svg>
-              <span>Sound & Alerts</span>
+              <span>Sound &amp; Alerts</span>
             </button>
             <button class="btn-dark btn-sm" onclick="logout()">
               <svg class="ico"><use href="#i-logout"></use></svg>
@@ -775,6 +775,19 @@
           <option value="Floor 5">Floor 5</option>
         </select>
 
+        <label for="newZoneRadius">Custom Zone Radius (Meters — Optional)</label>
+        <input id="newZoneRadius" type="number" min="1" step="1" placeholder="Leave blank for floor default (e.g. 5 or 20)" />
+
+        <label>Custom Zone Anchor Coordinates (Optional)</label>
+        <div class="coord-row">
+          <div>
+            <input id="newZoneLat" type="number" step="any" placeholder="Custom Lat (e.g. 11.5328552)" />
+          </div>
+          <div>
+            <input id="newZoneLng" type="number" step="any" placeholder="Custom Lng (e.g. 104.8254015)" />
+          </div>
+        </div>
+
         <button class="btn-standby" onclick="createUser()">
           <svg class="ico"><use href="#i-check"></use></svg>
           <span>+ Create Account</span>
@@ -814,10 +827,10 @@
         <div id="mainUserControlBox" class="main-admin-box hidden">
           <h2>
             <svg class="ico ico-lg" style="color:#92400e;"><use href="#i-shield"></use></svg>
-            <span>Main Controller: Select User by ID &amp; Schedule</span>
+            <span>Main Controller: Select User by ID, Schedule &amp; Zone</span>
           </h2>
           <div class="small" style="margin-top:0; margin-bottom:8px; color:#78350f;">
-            Only Main can select a user by User ID or Numeric Staff ID to change name, mentor, work days, morning/afternoon shift hours, password, or remove the user.
+            Only Main can select a user by User ID or Numeric Staff ID to change name, mentor, work days, morning/afternoon shift hours, custom zone/radius, password, or remove the user.
           </div>
 
           <label for="selectUserIdDropdown">Select User by ID</label>
@@ -895,6 +908,25 @@
             <option value="Floor 5">Floor 5</option>
           </select>
 
+          <label for="editTargetZoneRadius">Custom Zone Radius (Meters)</label>
+          <input id="editTargetZoneRadius" type="number" min="1" step="1" placeholder="e.g. 5 or 20 (leave blank for floor default)" />
+
+          <label>Custom Zone Anchor Coordinates (Lat &amp; Lng)</label>
+          <div class="coord-row">
+            <div>
+              <input id="editTargetAnchorLat" type="number" step="any" placeholder="Custom Lat (e.g. 11.5328552)" />
+            </div>
+            <div>
+              <input id="editTargetAnchorLng" type="number" step="any" placeholder="Custom Lng (e.g. 104.8254015)" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="setEditorAnchorBtn" class="btn-primary btn-sm" onclick="captureEditorAnchor()">
+              <span>Set Anchor from Current Location</span>
+            </button>
+          </div>
+          <div id="editorGeoStatusText" class="small">Editor anchor: Not captured yet</div>
+
           <div class="btn-row">
             <button class="btn-primary" onclick="mainUpdateSelectedUser()">
               <svg class="ico"><use href="#i-check"></use></svg>
@@ -957,7 +989,7 @@
     const REQUIRED_OUT_OF_ZONE_STRIKES = 2;
     const DAY_NAMES = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
 
-    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)[cite: 1]
+    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)
     const FLOOR_ANCHORS = {
       "Ground Floor": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 20 },
       "Floor 1": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
@@ -1022,6 +1054,31 @@
       }
       const matchedUser = latestUsers.find(u => u.username === personOrUser?.username);
       return normalizeSchedule(matchedUser || personOrUser || {});
+    }
+
+    function getZoneConfigForUser(user, floorName) {
+      const targetFloor = FLOORS.includes(floorName)
+        ? floorName
+        : (FLOORS.includes(user?.floor) ? user.floor : "Ground Floor");
+      const floorCfg = FLOOR_ANCHORS[targetFloor] || { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 };
+
+      const customLat = typeof user?.zoneAnchorLat === "number" && !Number.isNaN(user.zoneAnchorLat)
+        ? user.zoneAnchorLat
+        : null;
+      const customLng = typeof user?.zoneAnchorLng === "number" && !Number.isNaN(user.zoneAnchorLng)
+        ? user.zoneAnchorLng
+        : null;
+      const customRadius = typeof user?.zoneRadiusMeters === "number" && !Number.isNaN(user.zoneRadiusMeters) && user.zoneRadiusMeters > 0
+        ? user.zoneRadiusMeters
+        : null;
+
+      return {
+        lat: customLat !== null ? customLat : floorCfg.lat,
+        lng: customLng !== null ? customLng : floorCfg.lng,
+        radiusMeters: customRadius !== null ? customRadius : floorCfg.radiusMeters,
+        hasCustomZone: customLat !== null && customLng !== null,
+        hasCustomRadius: customRadius !== null
+      };
     }
 
     function timeStrToMins(hhmm) {
@@ -1261,6 +1318,27 @@
       }
     };
 
+    window.captureEditorAnchor = async function () {
+      if (!requireAdmin("set user zone anchor coordinates")) return;
+      const statusEl = document.getElementById("editorGeoStatusText");
+      if (statusEl) statusEl.textContent = "Reading current GPS coordinates for selected user...";
+      try {
+        const pos = await getCurrentPositionPromise();
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        const acc = Math.round(pos.coords.accuracy || 0);
+        document.getElementById("editTargetAnchorLat").value = lat;
+        document.getElementById("editTargetAnchorLng").value = lng;
+        if (statusEl) {
+          statusEl.textContent = `Captured for editor: ${lat}, ${lng} (±${acc}m accuracy) — click Save User & Schedule to save`;
+        }
+      } catch (e) {
+        if (statusEl) {
+          statusEl.textContent = `Could not read location: ${e.message || "Permission denied or unavailable"}`;
+        }
+      }
+    };
+
     window.reportBeaconZoneEvent = async function ({ floor, status = "STANDBY", beaconId = null }) {
       if (!currentUser) return;
       const now = Date.now();
@@ -1343,6 +1421,9 @@
           role: "main",
           department: "Operation",
           floor: "Ground Floor",
+          zoneAnchorLat: null,
+          zoneAnchorLng: null,
+          zoneRadiusMeters: null,
           ...normalizeSchedule({})
         });
       } else {
@@ -1509,8 +1590,12 @@
 
       if (!isMainUser(currentUser)) {
         const assignedFloor = (currentUser.floor && FLOORS.includes(currentUser.floor)) ? currentUser.floor : "Ground Floor";
+        const zCfg = getZoneConfigForUser(currentUser, assignedFloor);
         document.getElementById("floorSelect").value = assignedFloor;
-        window.applyFloorAnchorDefault(assignedFloor);
+        document.getElementById("zoneRadiusMeters").value = String(zCfg.radiusMeters);
+        document.getElementById("zoneAnchorLat").value = zCfg.lat;
+        document.getElementById("zoneAnchorLng").value = zCfg.lng;
+        window.highlightRadiusPreset(zCfg.radiusMeters);
       }
 
       applyEditPermissions();
@@ -1535,14 +1620,17 @@
       }
 
       const floorSelect = document.getElementById("floorSelect");
-      if (isMainUser(currentUser) && qrFloor && FLOORS.includes(qrFloor)) {
-        floorSelect.value = qrFloor;
-      } else if (currentUser.floor && FLOORS.includes(currentUser.floor)) {
-        floorSelect.value = currentUser.floor;
-      } else {
-        floorSelect.value = "Ground Floor";
-      }
-      window.applyFloorAnchorDefault(floorSelect.value);
+      const initialFloor = (isMainUser(currentUser) && qrFloor && FLOORS.includes(qrFloor))
+        ? qrFloor
+        : (currentUser.floor && FLOORS.includes(currentUser.floor))
+          ? currentUser.floor
+          : "Ground Floor";
+      floorSelect.value = initialFloor;
+      const initZone = getZoneConfigForUser(currentUser, initialFloor);
+      document.getElementById("zoneAnchorLat").value = initZone.lat;
+      document.getElementById("zoneAnchorLng").value = initZone.lng;
+      document.getElementById("zoneRadiusMeters").value = String(initZone.radiusMeters);
+      window.highlightRadiusPreset(initZone.radiusMeters);
 
       renderHeaderAndProfile();
 
@@ -1710,6 +1798,13 @@
       const defaultPos = role === "boss" ? getBossCode(department) : role === "main" ? "Main Controller" : "Staff";
       const position = document.getElementById("newPosition").value.trim() || defaultPos;
       const floor = document.getElementById("newFloor").value;
+      const rawNewLat = parseFloat(document.getElementById("newZoneLat").value);
+      const rawNewLng = parseFloat(document.getElementById("newZoneLng").value);
+      const rawNewRad = parseFloat(document.getElementById("newZoneRadius").value);
+      const zoneAnchorLat = !Number.isNaN(rawNewLat) ? rawNewLat : null;
+      const zoneAnchorLng = !Number.isNaN(rawNewLng) ? rawNewLng : null;
+      const zoneRadiusMeters = !Number.isNaN(rawNewRad) && rawNewRad > 0 ? rawNewRad : null;
+
       const sched = normalizeSchedule({
         scheduleDays: readDaysFromContainer("newDaysBox"),
         morningStart: document.getElementById("newMorningStart").value,
@@ -1733,6 +1828,9 @@
         role,
         department,
         floor,
+        zoneAnchorLat,
+        zoneAnchorLng,
+        zoneRadiusMeters,
         ...sched
       });
 
@@ -1742,6 +1840,9 @@
       document.getElementById("newPassword").value = "";
       document.getElementById("newPosition").value = "";
       document.getElementById("newMentor").value = "";
+      document.getElementById("newZoneLat").value = "";
+      document.getElementById("newZoneLng").value = "";
+      document.getElementById("newZoneRadius").value = "";
       alert(`Account created for ${fullName} (User ID: ${username} | ${formatScheduleSummary(sched)})!`);
     };
 
@@ -1923,6 +2024,15 @@
       document.getElementById("editTargetRole").value = isMainUser(matched) ? "main" : (matched.role || "employee");
       document.getElementById("editTargetDept").value = matched.department || "Operation";
       document.getElementById("editTargetFloor").value = FLOORS.includes(matched.floor) ? matched.floor : "Ground Floor";
+      document.getElementById("editTargetZoneRadius").value = matched.zoneRadiusMeters ?? "";
+      document.getElementById("editTargetAnchorLat").value = matched.zoneAnchorLat ?? "";
+      document.getElementById("editTargetAnchorLng").value = matched.zoneAnchorLng ?? "";
+      const editorStatus = document.getElementById("editorGeoStatusText");
+      if (editorStatus) {
+        editorStatus.textContent = (typeof matched.zoneAnchorLat === "number" && typeof matched.zoneAnchorLng === "number")
+          ? `Saved custom anchor: ${matched.zoneAnchorLat}, ${matched.zoneAnchorLng}`
+          : "Editor anchor: Using floor default unless set";
+      }
     }
 
     window.onSelectUserByIdChange = function () {
@@ -1931,7 +2041,7 @@
     };
 
     window.mainUpdateSelectedUser = async function () {
-      if (!requireAdmin("edit users or schedules by ID")) return;
+      if (!requireAdmin("edit users, schedules, or zones by ID")) return;
       const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
       const matched = findUserByAnyId(rawInput);
       const targetId = matched ? matched.username : rawInput;
@@ -1956,6 +2066,13 @@
       const role = targetId === "pheaktra" ? "main" : document.getElementById("editTargetRole").value;
       const department = document.getElementById("editTargetDept").value;
       const floor = document.getElementById("editTargetFloor").value;
+      const rawLat = parseFloat(document.getElementById("editTargetAnchorLat").value);
+      const rawLng = parseFloat(document.getElementById("editTargetAnchorLng").value);
+      const rawRad = parseFloat(document.getElementById("editTargetZoneRadius").value);
+      const zoneAnchorLat = !Number.isNaN(rawLat) ? rawLat : null;
+      const zoneAnchorLng = !Number.isNaN(rawLng) ? rawLng : null;
+      const zoneRadiusMeters = !Number.isNaN(rawRad) && rawRad > 0 ? rawRad : null;
+
       const sched = normalizeSchedule({
         scheduleDays: readDaysFromContainer("editDaysBox"),
         morningStart: document.getElementById("editMorningStart").value,
@@ -1974,12 +2091,25 @@
         role,
         department,
         floor,
+        zoneAnchorLat,
+        zoneAnchorLng,
+        zoneRadiusMeters,
         ...sched,
         password: newPass || existing.password
       });
       const recSnap = await getDoc(doc(db, "standby_records", targetId));
       if (recSnap.exists()) {
-        await updateDoc(doc(db, "standby_records", targetId), { name: fullName, position, mentor, department, floor, ...sched });
+        await updateDoc(doc(db, "standby_records", targetId), {
+          name: fullName,
+          position,
+          mentor,
+          department,
+          floor,
+          zoneAnchorLat,
+          zoneAnchorLng,
+          zoneRadiusMeters,
+          ...sched
+        });
       }
       document.getElementById("editTargetPassword").value = "";
       alert(`Updated user "${targetId}" (${formatScheduleSummary(sched)})!`);
@@ -2201,7 +2331,7 @@
             distanceMeters: dist,
             gpsAccuracyMeters: acc,
             lastHeartbeatAt: Date.now(),
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date(now).toISOString()
           });
         }
       } catch (e) {
@@ -2281,13 +2411,13 @@
         ? (parseInt(document.getElementById("intervalMins").value, 10) || 20)
         : 20;
 
-      const floorCfg = FLOOR_ANCHORS[floor] || { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 };
+      const zCfg = getZoneConfigForUser(currentUser, floor);
       const radiusMeters = isAdmin
-        ? (parseFloat(document.getElementById("zoneRadiusMeters").value) || 5)
-        : floorCfg.radiusMeters;
+        ? (parseFloat(document.getElementById("zoneRadiusMeters").value) || zCfg.radiusMeters)
+        : zCfg.radiusMeters;
 
-      let anchorLat = isAdmin ? parseFloat(document.getElementById("zoneAnchorLat").value) : floorCfg.lat;
-      let anchorLng = isAdmin ? parseFloat(document.getElementById("zoneAnchorLng").value) : floorCfg.lng;
+      let anchorLat = isAdmin ? parseFloat(document.getElementById("zoneAnchorLat").value) : zCfg.lat;
+      let anchorLng = isAdmin ? parseFloat(document.getElementById("zoneAnchorLng").value) : zCfg.lng;
       let lastAccuracyMeters = null;
 
       if (Number.isNaN(anchorLat) || Number.isNaN(anchorLng)) {
@@ -2301,12 +2431,12 @@
             document.getElementById("zoneAnchorLng").value = anchorLng;
             document.getElementById("geoStatusText").textContent = `Anchor auto-set: ${anchorLat}, ${anchorLng} (±${lastAccuracyMeters}m)`;
           } catch (e) {
-            anchorLat = 11.5328552;
-            anchorLng = 104.8254015;
+            anchorLat = zCfg.lat;
+            anchorLng = zCfg.lng;
           }
         } else {
-          anchorLat = 11.5328552;
-          anchorLng = 104.8254015;
+          anchorLat = zCfg.lat;
+          anchorLng = zCfg.lng;
         }
       }
 
@@ -2511,6 +2641,10 @@
         const uPos = u.position || "Staff";
         const uMentor = u.mentor || "Unassigned";
         const uSched = formatScheduleSummary(u);
+        const zCfg = getZoneConfigForUser(u, u.floor || "Ground Floor");
+        const zoneLabel = zCfg.hasCustomZone || zCfg.hasCustomRadius
+          ? `Custom Zone: ${zCfg.lat}, ${zCfg.lng} • Radius: ${zCfg.radiusMeters}m`
+          : `Floor Default Zone: ${zCfg.lat}, ${zCfg.lng} • Radius: ${zCfg.radiusMeters}m`;
         const numId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
         const roleLabel = isMainUser(u) ? "MAIN / ADMIN" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
         const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
@@ -2535,6 +2669,7 @@
             <span class="pos-badge">${uPos}</span>
             <span class="mentor-badge">Mentor: ${uMentor}</span>
             <div class="small" style="margin-top:2px;">Floor: ${u.floor || "Ground Floor"} • Schedule: ${uSched}</div>
+            <div class="small" style="margin-top:2px;">${zoneLabel}</div>
           </div>
           ${actionButtons}`;
         list.appendChild(row);
