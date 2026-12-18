@@ -286,7 +286,7 @@
 
         <div class="input-group">
           <div class="input-icon" aria-hidden="true">👤</div>
-          <input id="loginUsername" type="text" placeholder="User ID / Username (e.g. pheaktra)" autocomplete="username" />
+          <input id="loginUsername" type="text" placeholder="User ID or Staff ID (e.g. pheaktra)" autocomplete="username" />
         </div>
 
         <div class="input-group">
@@ -324,6 +324,7 @@
               <div class="dash-banner-sub">
                 Signed in as <strong id="welcomeUser"></strong>
                 <span id="headerUserId" class="id-chip"></span>
+                <span id="headerStaffId" class="id-chip"></span>
                 <span id="roleBadge" class="role-badge"></span>
                 <span id="headerDeptBadge" class="dept-badge"></span>
                 <span id="headerPosBadge" class="pos-badge"></span>
@@ -365,7 +366,7 @@
 
       <div id="alertBanner" class="alert-banner"></div>
 
-      <!-- NAVIGATION TABS (VISIBLE TO ALL LOGGED-IN USERS SO EVERYONE HAS PROFILE) -->
+      <!-- NAVIGATION TABS -->
       <div id="appTabs" class="tabs">
         <button id="tabMonitor" class="tab-btn active" onclick="switchTab('monitor')">Live 5-Floor Board</button>
         <button id="tabUsers" class="tab-btn" onclick="switchTab('users')">Manage Staff</button>
@@ -374,15 +375,16 @@
         <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">My Profile</button>
       </div>
 
-      <!-- PERSONAL PROFILE VIEW (AVAILABLE TO USER, BOSS, AND MAIN) -->
+      <!-- PERSONAL PROFILE VIEW -->
       <div id="profileSection" class="card hidden">
         <h2>My Profile</h2>
         <div class="small" style="margin-top:0; margin-bottom:12px;">
-          View your account details and update your display name or password.
+          View your account IDs and update your display name, position, or password.
         </div>
 
         <div class="profile-box">
           <div><strong>User ID:</strong> <span id="profileUserId" class="id-chip"></span></div>
+          <div style="margin-top:6px;"><strong>Staff ID:</strong> <span id="profileStaffId" class="id-chip"></span></div>
           <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText"></span></div>
           <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText"></span></div>
           <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText"></span></div>
@@ -470,6 +472,9 @@
         <label for="newUsername">User ID / Username (for login)</label>
         <input id="newUsername" type="text" placeholder="e.g. sokchan" />
 
+        <label for="newStaffId">Staff ID (Additional ID)</label>
+        <input id="newStaffId" type="text" placeholder="e.g. SPS-002" />
+
         <label for="newPassword">Password</label>
         <input id="newPassword" type="text" placeholder="e.g. 1234" />
 
@@ -505,14 +510,17 @@
         <div id="mainUserControlBox" class="main-admin-box hidden">
           <h2>Main Controller: Select User by ID</h2>
           <div class="small" style="margin-top:0; margin-bottom:8px;">
-            Only Main can select a user by ID to change name, reset password, update role/department/floor, or remove the user.
+            Only Main can select a user by User ID or Staff ID to change name, reset password, update IDs/role/department/floor, or remove the user.
           </div>
 
           <label for="selectUserIdDropdown">Select User by ID</label>
           <select id="selectUserIdDropdown" onchange="onSelectUserByIdChange()"></select>
 
-          <label for="editTargetUserId">Selected User ID (or type exact User ID)</label>
-          <input id="editTargetUserId" type="text" placeholder="e.g. sokchan" />
+          <label for="editTargetUserId">Selected User ID (or type exact User ID / Staff ID)</label>
+          <input id="editTargetUserId" type="text" placeholder="e.g. sokchan or SPS-002" />
+
+          <label for="editTargetStaffId">Staff ID (Additional ID)</label>
+          <input id="editTargetStaffId" type="text" placeholder="e.g. SPS-002" />
 
           <label for="editTargetFullName">Change Full Name</label>
           <input id="editTargetFullName" type="text" placeholder="New full name" />
@@ -582,7 +590,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const LOGO_URL = "./logo.png";
 
@@ -637,12 +645,21 @@
       return records.filter(r => (r.department || "Operation") === myDept);
     }
 
+    function findUserByAnyId(idOrStaffId) {
+      const q = (idOrStaffId || "").trim().toLowerCase();
+      if (!q) return null;
+      return latestUsers.find(
+        u => (u.username || "").toLowerCase() === q || (u.staffId || "").toLowerCase() === q
+      ) || null;
+    }
+
     async function ensureDefaultMainUser() {
       const mainRef = doc(db, "app_users", "pheaktra");
       const snap = await getDoc(mainRef);
       if (!snap.exists()) {
         await setDoc(mainRef, {
           username: "pheaktra",
+          staffId: "SPS-001",
           password: "tra@142434",
           fullName: "Pheaktra",
           position: "Main Controller",
@@ -657,26 +674,43 @@
     const qrFloor = params.get("floor");
 
     window.login = async function () {
-      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const identifier = document.getElementById("loginUsername").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value.trim();
       const remember = document.getElementById("rememberMe").checked;
       const err = document.getElementById("loginError");
       err.textContent = "";
 
-      if (!username || !password) {
-        err.textContent = "Please enter User ID and password.";
+      if (!identifier || !password) {
+        err.textContent = "Please enter User ID / Staff ID and password.";
         return;
       }
 
       try {
         await ensureDefaultMainUser();
-        const userSnap = await getDoc(doc(db, "app_users", username));
-        if (!userSnap.exists() || userSnap.data().password !== password) {
-          err.textContent = "Invalid User ID or password.";
+        let matchedDoc = null;
+        let matchedId = identifier;
+
+        const directSnap = await getDoc(doc(db, "app_users", identifier));
+        if (directSnap.exists()) {
+          matchedDoc = directSnap.data();
+          matchedId = identifier;
+        } else {
+          const allSnap = await getDocs(collection(db, "app_users"));
+          allSnap.forEach(d => {
+            const data = d.data();
+            if (!matchedDoc && (data.staffId || "").trim().toLowerCase() === identifier) {
+              matchedDoc = data;
+              matchedId = data.username || d.id;
+            }
+          });
+        }
+
+        if (!matchedDoc || matchedDoc.password !== password) {
+          err.textContent = "Invalid ID or password.";
           return;
         }
 
-        currentUser = { ...userSnap.data(), username };
+        currentUser = { ...matchedDoc, username: matchedId };
         if (remember) {
           localStorage.setItem("standby_user", JSON.stringify(currentUser));
         } else {
@@ -713,13 +747,15 @@
     function renderHeaderAndProfile() {
       if (!currentUser) return;
       const userId = currentUser.username;
+      const staffId = currentUser.staffId || "N/A";
       const dept = currentUser.department || "Operation";
       const bossCode = getBossCode(dept);
       const pos = currentUser.position || (isMainUser(currentUser) ? "Main Controller" : isDeptBoss(currentUser) ? bossCode : "Staff");
       const displayName = currentUser.fullName || userId;
 
       document.getElementById("welcomeUser").textContent = displayName;
-      document.getElementById("headerUserId").textContent = `ID: ${userId}`;
+      document.getElementById("headerUserId").textContent = `User ID: ${userId}`;
+      document.getElementById("headerStaffId").textContent = `Staff ID: ${staffId}`;
 
       const badge = document.getElementById("roleBadge");
       if (isMainUser(currentUser)) {
@@ -742,6 +778,7 @@
           : `• ${dept} Zone Check-In`;
 
       document.getElementById("profileUserId").textContent = userId;
+      document.getElementById("profileStaffId").textContent = staffId;
       document.getElementById("profileRoleText").textContent = isMainUser(currentUser)
         ? "Main User"
         : isDeptBoss(currentUser)
@@ -783,7 +820,6 @@
         floorSelect.value = currentUser.floor;
       }
 
-      // Live listener for current user's own profile changes (e.g., if Main renames or resets password)
       if (unsubCurrentUser) unsubCurrentUser();
       unsubCurrentUser = onSnapshot(doc(db, "app_users", currentUser.username), (snap) => {
         if (!snap.exists()) {
@@ -906,6 +942,7 @@
     window.createUser = async function () {
       const fullName = document.getElementById("newFullName").value.trim();
       const username = document.getElementById("newUsername").value.trim().toLowerCase().replace(/\s+/g, "");
+      const staffId = document.getElementById("newStaffId").value.trim() || `ID-${username.toUpperCase()}`;
       const password = document.getElementById("newPassword").value.trim();
       const role = isMainUser(currentUser) ? document.getElementById("newRole").value : "employee";
       const department = isMainUser(currentUser) ? document.getElementById("newDept").value : currentUser.department;
@@ -920,6 +957,7 @@
 
       await setDoc(doc(db, "app_users", username), {
         username,
+        staffId,
         password,
         fullName,
         position,
@@ -930,9 +968,10 @@
 
       document.getElementById("newFullName").value = "";
       document.getElementById("newUsername").value = "";
+      document.getElementById("newStaffId").value = "";
       document.getElementById("newPassword").value = "";
       document.getElementById("newPosition").value = "";
-      alert(`Account created for ${fullName} (ID: ${username}) in ${department}!`);
+      alert(`Account created for ${fullName} (User ID: ${username} | Staff ID: ${staffId}) in ${department}!`);
     };
 
     function populateMainUserSelector() {
@@ -944,28 +983,35 @@
       latestUsers.forEach(u => {
         const opt = document.createElement("option");
         opt.value = u.username;
-        opt.textContent = `${u.username} — ${u.fullName || u.username} (${u.department || "Operation"})`;
+        const sId = u.staffId ? ` | Staff ID: ${u.staffId}` : "";
+        opt.textContent = `${u.username}${sId} — ${u.fullName || u.username} (${u.department || "Operation"})`;
         dropdown.appendChild(opt);
       });
 
-      if (currentSelected && latestUsers.some(u => u.username === currentSelected)) {
-        dropdown.value = currentSelected;
+      const matched = findUserByAnyId(currentSelected);
+      if (matched) {
+        dropdown.value = matched.username;
+        fillMainUserEditorFromId(matched.username);
+      } else if (dropdown.value) {
+        fillMainUserEditorFromId(dropdown.value);
       }
-      fillMainUserEditorFromId(dropdown.value);
     }
 
     function fillMainUserEditorFromId(userId) {
-      const cleanId = (userId || "").trim().toLowerCase();
-      const target = latestUsers.find(u => u.username === cleanId);
-      document.getElementById("editTargetUserId").value = cleanId;
-      if (!target) return;
+      const matched = findUserByAnyId(userId);
+      if (!matched) {
+        document.getElementById("editTargetUserId").value = (userId || "").trim().toLowerCase();
+        return;
+      }
 
-      document.getElementById("editTargetFullName").value = target.fullName || "";
+      document.getElementById("editTargetUserId").value = matched.username;
+      document.getElementById("editTargetStaffId").value = matched.staffId || "";
+      document.getElementById("editTargetFullName").value = matched.fullName || "";
       document.getElementById("editTargetPassword").value = "";
-      document.getElementById("editTargetPosition").value = target.position || "";
-      document.getElementById("editTargetRole").value = isMainUser(target) ? "main" : (target.role || "employee");
-      document.getElementById("editTargetDept").value = target.department || "Operation";
-      document.getElementById("editTargetFloor").value = target.floor || "Floor 1";
+      document.getElementById("editTargetPosition").value = matched.position || "";
+      document.getElementById("editTargetRole").value = isMainUser(matched) ? "main" : (matched.role || "employee");
+      document.getElementById("editTargetDept").value = matched.department || "Operation";
+      document.getElementById("editTargetFloor").value = matched.floor || "Floor 1";
     }
 
     window.onSelectUserByIdChange = function () {
@@ -978,18 +1024,22 @@
         alert("Only Main User can edit users by ID.");
         return;
       }
-      const targetId = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      const matched = findUserByAnyId(rawInput);
+      const targetId = matched ? matched.username : rawInput;
+
       if (!targetId) {
-        alert("Please select or enter a User ID.");
+        alert("Please select or enter a User ID or Staff ID.");
         return;
       }
       const snap = await getDoc(doc(db, "app_users", targetId));
       if (!snap.exists()) {
-        alert(`No user found with ID "${targetId}".`);
+        alert(`No user found with ID "${rawInput}".`);
         return;
       }
 
       const existing = snap.data();
+      const staffId = document.getElementById("editTargetStaffId").value.trim() || existing.staffId || "";
       const fullName = document.getElementById("editTargetFullName").value.trim() || existing.fullName;
       const newPass = document.getElementById("editTargetPassword").value.trim();
       const position = document.getElementById("editTargetPosition").value.trim() || existing.position || "Staff";
@@ -1000,6 +1050,7 @@
       const updatedDoc = {
         ...existing,
         username: targetId,
+        staffId,
         fullName,
         position,
         role,
@@ -1010,7 +1061,7 @@
 
       await setDoc(doc(db, "app_users", targetId), updatedDoc);
       document.getElementById("editTargetPassword").value = "";
-      alert(`Updated user "${targetId}" (${fullName})!`);
+      alert(`Updated user "${targetId}" (Staff ID: ${staffId || "N/A"} | ${fullName})!`);
     };
 
     window.mainResetSelectedPassword = async function () {
@@ -1018,15 +1069,18 @@
         alert("Only Main User can reset passwords by ID.");
         return;
       }
-      const targetId = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      const matched = findUserByAnyId(rawInput);
+      const targetId = matched ? matched.username : rawInput;
       const newPass = document.getElementById("editTargetPassword").value.trim();
+
       if (!targetId || !newPass) {
-        alert("Enter the User ID and the new password first.");
+        alert("Enter the User ID / Staff ID and the new password first.");
         return;
       }
       const snap = await getDoc(doc(db, "app_users", targetId));
       if (!snap.exists()) {
-        alert(`No user found with ID "${targetId}".`);
+        alert(`No user found with ID "${rawInput}".`);
         return;
       }
       await updateDoc(doc(db, "app_users", targetId), { password: newPass });
@@ -1039,9 +1093,12 @@
         alert("Only Main User can remove users by ID.");
         return;
       }
-      const targetId = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      const matched = findUserByAnyId(rawInput);
+      const targetId = matched ? matched.username : rawInput;
+
       if (!targetId) {
-        alert("Please select or enter a User ID to remove.");
+        alert("Please select or enter a User ID or Staff ID to remove.");
         return;
       }
       if (targetId === "pheaktra" || targetId === "admin") {
@@ -1052,6 +1109,7 @@
         await deleteDoc(doc(db, "app_users", targetId));
         try { await deleteDoc(doc(db, "standby_records", targetId)); } catch (e) {}
         document.getElementById("editTargetUserId").value = "";
+        document.getElementById("editTargetStaffId").value = "";
         document.getElementById("editTargetFullName").value = "";
         document.getElementById("editTargetPassword").value = "";
         alert(`Removed user "${targetId}".`);
@@ -1153,6 +1211,7 @@
 
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
+        staffId: currentUser.staffId || "",
         name: currentUser.fullName || currentUser.username,
         position,
         department,
@@ -1177,6 +1236,7 @@
 
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
+        staffId: currentUser.staffId || "",
         name: currentUser.fullName || currentUser.username,
         position,
         department,
@@ -1197,6 +1257,7 @@
             alertSentForCycle = true;
             await setDoc(doc(db, "standby_records", currentUser.username), {
               username: currentUser.username,
+              staffId: currentUser.staffId || "",
               name: currentUser.fullName || currentUser.username,
               position,
               department,
@@ -1262,12 +1323,13 @@
             const badgeClass = isAlert ? "badge-alert" : "badge-ok";
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` • ${person.position}` : "";
+            const pStaffId = person.staffId ? ` (${person.staffId})` : "";
             const resetBtn = isAlert
               ? `<button class="btn-reset" onclick="resetAlertStatus('${person.username}')">Reset Alert</button>`
               : "";
             rowsHtml += `
               <div class="staff-line">
-                <div><span class="${badgeClass}">${person.name}</span> [${pDept}${pPos}] — ${person.status}</div>
+                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}] — ${person.status}</div>
                 ${resetBtn}
               </div>`;
           });
@@ -1289,6 +1351,7 @@
         row.className = "user-row";
         const uDept = u.department || "Operation";
         const uPos = u.position || "Staff";
+        const uStaffId = u.staffId ? `<span class="id-chip">Staff ID: ${u.staffId}</span>` : "";
         const roleLabel = isMainUser(u) ? "MAIN USER" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
         const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
 
@@ -1306,7 +1369,7 @@
 
         row.innerHTML = `
           <div>
-            <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.username}</span>
+            <strong>${u.fullName}</strong> <span class="id-chip">User ID: ${u.username}</span> ${uStaffId}
             <span class="role-badge ${roleClass}">${roleLabel}</span>
             <span class="dept-badge">${uDept}</span>
             <span class="pos-badge">${uPos}</span>
@@ -1344,9 +1407,10 @@
             lastAlertedMap[person.username] = key;
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` (${person.position})` : "";
+            const pStaffId = person.staffId ? ` [${person.staffId}]` : "";
             triggerAppAlert(
               person.status === "LEFT_ZONE" ? "ZONE ALERT" : "MISSED CHECK-IN",
-              `${person.name}${pPos} [${pDept}] on ${person.floor}`
+              `${person.name}${pStaffId}${pPos} [${pDept}] on ${person.floor}`
             );
           }
         });
