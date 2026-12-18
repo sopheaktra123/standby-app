@@ -3,84 +3,374 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>5-Floor Standby Zone App</title>
+  <meta name="theme-color" content="#1e3a5f" />
+  <title>WELCOME TO SPSCPV1 - Standby Control</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }
-    .container { max-width: 740px; margin: 0 auto; }
-    .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(244, 166, 152, 0.85), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(125, 156, 214, 0.85), transparent 50%),
+        radial-gradient(circle at 75% 88%, rgba(30, 64, 124, 0.9), transparent 55%),
+        linear-gradient(145deg, #e8b4b8 0%, #9fb3d9 52%, #23437a 100%);
+    }
+    .container { max-width: 840px; margin: 0 auto; }
+
+    /* Login Template Card */
+    .login-shell {
+      max-width: 400px;
+      margin: 54px auto 0;
+      position: relative;
+      padding-top: 46px;
+    }
+    .logo-circle {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: #0d2b4e;
+      border: 4px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 24px rgba(13, 43, 78, 0.35);
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .logo-fallback {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding: 6px;
+    }
+    .glass-card {
+      background: rgba(235, 240, 248, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 22px;
+      padding: 58px 24px 24px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+    }
+    .login-title {
+      text-align: center;
+      margin: 0;
+      font-size: 20px;
+      color: #0f294a;
+    }
+    .login-sub {
+      text-align: center;
+      font-size: 12px;
+      color: #334155;
+      margin: 4px 0 18px;
+    }
+    .input-group {
+      display: flex;
+      align-items: center;
+      background: #2c4c70;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+    }
+    .input-icon {
+      width: 44px;
+      height: 44px;
+      background: #0d2b4e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .input-group input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      padding: 11px 12px;
+      margin: 0;
+      font-size: 14px;
+      outline: none;
+    }
+    .input-group input::placeholder { color: #cbd5e1; }
+    .login-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #1e3a5f;
+      margin: 6px 0 14px;
+    }
+    .remember-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      margin: 0;
+      font-weight: 500;
+    }
+    .remember-wrap input { width: auto; margin: 0; accent-color: #0d2b4e; }
+    .pill-btn-wrap {
+      margin-top: 12px;
+      background: rgba(235, 240, 248, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    }
+    .btn-login-pill {
+      width: 100%;
+      background: #2c4c70;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .dev-credit {
+      text-align: center;
+      font-size: 12px;
+      color: #ffffff;
+      margin-top: 12px;
+      text-shadow: 0 1px 6px rgba(15, 23, 42, 0.35);
+    }
+
+    /* Dashboard Cards */
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mini-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #0d2b4e;
+      background: #0d2b4e;
+    }
+    .dash-banner-title { font-size: 18px; font-weight: 700; color: #0f294a; }
+    .dash-banner-sub { font-size: 12px; color: #475569; margin-top: 2px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 4px; color: #0f172a; }
+    .kpi-ok { color: #15803d; }
+    .kpi-alert { color: #b91c1c; }
+
+    .dept-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .dept-pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
     h1, h2, h3 { margin: 0 0 10px; }
-    h1 { font-size: 20px; }
     h2 { font-size: 17px; }
     label { display: block; margin-top: 10px; font-weight: 600; font-size: 13px; color: #334155; }
-    input, select, button { width: 100%; padding: 10px 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; }
-    button { border: none; font-weight: 600; cursor: pointer; color: #fff; margin-top: 12px; transition: opacity 0.15s; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      background: #fff;
+    }
+    button { border: none; font-weight: 600; cursor: pointer; color: #fff; margin-top: 12px; border-radius: 8px; padding: 10px 12px; font-size: 15px; }
     button:active { opacity: 0.85; }
-    .btn-primary { background: #2563eb; }
     .btn-standby { background: #16a34a; }
     .btn-leave { background: #dc2626; }
-    .btn-dark { background: #0f172a; }
-    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; margin: 0; }
-    .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; margin-left: 6px; }
+    .btn-dark { background: #0d2b4e; }
+    .btn-primary { background: #2563eb; }
+    .btn-reset { background: #0284c7; padding: 3px 8px; font-size: 11px; margin: 0 0 0 6px; border-radius: 6px; }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin: 0; }
+    .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; }
+    .role-main { background: #fef3c7; color: #92400e; }
     .role-boss { background: #dbeafe; color: #1d4ed8; }
     .role-employee { background: #dcfce7; color: #15803d; }
     .dept-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #e2e8f0; color: #1e293b; }
+    .pos-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
     .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-weight: bold; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .floor-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
-    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; gap: 8px; }
+    .staff-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; gap: 8px; }
     .user-row:last-child { border-bottom: none; }
     .badge-ok { color: #15803d; font-weight: bold; }
     .badge-alert { color: #b91c1c; font-weight: bold; }
     .small { font-size: 12px; color: #64748b; margin-top: 6px; }
     .hidden { display: none !important; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { flex: 1; background: #e2e8f0; color: #0f172a; margin-top: 0; padding: 8px; font-size: 14px; }
-    .tab-btn.active { background: #0f172a; color: #fff; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 120px; background: rgba(255,255,255,0.78); color: #0f172a; margin-top: 0; padding: 9px; font-size: 14px; }
+    .tab-btn.active { background: #0d2b4e; color: #fff; }
+    .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 12px; word-break: break-all; margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="container">
 
     <!-- LOGIN SCREEN -->
-    <div id="loginView" class="card">
-      <h1>5-Floor Standby Login</h1>
-      <div class="small">Departments: KGE, GEP, Operation</div>
-      <label for="loginUsername">Username</label>
-      <input id="loginUsername" type="text" placeholder="Enter username (e.g. admin)" autocomplete="username" />
+    <div id="loginView" class="login-shell">
+      <div class="logo-circle" title="Company Logo">
+        <img id="loginLogoImg" src="./image/logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='block';" />
+        <span id="loginLogoFallback" class="logo-fallback" style="display:none;">STANDBY</span>
+      </div>
 
-      <label for="loginPassword">Password</label>
-      <input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" />
+      <div class="glass-card">
+        <h1 class="login-title">WELCOME TO SPSCPV1</h1>
+        <div class="login-sub">Departments: KGE • GEP • Operation</div>
 
-      <button class="btn-primary" onclick="login()">Sign In</button>
-      <div id="loginError" class="small" style="color:#dc2626; font-weight:600;"></div>
+        <div class="input-group">
+          <div class="input-icon" aria-hidden="true">👤</div>
+          <input id="loginUsername" type="text" placeholder="Username (e.g. pheaktra)" autocomplete="username" />
+        </div>
+
+        <div class="input-group">
+          <div class="input-icon" aria-hidden="true">🔒</div>
+          <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+
+        <div class="login-meta">
+          <label class="remember-wrap">
+            <input id="rememberMe" type="checkbox" checked />
+            <span>Remember me</span>
+          </label>
+          <span class="small" style="margin:0;" onclick="alert('Ask Main User (pheaktra) to reset your password.')">Need help?</span>
+        </div>
+
+        <div id="loginError" class="small" style="color:#b91c1c; font-weight:700; text-align:center;"></div>
+      </div>
+
+      <div class="pill-btn-wrap">
+        <button class="btn-login-pill" onclick="login()">LOGIN</button>
+      </div>
+
+      <div class="dev-credit">Deverlop by Say Sopheaktra</div>
     </div>
 
     <!-- MAIN APP SCREEN -->
     <div id="appView" class="hidden">
-      <div class="topbar">
-        <div>
-          <strong id="welcomeUser"></strong>
-          <span id="roleBadge" class="role-badge"></span>
-          <span id="headerDeptBadge" class="dept-badge"></span>
+      <!-- STANDBY CONTROL DASHBOARD HEADER -->
+      <div class="card">
+        <div class="topbar">
+          <div class="brand-left">
+            <img id="headerLogoImg" src="./image/logo.png" alt="Logo" class="mini-logo" onerror="this.style.display='none';" />
+            <div>
+              <div class="dash-banner-title">Website Employee Standby Control</div>
+              <div class="dash-banner-sub">
+                Signed in as <strong id="welcomeUser"></strong>
+                <span id="roleBadge" class="role-badge"></span>
+                <span id="headerDeptBadge" class="dept-badge"></span>
+                <span id="headerPosBadge" class="pos-badge"></span>
+                <span id="scopeLabel">• All Departments (Floors 1–5)</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn-primary btn-sm" onclick="enableAlerts()">Sound & Alerts</button>
+            <button class="btn-dark btn-sm" onclick="logout()">Logout</button>
+          </div>
         </div>
-        <button class="btn-dark btn-sm" onclick="logout()">Logout</button>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">On Standby</div>
+            <div id="kpiStandby" class="kpi-value kpi-ok">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Left Zone</div>
+            <div id="kpiLeft" class="kpi-value kpi-alert">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Missed Check-In</div>
+            <div id="kpiMissed" class="kpi-value kpi-alert">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Floors</div>
+            <div id="kpiFloors" class="kpi-value">0 / 5</div>
+          </div>
+        </div>
+
+        <div id="deptBreakdownBar" class="dept-bar">
+          <span class="dept-pill" id="deptCountKGE">KGE: 0</span>
+          <span class="dept-pill" id="deptCountGEP">GEP: 0</span>
+          <span class="dept-pill" id="deptCountOperation">Operation: 0</span>
+        </div>
       </div>
 
       <div id="alertBanner" class="alert-banner"></div>
 
-      <!-- BOSS TABS -->
+      <!-- MANAGER TABS (MAIN USER & DEPT BOSS) -->
       <div id="bossTabs" class="tabs hidden">
         <button id="tabMonitor" class="tab-btn active" onclick="switchTab('monitor')">Live 5-Floor Board</button>
         <button id="tabUsers" class="tab-btn" onclick="switchTab('users')">Manage Staff</button>
+        <button id="tabQr" class="tab-btn" onclick="switchTab('qr')">QR Floor Links</button>
         <button id="tabCheckin" class="tab-btn" onclick="switchTab('checkin')">My Check-In</button>
       </div>
 
       <!-- EMPLOYEE / PERSONAL CHECK-IN VIEW -->
       <div id="checkinSection" class="card">
-        <h2>Standby Zone Check-In</h2>
+        <h2>Employee Standby Zone Check-In</h2>
+        <div class="small" style="margin-top:0; margin-bottom:10px;">
+          Confirm you are in your assigned standby zone or alert your manager when leaving.
+        </div>
+
+        <label for="positionInput">Position / Role Title</label>
+        <input id="positionInput" type="text" placeholder="e.g. Floor Staff, Supervisor, Coordinator" />
 
         <label for="deptSelect">Department</label>
         <select id="deptSelect">
@@ -102,25 +392,26 @@
         <input id="intervalMins" type="number" value="20" min="1" max="120" />
 
         <button class="btn-standby" onclick="confirmStandby()">I Am On Standby (Start Timer)</button>
-        <button class="btn-leave" onclick="leaveZone()">Leave Standby Zone (Alert Boss)</button>
+        <button class="btn-leave" onclick="leaveZone()">Leave Standby Zone (Alert Manager)</button>
         <div id="timerDisplay" class="small">Timer: Not active</div>
       </div>
 
-      <!-- BOSS MONITOR VIEW -->
+      <!-- MONITOR VIEW -->
       <div id="monitorSection" class="hidden">
         <div class="card">
           <div class="topbar">
-            <h2>Live 5-Floor Standby Overview</h2>
-            <button class="btn-primary btn-sm" onclick="enableAlerts()">Enable Sound & Alerts</button>
+            <h2 id="monitorTitle">Live 5-Floor Standby Overview</h2>
           </div>
 
-          <label for="deptFilter">Filter by Department</label>
-          <select id="deptFilter" onchange="renderFloorsBoard()">
-            <option value="ALL">All Departments (KGE, GEP, Operation)</option>
-            <option value="KGE">KGE</option>
-            <option value="GEP">GEP</option>
-            <option value="Operation">Operation</option>
-          </select>
+          <div id="deptFilterWrap">
+            <label for="deptFilter">Filter by Department</label>
+            <select id="deptFilter" onchange="renderFloorsBoard()">
+              <option value="ALL">All Departments (KGE, GEP, Operation)</option>
+              <option value="KGE">KGE</option>
+              <option value="GEP">GEP</option>
+              <option value="Operation">Operation</option>
+            </select>
+          </div>
 
           <div id="floorsGrid" class="grid" style="margin-top:14px;"></div>
         </div>
@@ -131,9 +422,10 @@
         </div>
       </div>
 
-      <!-- BOSS MANAGE STAFF VIEW -->
+      <!-- MANAGE STAFF VIEW -->
       <div id="usersSection" class="card hidden">
-        <h2>Create New Staff Account</h2>
+        <h2 id="createUserTitle">Create New Staff Account</h2>
+
         <label for="newFullName">Full Name</label>
         <input id="newFullName" type="text" placeholder="e.g. Sok Chan" />
 
@@ -143,14 +435,18 @@
         <label for="newPassword">Password</label>
         <input id="newPassword" type="text" placeholder="e.g. 1234" />
 
-        <label for="newRole">Role</label>
+        <label for="newPosition">Position / Job Title</label>
+        <input id="newPosition" type="text" placeholder="e.g. GEP SC, KGE SC, OSC, Staff" />
+
+        <label for="newRole">Access Level</label>
         <select id="newRole">
-          <option value="employee">Employee</option>
-          <option value="boss">Boss (Admin)</option>
+          <option value="employee">Employee (Own Check-In Only)</option>
+          <option value="boss">Department Boss (GEP SC / KGE SC / OSC)</option>
+          <option value="main">Main User (Control All Departments)</option>
         </select>
 
         <label for="newDept">Department</label>
-        <select id="newDept">
+        <select id="newDept" onchange="syncDefaultBossPosition()">
           <option value="KGE">KGE</option>
           <option value="GEP">GEP</option>
           <option value="Operation">Operation</option>
@@ -167,8 +463,28 @@
 
         <button class="btn-standby" onclick="createUser()">+ Create Account</button>
 
-        <h3 style="margin-top:22px; font-size:16px;">All Accounts</h3>
+        <h3 id="usersListTitle" style="margin-top:22px; font-size:16px;">All Accounts</h3>
         <div id="usersList" class="small">Loading...</div>
+      </div>
+
+      <!-- QR FLOOR LINKS VIEW -->
+      <div id="qrSection" class="card hidden">
+        <h2>Floor QR Code Links (Floors 1–5)</h2>
+        <div class="small" style="margin-top:0;">
+          Pick a floor to generate a link with <code>?floor=...</code> pre-filled. Paste that link into any free QR generator to print floor signs.
+        </div>
+
+        <label for="qrFloorSelect">Select Floor</label>
+        <select id="qrFloorSelect" onchange="updateQrLink()">
+          <option value="Floor 1">Floor 1</option>
+          <option value="Floor 2">Floor 2</option>
+          <option value="Floor 3">Floor 3</option>
+          <option value="Floor 4">Floor 4</option>
+          <option value="Floor 5">Floor 5</option>
+        </select>
+
+        <div id="qrLinkOutput" class="qr-link-box"></div>
+        <button class="btn-primary" onclick="copyQrLink()">Copy Floor Link</button>
       </div>
     </div>
 
@@ -178,36 +494,69 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // REPLACE WITH YOUR 6 FIREBASE VALUES
+    // Put your logo inside your "image" folder and update the filename if different
+    const LOGO_URL = "./image/logo.png";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
       authDomain: "test-a8b1b.firebaseapp.com",
       projectId: "test-a8b1b",
       storageBucket: "test-a8b1b.firebasestorage.app",
       messagingSenderId: "335352697921",
-      appId: "1:335352697921:web:8d2a02fb35b94aba53e2c0"
+      appId: "1:335352697921:web:8d2a02fb35b94aba53e2c0",
+      measurementId: "G-QDMEZ5CMZB"
     };
+
+    document.getElementById("loginLogoImg").src = LOGO_URL;
+    document.getElementById("headerLogoImg").src = LOGO_URL;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    
+
     let currentUser = null;
     let countdownInterval = null;
     let alertSentForCycle = false;
     let lastAlertedMap = {};
     let latestStandbyRecords = [];
+    let latestUsers = [];
     let unsubStandby = null;
     let unsubUsers = null;
 
-    async function ensureDefaultBoss() {
-      const adminRef = doc(db, "app_users", "admin");
-      const snap = await getDoc(adminRef);
+    function getBossCode(dept) {
+      if (dept === "GEP") return "GEP SC";
+      if (dept === "KGE") return "KGE SC";
+      return "OSC";
+    }
+
+    function isMainUser(user) {
+      return user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin");
+    }
+
+    function isDeptBoss(user) {
+      return user && user.role === "boss" && !isMainUser(user);
+    }
+
+    function canManageBoard(user) {
+      return isMainUser(user) || isDeptBoss(user);
+    }
+
+    function getScopedStandbyRecords(records) {
+      if (!currentUser) return [];
+      if (isMainUser(currentUser)) return records;
+      const myDept = currentUser.department || "Operation";
+      return records.filter(r => (r.department || "Operation") === myDept);
+    }
+
+    async function ensureDefaultMainUser() {
+      const mainRef = doc(db, "app_users", "pheaktra");
+      const snap = await getDoc(mainRef);
       if (!snap.exists()) {
-        await setDoc(adminRef, {
-          username: "admin",
-          password: "admin123",
-          fullName: "Main Boss",
-          role: "boss",
+        await setDoc(mainRef, {
+          username: "pheaktra",
+          password: "tra@142434",
+          fullName: "Pheaktra",
+          position: "Main Controller",
+          role: "main",
           department: "Operation",
           floor: "Floor 1"
         });
@@ -220,6 +569,7 @@
     window.login = async function () {
       const username = document.getElementById("loginUsername").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
       const err = document.getElementById("loginError");
       err.textContent = "";
 
@@ -229,7 +579,7 @@
       }
 
       try {
-        await ensureDefaultBoss();
+        await ensureDefaultMainUser();
         const userSnap = await getDoc(doc(db, "app_users", username));
         if (!userSnap.exists() || userSnap.data().password !== password) {
           err.textContent = "Invalid username or password.";
@@ -237,7 +587,11 @@
         }
 
         currentUser = userSnap.data();
-        localStorage.setItem("standby_user", JSON.stringify(currentUser));
+        if (remember) {
+          localStorage.setItem("standby_user", JSON.stringify(currentUser));
+        } else {
+          localStorage.removeItem("standby_user");
+        }
         openApp();
       } catch (e) {
         err.textContent = "Connection error: Check your Firebase config & Firestore rules.";
@@ -254,21 +608,53 @@
       document.getElementById("loginView").classList.remove("hidden");
     };
 
+    window.syncDefaultBossPosition = function () {
+      const roleVal = document.getElementById("newRole").value;
+      const deptVal = document.getElementById("newDept").value;
+      const posInput = document.getElementById("newPosition");
+      if (roleVal === "boss" && (!posInput.value.trim() || posInput.value.trim().endsWith("SC"))) {
+        posInput.value = getBossCode(deptVal);
+      } else if (roleVal === "main" && !posInput.value.trim()) {
+        posInput.value = "Main Controller";
+      }
+    };
+
     function openApp() {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
 
       const dept = currentUser.department || "Operation";
+      const bossCode = getBossCode(dept);
+      const pos = currentUser.position || (isMainUser(currentUser) ? "Main Controller" : isDeptBoss(currentUser) ? bossCode : "Staff");
+
       document.getElementById("welcomeUser").textContent = currentUser.fullName || currentUser.username;
       const badge = document.getElementById("roleBadge");
-      badge.textContent = currentUser.role === "boss" ? "BOSS" : "EMPLOYEE";
-      badge.className = "role-badge " + (currentUser.role === "boss" ? "role-boss" : "role-employee");
+      if (isMainUser(currentUser)) {
+        badge.textContent = "MAIN USER";
+        badge.className = "role-badge role-main";
+      } else if (isDeptBoss(currentUser)) {
+        badge.textContent = bossCode;
+        badge.className = "role-badge role-boss";
+      } else {
+        badge.textContent = "EMPLOYEE";
+        badge.className = "role-badge role-employee";
+      }
+
       document.getElementById("headerDeptBadge").textContent = dept;
+      document.getElementById("headerPosBadge").textContent = pos;
+      document.getElementById("scopeLabel").textContent = isMainUser(currentUser)
+        ? "• Control All Departments (Floors 1–5)"
+        : isDeptBoss(currentUser)
+          ? `• Control ${dept} (${bossCode}) Only (Floors 1–5)`
+          : `• ${dept} Zone Check-In`;
+
+      document.getElementById("positionInput").value = pos;
 
       const deptSelect = document.getElementById("deptSelect");
       if ([...deptSelect.options].some(o => o.value === dept)) {
         deptSelect.value = dept;
       }
+      deptSelect.disabled = !isMainUser(currentUser);
 
       const floorSelect = document.getElementById("floorSelect");
       if (qrFloor && [...floorSelect.options].some(o => o.value === qrFloor)) {
@@ -277,34 +663,88 @@
         floorSelect.value = currentUser.floor;
       }
 
-      if (currentUser.role === "boss") {
+      if (canManageBoard(currentUser)) {
         document.getElementById("bossTabs").classList.remove("hidden");
+        document.getElementById("deptBreakdownBar").classList.toggle("hidden", !isMainUser(currentUser));
+        document.getElementById("deptFilterWrap").classList.toggle("hidden", !isMainUser(currentUser));
+        document.getElementById("monitorTitle").textContent = isMainUser(currentUser)
+          ? "Live 5-Floor Standby Overview (All Departments)"
+          : `Live 5-Floor Standby Overview (${dept} • ${bossCode})`;
+
+        const newRoleSelect = document.getElementById("newRole");
+        const newDeptSelect = document.getElementById("newDept");
+        newRoleSelect.onchange = syncDefaultBossPosition;
+
+        if (isMainUser(currentUser)) {
+          newRoleSelect.innerHTML = `
+            <option value="employee">Employee (Own Check-In Only)</option>
+            <option value="boss">Department Boss (GEP SC / KGE SC / OSC)</option>
+            <option value="main">Main User (Control All Departments)</option>
+          `;
+          newDeptSelect.disabled = false;
+          document.getElementById("usersListTitle").textContent = "All Accounts (All Departments)";
+        } else {
+          newRoleSelect.innerHTML = `<option value="employee">${dept} Employee (Own Check-In Only)</option>`;
+          newDeptSelect.value = dept;
+          newDeptSelect.disabled = true;
+          document.getElementById("usersListTitle").textContent = `${dept} (${bossCode}) Accounts`;
+        }
+
+        updateQrLink();
         switchTab("monitor");
-        startBossListeners();
+        startManagerListeners();
       } else {
         document.getElementById("bossTabs").classList.add("hidden");
+        document.getElementById("deptBreakdownBar").classList.add("hidden");
         document.getElementById("monitorSection").classList.add("hidden");
         document.getElementById("usersSection").classList.add("hidden");
+        document.getElementById("qrSection").classList.add("hidden");
         document.getElementById("checkinSection").classList.remove("hidden");
+        startPersonalStandbyListener();
       }
     }
 
     window.switchTab = function (tab) {
       document.getElementById("monitorSection").classList.toggle("hidden", tab !== "monitor");
       document.getElementById("usersSection").classList.toggle("hidden", tab !== "users");
+      document.getElementById("qrSection").classList.toggle("hidden", tab !== "qr");
       document.getElementById("checkinSection").classList.toggle("hidden", tab !== "checkin");
 
       document.getElementById("tabMonitor").classList.toggle("active", tab === "monitor");
       document.getElementById("tabUsers").classList.toggle("active", tab === "users");
+      document.getElementById("tabQr").classList.toggle("active", tab === "qr");
       document.getElementById("tabCheckin").classList.toggle("active", tab === "checkin");
+    };
+
+    function getFloorUrl(floorVal) {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?floor=${encodeURIComponent(floorVal)}`;
+    }
+
+    window.updateQrLink = function () {
+      const floorVal = document.getElementById("qrFloorSelect").value;
+      document.getElementById("qrLinkOutput").textContent = getFloorUrl(floorVal);
+    };
+
+    window.copyQrLink = async function () {
+      const floorVal = document.getElementById("qrFloorSelect").value;
+      const url = getFloorUrl(floorVal);
+      try {
+        await navigator.clipboard.writeText(url);
+        alert(`Copied link for ${floorVal}!`);
+      } catch (e) {
+        prompt("Copy this link:", url);
+      }
     };
 
     window.createUser = async function () {
       const fullName = document.getElementById("newFullName").value.trim();
       const username = document.getElementById("newUsername").value.trim().toLowerCase().replace(/\s+/g, "");
       const password = document.getElementById("newPassword").value.trim();
-      const role = document.getElementById("newRole").value;
-      const department = document.getElementById("newDept").value;
+      const role = isMainUser(currentUser) ? document.getElementById("newRole").value : "employee";
+      const department = isMainUser(currentUser) ? document.getElementById("newDept").value : currentUser.department;
+      const defaultPos = role === "boss" ? getBossCode(department) : role === "main" ? "Main Controller" : "Staff";
+      const position = document.getElementById("newPosition").value.trim() || defaultPos;
       const floor = document.getElementById("newFloor").value;
 
       if (!fullName || !username || !password) {
@@ -316,6 +756,7 @@
         username,
         password,
         fullName,
+        position,
         role,
         department,
         floor
@@ -324,17 +765,40 @@
       document.getElementById("newFullName").value = "";
       document.getElementById("newUsername").value = "";
       document.getElementById("newPassword").value = "";
-      alert(`Account created for ${fullName} (${username}) in ${department}!`);
+      document.getElementById("newPosition").value = "";
+      alert(`Account created for ${fullName} (${position}) in ${department}!`);
     };
 
     window.deleteUser = async function (username) {
-      if (username === "admin") {
-        alert("Cannot delete the main admin account.");
+      if (username === "pheaktra" || username === "admin") {
+        alert("Cannot delete the main controller account.");
+        return;
+      }
+      const target = latestUsers.find(u => u.username === username);
+      if (!isMainUser(currentUser) && target && target.department !== currentUser.department) {
+        alert("You can only manage accounts in your own department.");
         return;
       }
       if (confirm(`Delete account "${username}"?`)) {
         await deleteDoc(doc(db, "app_users", username));
       }
+    };
+
+    window.resetAlertStatus = async function (username) {
+      const person = latestStandbyRecords.find(r => r.username === username);
+      if (!person) return;
+      if (!isMainUser(currentUser) && (person.department || "Operation") !== currentUser.department) {
+        alert("You can only reset alerts for your own department.");
+        return;
+      }
+      const now = Date.now();
+      await setDoc(doc(db, "standby_records", username), {
+        ...person,
+        status: "STANDBY",
+        deadline: now + 20 * 60 * 1000,
+        updatedAt: new Date(now).toISOString()
+      });
+      document.getElementById("alertBanner").style.display = "none";
     };
 
     function playBeep() {
@@ -358,9 +822,11 @@
       banner.textContent = `${title}: ${message}`;
 
       const log = document.getElementById("alertLog");
-      const time = new Date().toLocaleTimeString();
-      if (log.textContent === "No alerts yet.") log.innerHTML = "";
-      log.innerHTML = `<div><strong>[${time}]</strong> ${title} — ${message}</div>` + log.innerHTML;
+      if (log) {
+        const time = new Date().toLocaleTimeString();
+        if (log.textContent === "No alerts yet.") log.innerHTML = "";
+        log.innerHTML = `<div><strong>[${time}]</strong> ${title} — ${message}</div>` + log.innerHTML;
+      }
 
       playBeep();
       if ("Notification" in window && Notification.permission === "granted") {
@@ -379,7 +845,10 @@
     };
 
     window.confirmStandby = async function () {
-      const department = document.getElementById("deptSelect").value;
+      const position = document.getElementById("positionInput").value.trim() || currentUser.position || "Staff";
+      const department = isMainUser(currentUser)
+        ? document.getElementById("deptSelect").value
+        : (currentUser.department || "Operation");
       const floor = document.getElementById("floorSelect").value;
       const mins = parseInt(document.getElementById("intervalMins").value, 10) || 20;
       const now = Date.now();
@@ -389,6 +858,7 @@
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
         name: currentUser.fullName || currentUser.username,
+        position,
         department,
         floor,
         status: "STANDBY",
@@ -397,11 +867,14 @@
       });
 
       document.getElementById("alertBanner").style.display = "none";
-      startCountdown(department, floor, deadline);
+      startCountdown(position, department, floor, deadline);
     };
 
     window.leaveZone = async function () {
-      const department = document.getElementById("deptSelect").value;
+      const position = document.getElementById("positionInput").value.trim() || currentUser.position || "Staff";
+      const department = isMainUser(currentUser)
+        ? document.getElementById("deptSelect").value
+        : (currentUser.department || "Operation");
       const floor = document.getElementById("floorSelect").value;
       clearInterval(countdownInterval);
       document.getElementById("timerDisplay").textContent = "Timer: Stopped (Left Zone)";
@@ -409,15 +882,16 @@
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
         name: currentUser.fullName || currentUser.username,
+        position,
         department,
         floor,
         status: "LEFT_ZONE",
         deadline: null,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date(Date.now()).toISOString()
       });
     };
 
-    function startCountdown(department, floor, deadline) {
+    function startCountdown(position, department, floor, deadline) {
       clearInterval(countdownInterval);
       countdownInterval = setInterval(async () => {
         const remainingMs = deadline - Date.now();
@@ -428,6 +902,7 @@
             await setDoc(doc(db, "standby_records", currentUser.username), {
               username: currentUser.username,
               name: currentUser.fullName || currentUser.username,
+              position,
               department,
               floor,
               status: "MISSED_CHECKIN",
@@ -444,12 +919,35 @@
       }, 1000);
     }
 
+    function updateDashboardKpis(allRecords) {
+      const scoped = getScopedStandbyRecords(allRecords);
+      const standbyCount = scoped.filter(r => r.status === "STANDBY").length;
+      const leftCount = scoped.filter(r => r.status === "LEFT_ZONE").length;
+      const missedCount = scoped.filter(r => r.status === "MISSED_CHECKIN").length;
+      const activeFloorSet = new Set(scoped.map(r => r.floor).filter(Boolean));
+
+      const kgeCount = allRecords.filter(r => r.department === "KGE").length;
+      const gepCount = allRecords.filter(r => r.department === "GEP").length;
+      const opCount = allRecords.filter(r => (r.department || "Operation") === "Operation").length;
+
+      document.getElementById("kpiStandby").textContent = standbyCount;
+      document.getElementById("kpiLeft").textContent = leftCount;
+      document.getElementById("kpiMissed").textContent = missedCount;
+      document.getElementById("kpiFloors").textContent = `${activeFloorSet.size} / 5`;
+
+      document.getElementById("deptCountKGE").textContent = `KGE: ${kgeCount}`;
+      document.getElementById("deptCountGEP").textContent = `GEP: ${gepCount}`;
+      document.getElementById("deptCountOperation").textContent = `Operation: ${opCount}`;
+    }
+
     window.renderFloorsBoard = function () {
       const floors = ["Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
-      const selectedDept = document.getElementById("deptFilter").value;
+      const scoped = getScopedStandbyRecords(latestStandbyRecords);
+      const selectedDept = isMainUser(currentUser) ? document.getElementById("deptFilter").value : currentUser.department;
+
       const filtered = selectedDept === "ALL"
-        ? latestStandbyRecords
-        : latestStandbyRecords.filter(r => (r.department || "Operation") === selectedDept);
+        ? scoped
+        : scoped.filter(r => (r.department || "Operation") === selectedDept);
 
       const grid = document.getElementById("floorsGrid");
       grid.innerHTML = "";
@@ -459,7 +957,7 @@
         const box = document.createElement("div");
         box.className = "floor-box";
 
-        let rowsHtml = `<strong>${floorName}</strong><div class="small">Staff count: ${floorStaff.length}</div>`;
+        let rowsHtml = `<strong>${floorName}</strong><div class="small" style="margin-top:2px;">Staff count: ${floorStaff.length}</div>`;
         if (floorStaff.length === 0) {
           rowsHtml += `<div class="small">No active check-ins</div>`;
         } else {
@@ -467,7 +965,15 @@
             const isAlert = person.status !== "STANDBY";
             const badgeClass = isAlert ? "badge-alert" : "badge-ok";
             const pDept = person.department || "Operation";
-            rowsHtml += `<div class="small"><span class="${badgeClass}">${person.name}</span> [${pDept}] — ${person.status}</div>`;
+            const pPos = person.position ? ` • ${person.position}` : "";
+            const resetBtn = isAlert
+              ? `<button class="btn-reset" onclick="resetAlertStatus('${person.username}')">Reset Alert</button>`
+              : "";
+            rowsHtml += `
+              <div class="staff-line">
+                <div><span class="${badgeClass}">${person.name}</span> [${pDept}${pPos}] — ${person.status}</div>
+                ${resetBtn}
+              </div>`;
           });
         }
         box.innerHTML = rowsHtml;
@@ -475,20 +981,64 @@
       });
     };
 
-    function startBossListeners() {
+    function renderUsersList() {
+      const list = document.getElementById("usersList");
+      list.innerHTML = "";
+      const visibleUsers = isMainUser(currentUser)
+        ? latestUsers
+        : latestUsers.filter(u => (u.department || "Operation") === currentUser.department);
+
+      visibleUsers.forEach(u => {
+        const row = document.createElement("div");
+        row.className = "user-row";
+        const uDept = u.department || "Operation";
+        const uPos = u.position || "Staff";
+        const roleLabel = isMainUser(u) ? "MAIN USER" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
+        const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
+        const canDelete = !isMainUser(u) && (isMainUser(currentUser) || u.department === currentUser.department);
+
+        row.innerHTML = `
+          <div>
+            <strong>${u.fullName}</strong> (${u.username})
+            <span class="role-badge ${roleClass}">${roleLabel}</span>
+            <span class="dept-badge">${uDept}</span>
+            <span class="pos-badge">${uPos}</span>
+            <div class="small" style="margin-top:2px;">Floor: ${u.floor}</div>
+          </div>
+          ${canDelete ? `<button class="btn-leave btn-sm" onclick="deleteUser('${u.username}')">Delete</button>` : `<span class="small">Protected</span>`}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function startPersonalStandbyListener() {
+      if (unsubStandby) unsubStandby();
+      unsubStandby = onSnapshot(doc(db, "standby_records", currentUser.username), (snap) => {
+        const mine = snap.exists() ? [snap.data()] : [];
+        updateDashboardKpis(mine);
+      });
+    }
+
+    function startManagerListeners() {
+      if (unsubStandby) unsubStandby();
+      if (unsubUsers) unsubUsers();
+
       unsubStandby = onSnapshot(collection(db, "standby_records"), (snapshot) => {
         const records = [];
         snapshot.forEach(d => records.push(d.data()));
         latestStandbyRecords = records;
+        updateDashboardKpis(records);
 
-        records.forEach(person => {
+        const scopedForAlerts = getScopedStandbyRecords(records);
+        scopedForAlerts.forEach(person => {
           const key = `${person.username}_${person.updatedAt}`;
           if ((person.status === "LEFT_ZONE" || person.status === "MISSED_CHECKIN") && lastAlertedMap[person.username] !== key) {
             lastAlertedMap[person.username] = key;
             const pDept = person.department || "Operation";
+            const pPos = person.position ? ` (${person.position})` : "";
             triggerAppAlert(
               person.status === "LEFT_ZONE" ? "ZONE ALERT" : "MISSED CHECK-IN",
-              `${person.name} [${pDept}] on ${person.floor}`
+              `${person.name}${pPos} [${pDept}] on ${person.floor}`
             );
           }
         });
@@ -497,25 +1047,10 @@
       });
 
       unsubUsers = onSnapshot(collection(db, "app_users"), (snapshot) => {
-        const list = document.getElementById("usersList");
-        list.innerHTML = "";
-        snapshot.forEach(d => {
-          const u = d.data();
-          const row = document.createElement("div");
-          row.className = "user-row";
-          const roleClass = u.role === "boss" ? "role-boss" : "role-employee";
-          const uDept = u.department || "Operation";
-          row.innerHTML = `
-            <div>
-              <strong>${u.fullName}</strong> (${u.username})
-              <span class="role-badge ${roleClass}">${u.role.toUpperCase()}</span>
-              <span class="dept-badge">${uDept}</span>
-              <div class="small" style="margin-top:2px;">Floor: ${u.floor}</div>
-            </div>
-            ${u.username !== "admin" ? `<button class="btn-leave btn-sm" onclick="deleteUser('${u.username}')">Delete</button>` : `<span class="small">Main</span>`}
-          `;
-          list.appendChild(row);
-        });
+        const users = [];
+        snapshot.forEach(d => users.push(d.data()));
+        latestUsers = users;
+        renderUsersList();
       });
     }
 
