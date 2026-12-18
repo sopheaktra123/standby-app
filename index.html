@@ -214,7 +214,8 @@
     .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
     .dept-pill:hover { transform: translateY(-1px); background: #e2e8f0; }
 
-    .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 
     h1, h2, h3 { margin: 0 0 10px; }
     h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
@@ -430,7 +431,7 @@
           </div>
           <div class="kpi-card">
             <div class="kpi-head">
-              <span class="kpi-label">Missed Check-In</span>
+              <span class="kpi-label">Missed / Stale</span>
               <svg class="ico" style="color:#d97706;"><use href="#i-timer"></use></svg>
             </div>
             <div id="kpiMissed" class="kpi-value kpi-alert">0</div>
@@ -517,7 +518,7 @@
           <span>Auto-Catch Standby Zone Check-In</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:10px;">
-          Sends live heartbeats while active and auto-flags when the check-in window expires or the tab goes away.
+          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) with accuracy gating &amp; 2-strike exit confirmation, sends heartbeats, and auto-flags expired timers or tab-away events.
         </div>
 
         <label for="positionInput">Position / Role Title</label>
@@ -531,7 +532,7 @@
         </select>
 
         <label for="floorSelect">Assigned Floor</label>
-        <select id="floorSelect">
+        <select id="floorSelect" onchange="applyFloorAnchorDefault(this.value)">
           <option value="Ground Floor">Ground Floor</option>
           <option value="Floor 1">Floor 1</option>
           <option value="Floor 2">Floor 2</option>
@@ -540,7 +541,37 @@
           <option value="Floor 5">Floor 5</option>
         </select>
 
-        <label for="intervalMins">Auto-Catch Window (Minutes)</label>
+        <label for="zoneRadiusMeters">Zone Radius (Checked Every 1 Minute)</label>
+        <div class="preset-row" role="group" aria-label="Radius presets">
+          <button type="button" id="rad1" class="preset-btn" onclick="setRadiusPreset(1)">1m</button>
+          <button type="button" id="rad2" class="preset-btn" onclick="setRadiusPreset(2)">2m</button>
+          <button type="button" id="rad5" class="preset-btn active" onclick="setRadiusPreset(5)">5m</button>
+          <button type="button" id="rad20" class="preset-btn" onclick="setRadiusPreset(20)">20m</button>
+        </div>
+        <select id="zoneRadiusMeters" onchange="highlightRadiusPreset(this.value)">
+          <option value="1">1 meter (1m — tight test / beacon equivalent)</option>
+          <option value="2">2 meters (2m — tight test / beacon equivalent)</option>
+          <option value="5" selected>5 meters (5m)</option>
+          <option value="20">20 meters (20m — wider zone / GPS friendly)</option>
+        </select>
+
+        <label>Zone Anchor Coordinates (Latitude &amp; Longitude)</label>
+        <div class="coord-row">
+          <div>
+            <input id="zoneAnchorLat" type="number" step="any" placeholder="Anchor Lat (e.g. 11.5564)" />
+          </div>
+          <div>
+            <input id="zoneAnchorLng" type="number" step="any" placeholder="Anchor Lng (e.g. 104.9282)" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary btn-sm" onclick="captureCurrentAnchor()">
+            <span>Set Anchor from Current Location</span>
+          </button>
+        </div>
+        <div id="geoStatusText" class="small">Zone distance check: Waiting to start</div>
+
+        <label for="intervalMins">Auto-Catch Check-In Window (Minutes)</label>
         <div class="preset-row" role="group" aria-label="Timer presets">
           <button type="button" id="preset5" class="preset-btn" onclick="setTimerPreset(5)">5m</button>
           <button type="button" id="preset10" class="preset-btn" onclick="setTimerPreset(10)">10m</button>
@@ -552,7 +583,7 @@
         <select id="tabAwayMode">
           <option value="grace_1m">Auto-catch after 1m away</option>
           <option value="immediate">Auto-catch immediately when hidden/closed</option>
-          <option value="off">Off (timer & heartbeat only)</option>
+          <option value="off">Off (timer, distance &amp; heartbeat only)</option>
         </select>
 
         <div class="btn-row">
@@ -594,7 +625,7 @@
 
             <div id="staleWindowWrap">
               <label for="staleWindowMins">Stale Heartbeat Threshold (Minutes)</label>
-              <select id="staleWindowMins" onchange="renderFloorsBoard()">
+              <select id="staleWindowMins" onchange="processBoardUpdates()">
                 <option value="2">2m without heartbeat</option>
                 <option value="5" selected>5m without heartbeat</option>
                 <option value="10">10m without heartbeat</option>
@@ -811,6 +842,18 @@
     const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
     const ALERT_STATUSES = new Set(["LEFT_ZONE", "AUTO_LEFT_ZONE", "MISSED_CHECKIN", "STALE_HEARTBEAT"]);
     const HEARTBEAT_PING_MS = 30 * 1000;
+    const GEO_CHECK_INTERVAL_MS = 60 * 1000;
+    const REQUIRED_OUT_OF_ZONE_STRIKES = 2;
+
+    // Optional default anchors per floor (set lat/lng when known, or use "Set Anchor from Current Location")
+    const FLOOR_ANCHORS = {
+      "Ground Floor": { lat: null, lng: null, radiusMeters: 20 },
+      "Floor 1": { lat: null, lng: null, radiusMeters: 5 },
+      "Floor 2": { lat: null, lng: null, radiusMeters: 5 },
+      "Floor 3": { lat: null, lng: null, radiusMeters: 5 },
+      "Floor 4": { lat: null, lng: null, radiusMeters: 5 },
+      "Floor 5": { lat: null, lng: null, radiusMeters: 5 }
+    };
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
@@ -831,9 +874,11 @@
     let currentUser = null;
     let countdownInterval = null;
     let heartbeatInterval = null;
+    let geoCheckInterval = null;
     let staleEvalInterval = null;
     let awayTimeout = null;
     let activeStandbySession = null;
+    let outOfZoneStrikes = 0;
     let alertSentForCycle = false;
     let lastAlertedMap = {};
     let latestStandbyRecords = [];
@@ -885,6 +930,95 @@
       const mins = parseInt(document.getElementById("staleWindowMins")?.value || "5", 10) || 5;
       return mins * 60 * 1000;
     }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function getCurrentPositionPromise() {
+      return new Promise((resolve, reject) => {
+        if (!("geolocation" in navigator)) {
+          reject(new Error("Geolocation not supported on this device/browser."));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 5000
+        });
+      });
+    }
+
+    window.highlightRadiusPreset = function (meters) {
+      const n = parseInt(meters, 10);
+      [1, 2, 5, 20].forEach(r => {
+        const btn = document.getElementById(`rad${r}`);
+        if (btn) btn.classList.toggle("active", n === r);
+      });
+    };
+
+    window.setRadiusPreset = function (meters) {
+      document.getElementById("zoneRadiusMeters").value = String(meters);
+      window.highlightRadiusPreset(meters);
+    };
+
+    window.applyFloorAnchorDefault = function (floorName) {
+      const cfg = FLOOR_ANCHORS[floorName];
+      if (!cfg) return;
+      if (typeof cfg.lat === "number" && typeof cfg.lng === "number") {
+        document.getElementById("zoneAnchorLat").value = cfg.lat;
+        document.getElementById("zoneAnchorLng").value = cfg.lng;
+      }
+      if (typeof cfg.radiusMeters === "number") {
+        window.setRadiusPreset(cfg.radiusMeters);
+      }
+    };
+
+    window.captureCurrentAnchor = async function () {
+      const geoStatus = document.getElementById("geoStatusText");
+      geoStatus.textContent = "Reading current GPS coordinates for zone anchor...";
+      try {
+        const pos = await getCurrentPositionPromise();
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        const acc = Math.round(pos.coords.accuracy || 0);
+        document.getElementById("zoneAnchorLat").value = lat;
+        document.getElementById("zoneAnchorLng").value = lng;
+        geoStatus.textContent = `Anchor set: ${lat}, ${lng} (±${acc}m accuracy)`;
+      } catch (e) {
+        geoStatus.textContent = `Could not read location: ${e.message || "Permission denied or unavailable"}`;
+      }
+    };
+
+    // Bridge for mobile/BLE wrappers (e.g., Flutter/Capacitor) to push beacon zone events into Firestore
+    window.reportBeaconZoneEvent = async function ({ floor, status = "STANDBY", beaconId = null }) {
+      if (!currentUser) return;
+      const validFloor = FLOORS.includes(floor) ? floor : (currentUser.floor || "Ground Floor");
+      const now = Date.now();
+      await setDoc(doc(db, "standby_records", currentUser.username), {
+        username: currentUser.username,
+        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
+        name: currentUser.fullName || currentUser.username,
+        position: currentUser.position || "Staff",
+        mentor: currentUser.mentor || "Unassigned",
+        department: currentUser.department || "Operation",
+        floor: validFloor,
+        zoneSource: "ble_beacon",
+        beaconId,
+        status,
+        lastHeartbeatAt: now,
+        updatedAt: new Date(now).toISOString()
+      }, { merge: true });
+    };
 
     function evaluateRecordStatus(person, nowMs = Date.now()) {
       const baseStatus = person.status || "STANDBY";
@@ -1005,8 +1139,10 @@
       localStorage.removeItem("standby_user");
       currentUser = null;
       activeStandbySession = null;
+      outOfZoneStrikes = 0;
       if (countdownInterval) clearInterval(countdownInterval);
       if (heartbeatInterval) clearInterval(heartbeatInterval);
+      if (geoCheckInterval) clearInterval(geoCheckInterval);
       if (staleEvalInterval) clearInterval(staleEvalInterval);
       if (awayTimeout) clearTimeout(awayTimeout);
       if (unsubStandby) unsubStandby();
@@ -1107,6 +1243,7 @@
       } else {
         floorSelect.value = "Ground Floor";
       }
+      window.applyFloorAnchorDefault(floorSelect.value);
 
       if (unsubCurrentUser) unsubCurrentUser();
       unsubCurrentUser = onSnapshot(doc(db, "app_users", currentUser.username), (snap) => {
@@ -1645,7 +1782,7 @@
       }
     };
 
-    async function writeAutoCatchStatus(statusCode, deadline) {
+    async function writeAutoCatchStatus(statusCode, deadline, extraFields = {}) {
       if (!currentUser || !activeStandbySession) return;
       const now = Date.now();
       await setDoc(doc(db, "standby_records", currentUser.username), {
@@ -1656,12 +1793,79 @@
         mentor: currentUser.mentor || "Unassigned",
         department: activeStandbySession.department,
         floor: activeStandbySession.floor,
+        zoneSource: activeStandbySession.zoneSource || "gps_heartbeat",
         intervalMins: activeStandbySession.mins,
+        zoneRadiusMeters: activeStandbySession.radiusMeters,
+        anchorLat: activeStandbySession.anchorLat ?? null,
+        anchorLng: activeStandbySession.anchorLng ?? null,
+        distanceMeters: activeStandbySession.lastDistanceMeters ?? null,
+        gpsAccuracyMeters: activeStandbySession.lastAccuracyMeters ?? null,
         status: statusCode,
         deadline: deadline ?? null,
         lastHeartbeatAt: now,
-        updatedAt: new Date(now).toISOString()
+        updatedAt: new Date(now).toISOString(),
+        ...extraFields
       });
+    }
+
+    async function runOneMinuteZoneCheck() {
+      if (!currentUser || !activeStandbySession || alertSentForCycle) return;
+      const { anchorLat, anchorLng, radiusMeters } = activeStandbySession;
+      if (typeof anchorLat !== "number" || typeof anchorLng !== "number" || Number.isNaN(anchorLat) || Number.isNaN(anchorLng)) {
+        document.getElementById("geoStatusText").textContent = "Zone distance check: No anchor coordinates set";
+        return;
+      }
+
+      const geoStatus = document.getElementById("geoStatusText");
+      try {
+        const pos = await getCurrentPositionPromise();
+        const curLat = pos.coords.latitude;
+        const curLng = pos.coords.longitude;
+        const acc = Math.round(pos.coords.accuracy || 0);
+        const dist = Number(haversineMeters(anchorLat, anchorLng, curLat, curLng).toFixed(1));
+        activeStandbySession.lastDistanceMeters = dist;
+        activeStandbySession.lastAccuracyMeters = acc;
+
+        const maxAllowedAccuracy = Math.max(radiusMeters * 1.5, 4);
+        if (acc > maxAllowedAccuracy) {
+          geoStatus.textContent = `1m Check ignored (${dist}m, low GPS accuracy ±${acc}m > ±${maxAllowedAccuracy}m)`;
+          return;
+        }
+
+        if (dist > radiusMeters) {
+          outOfZoneStrikes += 1;
+          geoStatus.textContent = `Outside ${radiusMeters}m (${dist}m, ±${acc}m) — strike ${outOfZoneStrikes}/${REQUIRED_OUT_OF_ZONE_STRIKES}`;
+          if (outOfZoneStrikes >= REQUIRED_OUT_OF_ZONE_STRIKES) {
+            outOfZoneStrikes = 0;
+            alertSentForCycle = true;
+            clearInterval(countdownInterval);
+            clearInterval(heartbeatInterval);
+            clearInterval(geoCheckInterval);
+            document.getElementById("timerDisplay").textContent = `Auto-Caught: Left ${radiusMeters}m zone (${dist}m away)`;
+            await writeAutoCatchStatus("LEFT_ZONE", activeStandbySession.deadline, {
+              distanceMeters: dist,
+              gpsAccuracyMeters: acc
+            });
+          }
+        } else {
+          outOfZoneStrikes = 0;
+          geoStatus.textContent = `1m Check: ${dist}m from anchor (limit ${radiusMeters}m, ±${acc}m accuracy)`;
+          await updateDoc(doc(db, "standby_records", currentUser.username), {
+            distanceMeters: dist,
+            gpsAccuracyMeters: acc,
+            lastHeartbeatAt: Date.now(),
+            updatedAt: new Date().toISOString()
+          });
+        }
+      } catch (e) {
+        geoStatus.textContent = `1m Check skipped: ${e.message || "Location unavailable"}`;
+      }
+    }
+
+    function startOneMinuteZoneLoop() {
+      if (geoCheckInterval) clearInterval(geoCheckInterval);
+      runOneMinuteZoneCheck();
+      geoCheckInterval = setInterval(runOneMinuteZoneCheck, GEO_CHECK_INTERVAL_MS);
     }
 
     async function sendHeartbeatPing() {
@@ -1693,6 +1897,7 @@
           alertSentForCycle = true;
           clearInterval(countdownInterval);
           clearInterval(heartbeatInterval);
+          clearInterval(geoCheckInterval);
           document.getElementById("timerDisplay").textContent = "Auto-Caught: Left/backgrounded check-in tab";
           await writeAutoCatchStatus("AUTO_LEFT_ZONE", activeStandbySession.deadline);
         }
@@ -1719,17 +1924,54 @@
         : (currentUser.department || "Operation");
       const floor = document.getElementById("floorSelect").value;
       const mins = parseInt(document.getElementById("intervalMins").value, 10) || 10;
+      const radiusMeters = parseFloat(document.getElementById("zoneRadiusMeters").value) || 5;
       window.highlightTimerPreset(mins);
+      window.highlightRadiusPreset(radiusMeters);
+
+      let anchorLat = parseFloat(document.getElementById("zoneAnchorLat").value);
+      let anchorLng = parseFloat(document.getElementById("zoneAnchorLng").value);
+      let lastAccuracyMeters = null;
+
+      if (Number.isNaN(anchorLat) || Number.isNaN(anchorLng)) {
+        try {
+          const pos = await getCurrentPositionPromise();
+          anchorLat = Number(pos.coords.latitude.toFixed(6));
+          anchorLng = Number(pos.coords.longitude.toFixed(6));
+          lastAccuracyMeters = Math.round(pos.coords.accuracy || 0);
+          document.getElementById("zoneAnchorLat").value = anchorLat;
+          document.getElementById("zoneAnchorLng").value = anchorLng;
+          document.getElementById("geoStatusText").textContent = `Anchor auto-set: ${anchorLat}, ${anchorLng} (±${lastAccuracyMeters}m)`;
+        } catch (e) {
+          anchorLat = null;
+          anchorLng = null;
+        }
+      }
 
       const now = Date.now();
       const deadline = now + mins * 60 * 1000;
+      outOfZoneStrikes = 0;
       alertSentForCycle = false;
-      activeStandbySession = { position, department, floor, mins, deadline };
+      activeStandbySession = {
+        position,
+        department,
+        floor,
+        zoneSource: qrFloor ? "qr_floor" : "gps_heartbeat",
+        mins,
+        deadline,
+        radiusMeters,
+        anchorLat,
+        anchorLng,
+        lastDistanceMeters: anchorLat !== null ? 0 : null,
+        lastAccuracyMeters
+      };
 
-      await writeAutoCatchStatus("STANDBY", deadline);
+      await writeAutoCatchStatus("STANDBY", deadline, {
+        distanceMeters: anchorLat !== null ? 0 : null
+      });
       document.getElementById("alertBanner").style.display = "none";
       startCountdown(deadline);
       startHeartbeatLoop();
+      startOneMinuteZoneLoop();
     };
 
     function startCountdown(deadline) {
@@ -1739,6 +1981,7 @@
         if (remainingMs <= 0) {
           clearInterval(countdownInterval);
           clearInterval(heartbeatInterval);
+          clearInterval(geoCheckInterval);
           document.getElementById("timerDisplay").textContent = "Auto-Caught: Check-in window expired!";
           if (!alertSentForCycle && activeStandbySession) {
             alertSentForCycle = true;
@@ -1750,7 +1993,7 @@
         const m = Math.floor(totalSecs / 60);
         const s = totalSecs % 60;
         document.getElementById("timerDisplay").textContent =
-          `Auto-Catch Timer: ${m}m ${s < 10 ? "0" : ""}${s}s remaining • Heartbeat active (${activeStandbySession.department} • ${activeStandbySession.floor})`;
+          `Timer: ${m}m ${s < 10 ? "0" : ""}${s}s • Radius: ${activeStandbySession.radiusMeters}m (1m check) • ${activeStandbySession.department} • ${activeStandbySession.floor}`;
       }, 1000);
     }
 
@@ -1788,7 +2031,8 @@
       scopedForAlerts.forEach(person => {
         const effStatus = evaluateRecordStatus(person, nowMs);
         const hbMarker = person.lastHeartbeatAt || person.updatedAt || "";
-        const key = `${person.username}_${effStatus}_${hbMarker}`;
+        const distMarker = person.distanceMeters ?? "";
+        const key = `${person.username}_${effStatus}_${hbMarker}_${distMarker}`;
         if (ALERT_STATUSES.has(effStatus) && lastAlertedMap[person.username] !== key) {
           lastAlertedMap[person.username] = key;
           const pDept = person.department || "Operation";
@@ -1796,10 +2040,13 @@
           const effectiveMentor = getEffectiveMentor(person);
           const pMentor = effectiveMentor !== "Unassigned" ? ` • Mentor: ${effectiveMentor}` : "";
           const pStaffId = person.staffId ? ` [#${person.staffId}]` : "";
+          const distText = typeof person.distanceMeters === "number"
+            ? ` • ${person.distanceMeters}m / ${person.zoneRadiusMeters || "?"}m`
+            : "";
           const alertTitle = effStatus === "AUTO_LEFT_ZONE"
             ? "AUTO-CAUGHT ZONE LEAVE"
             : effStatus === "LEFT_ZONE"
-              ? "ZONE ALERT"
+              ? `ZONE LEAVE ALERT${distText}`
               : effStatus === "STALE_HEARTBEAT"
                 ? "STALE HEARTBEAT (ZONE UNVERIFIED)"
                 : "MISSED CHECK-IN";
@@ -1849,6 +2096,9 @@
             const pPos = person.position ? ` • ${person.position}` : "";
             const pMentor = ` • Mentor: ${getEffectiveMentor(person)}`;
             const pStaffId = person.staffId ? ` (#${person.staffId})` : "";
+            const distInfo = typeof person.distanceMeters === "number"
+              ? ` • ${person.distanceMeters}m/${person.zoneRadiusMeters || "?"}m`
+              : "";
             const hbMs = typeof person.lastHeartbeatAt === "number"
               ? person.lastHeartbeatAt
               : Date.parse(person.lastHeartbeatAt || person.updatedAt || 0);
@@ -1859,7 +2109,7 @@
               : "";
             rowsHtml += `
               <div class="staff-line">
-                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}${pMentor}] — <strong>${effStatus}</strong>${hbText}</div>
+                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}${pMentor}] — <strong>${effStatus}</strong>${distInfo}${hbText}</div>
                 ${resetBtn}
               </div>`;
           });
