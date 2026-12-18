@@ -517,7 +517,7 @@
           <span>Auto-Catch Standby Zone Check-In</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:10px;">
-          Automatically catches when an employee's 5m / 10m+ check-in expires or when they leave/background their check-in tab—no manual leave click needed.
+          Sends live heartbeats while active and auto-flags when the check-in window expires or the tab goes away.
         </div>
 
         <label for="positionInput">Position / Role Title</label>
@@ -552,7 +552,7 @@
         <select id="tabAwayMode">
           <option value="grace_1m">Auto-catch after 1m away</option>
           <option value="immediate">Auto-catch immediately when hidden/closed</option>
-          <option value="off">Off (timer only)</option>
+          <option value="off">Off (timer & heartbeat only)</option>
         </select>
 
         <div class="btn-row">
@@ -589,6 +589,15 @@
               <label for="mentorFilter">Filter by Mentor</label>
               <select id="mentorFilter" onchange="renderFloorsBoard()">
                 <option value="ALL">All Mentors</option>
+              </select>
+            </div>
+
+            <div id="staleWindowWrap">
+              <label for="staleWindowMins">Stale Heartbeat Threshold (Minutes)</label>
+              <select id="staleWindowMins" onchange="renderFloorsBoard()">
+                <option value="2">2m without heartbeat</option>
+                <option value="5" selected>5m without heartbeat</option>
+                <option value="10">10m without heartbeat</option>
               </select>
             </div>
           </div>
@@ -800,7 +809,8 @@
 
     const LOGO_URL = "./logo.png";
     const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
-    const ALERT_STATUSES = new Set(["LEFT_ZONE", "AUTO_LEFT_ZONE", "MISSED_CHECKIN"]);
+    const ALERT_STATUSES = new Set(["LEFT_ZONE", "AUTO_LEFT_ZONE", "MISSED_CHECKIN", "STALE_HEARTBEAT"]);
+    const HEARTBEAT_PING_MS = 30 * 1000;
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
@@ -820,6 +830,8 @@
 
     let currentUser = null;
     let countdownInterval = null;
+    let heartbeatInterval = null;
+    let staleEvalInterval = null;
     let awayTimeout = null;
     let activeStandbySession = null;
     let alertSentForCycle = false;
@@ -867,6 +879,30 @@
       const matchedUser = latestUsers.find(u => u.username === personOrUser?.username);
       const fromUser = (matchedUser?.mentor || "").trim();
       return fromUser || "Unassigned";
+    }
+
+    function getStaleThresholdMs() {
+      const mins = parseInt(document.getElementById("staleWindowMins")?.value || "5", 10) || 5;
+      return mins * 60 * 1000;
+    }
+
+    function evaluateRecordStatus(person, nowMs = Date.now()) {
+      const baseStatus = person.status || "STANDBY";
+      if (baseStatus !== "STANDBY") return baseStatus;
+
+      if (typeof person.deadline === "number" && person.deadline > 0 && nowMs >= person.deadline) {
+        return "MISSED_CHECKIN";
+      }
+
+      const hbMs = typeof person.lastHeartbeatAt === "number"
+        ? person.lastHeartbeatAt
+        : Date.parse(person.lastHeartbeatAt || person.updatedAt || 0);
+
+      if (hbMs && (nowMs - hbMs) > getStaleThresholdMs()) {
+        return "STALE_HEARTBEAT";
+      }
+
+      return "STANDBY";
     }
 
     function findUserByAnyId(idOrStaffId) {
@@ -970,6 +1006,8 @@
       currentUser = null;
       activeStandbySession = null;
       if (countdownInterval) clearInterval(countdownInterval);
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      if (staleEvalInterval) clearInterval(staleEvalInterval);
       if (awayTimeout) clearTimeout(awayTimeout);
       if (unsubStandby) unsubStandby();
       if (unsubUsers) unsubUsers();
@@ -1555,6 +1593,7 @@
         status: "STANDBY",
         intervalMins: mins,
         deadline: now + mins * 60 * 1000,
+        lastHeartbeatAt: now,
         updatedAt: new Date(now).toISOString()
       });
       document.getElementById("alertBanner").style.display = "none";
@@ -1620,8 +1659,26 @@
         intervalMins: activeStandbySession.mins,
         status: statusCode,
         deadline: deadline ?? null,
+        lastHeartbeatAt: now,
         updatedAt: new Date(now).toISOString()
       });
+    }
+
+    async function sendHeartbeatPing() {
+      if (!currentUser || !activeStandbySession || alertSentForCycle || document.hidden) return;
+      const now = Date.now();
+      if (now >= activeStandbySession.deadline) return;
+      try {
+        await updateDoc(doc(db, "standby_records", currentUser.username), {
+          lastHeartbeatAt: now,
+          updatedAt: new Date(now).toISOString()
+        });
+      } catch (e) {}
+    }
+
+    function startHeartbeatLoop() {
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      heartbeatInterval = setInterval(sendHeartbeatPing, HEARTBEAT_PING_MS);
     }
 
     function scheduleAwayCatch() {
@@ -1635,6 +1692,7 @@
         if (document.hidden && activeStandbySession && !alertSentForCycle) {
           alertSentForCycle = true;
           clearInterval(countdownInterval);
+          clearInterval(heartbeatInterval);
           document.getElementById("timerDisplay").textContent = "Auto-Caught: Left/backgrounded check-in tab";
           await writeAutoCatchStatus("AUTO_LEFT_ZONE", activeStandbySession.deadline);
         }
@@ -1645,9 +1703,12 @@
       if (!currentUser || !activeStandbySession || alertSentForCycle) return;
       if (document.hidden) {
         scheduleAwayCatch();
-      } else if (awayTimeout) {
-        clearTimeout(awayTimeout);
-        awayTimeout = null;
+      } else {
+        if (awayTimeout) {
+          clearTimeout(awayTimeout);
+          awayTimeout = null;
+        }
+        sendHeartbeatPing();
       }
     });
 
@@ -1668,6 +1729,7 @@
       await writeAutoCatchStatus("STANDBY", deadline);
       document.getElementById("alertBanner").style.display = "none";
       startCountdown(deadline);
+      startHeartbeatLoop();
     };
 
     function startCountdown(deadline) {
@@ -1676,6 +1738,7 @@
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0) {
           clearInterval(countdownInterval);
+          clearInterval(heartbeatInterval);
           document.getElementById("timerDisplay").textContent = "Auto-Caught: Check-in window expired!";
           if (!alertSentForCycle && activeStandbySession) {
             alertSentForCycle = true;
@@ -1687,15 +1750,19 @@
         const m = Math.floor(totalSecs / 60);
         const s = totalSecs % 60;
         document.getElementById("timerDisplay").textContent =
-          `Auto-Catch Timer: ${m}m ${s < 10 ? "0" : ""}${s}s remaining (${activeStandbySession.department} • ${activeStandbySession.floor})`;
+          `Auto-Catch Timer: ${m}m ${s < 10 ? "0" : ""}${s}s remaining • Heartbeat active (${activeStandbySession.department} • ${activeStandbySession.floor})`;
       }, 1000);
     }
 
     function updateDashboardKpis(allRecords) {
-      const scoped = getScopedStandbyRecords(allRecords);
-      const standbyCount = scoped.filter(r => r.status === "STANDBY").length;
-      const leftCount = scoped.filter(r => r.status === "LEFT_ZONE" || r.status === "AUTO_LEFT_ZONE").length;
-      const missedCount = scoped.filter(r => r.status === "MISSED_CHECKIN").length;
+      const nowMs = Date.now();
+      const scoped = getScopedStandbyRecords(allRecords).map(r => ({
+        ...r,
+        effectiveStatus: evaluateRecordStatus(r, nowMs)
+      }));
+      const standbyCount = scoped.filter(r => r.effectiveStatus === "STANDBY").length;
+      const leftCount = scoped.filter(r => r.effectiveStatus === "LEFT_ZONE" || r.effectiveStatus === "AUTO_LEFT_ZONE").length;
+      const missedCount = scoped.filter(r => r.effectiveStatus === "MISSED_CHECKIN" || r.effectiveStatus === "STALE_HEARTBEAT").length;
       const activeFloorSet = new Set(scoped.map(r => r.floor).filter(Boolean));
 
       const kgeCount = allRecords.filter(r => r.department === "KGE").length;
@@ -1712,7 +1779,42 @@
       document.getElementById("deptCountOperation").textContent = `Operation: ${opCount}`;
     }
 
+    function processBoardUpdates() {
+      if (!currentUser || !canManageBoard(currentUser)) return;
+      const nowMs = Date.now();
+      updateDashboardKpis(latestStandbyRecords);
+
+      const scopedForAlerts = getScopedStandbyRecords(latestStandbyRecords);
+      scopedForAlerts.forEach(person => {
+        const effStatus = evaluateRecordStatus(person, nowMs);
+        const hbMarker = person.lastHeartbeatAt || person.updatedAt || "";
+        const key = `${person.username}_${effStatus}_${hbMarker}`;
+        if (ALERT_STATUSES.has(effStatus) && lastAlertedMap[person.username] !== key) {
+          lastAlertedMap[person.username] = key;
+          const pDept = person.department || "Operation";
+          const pPos = person.position ? ` (${person.position})` : "";
+          const effectiveMentor = getEffectiveMentor(person);
+          const pMentor = effectiveMentor !== "Unassigned" ? ` • Mentor: ${effectiveMentor}` : "";
+          const pStaffId = person.staffId ? ` [#${person.staffId}]` : "";
+          const alertTitle = effStatus === "AUTO_LEFT_ZONE"
+            ? "AUTO-CAUGHT ZONE LEAVE"
+            : effStatus === "LEFT_ZONE"
+              ? "ZONE ALERT"
+              : effStatus === "STALE_HEARTBEAT"
+                ? "STALE HEARTBEAT (ZONE UNVERIFIED)"
+                : "MISSED CHECK-IN";
+          triggerAppAlert(
+            alertTitle,
+            `${person.name}${pStaffId}${pPos}${pMentor} [${pDept}] on ${person.floor}`
+          );
+        }
+      });
+
+      renderFloorsBoard();
+    }
+
     window.renderFloorsBoard = function () {
+      const nowMs = Date.now();
       const scoped = getScopedStandbyRecords(latestStandbyRecords);
       const selectedDept = isMainUser(currentUser) ? document.getElementById("deptFilter").value : currentUser.department;
       const selectedMentor = document.getElementById("mentorFilter")?.value || "ALL";
@@ -1740,18 +1842,24 @@
           rowsHtml += `<div class="small">No active check-ins</div>`;
         } else {
           floorStaff.forEach(person => {
-            const isAlert = person.status !== "STANDBY";
+            const effStatus = evaluateRecordStatus(person, nowMs);
+            const isAlert = effStatus !== "STANDBY";
             const badgeClass = isAlert ? "badge-alert" : "badge-ok";
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` • ${person.position}` : "";
             const pMentor = ` • Mentor: ${getEffectiveMentor(person)}`;
             const pStaffId = person.staffId ? ` (#${person.staffId})` : "";
+            const hbMs = typeof person.lastHeartbeatAt === "number"
+              ? person.lastHeartbeatAt
+              : Date.parse(person.lastHeartbeatAt || person.updatedAt || 0);
+            const hbAgeSecs = hbMs ? Math.max(0, Math.floor((nowMs - hbMs) / 1000)) : null;
+            const hbText = hbAgeSecs !== null ? ` • HB ${hbAgeSecs}s ago` : "";
             const resetBtn = isAlert
               ? `<button class="btn-reset" onclick="resetAlertStatus('${person.username}')">Reset Alert</button>`
               : "";
             rowsHtml += `
               <div class="staff-line">
-                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}${pMentor}] — ${person.status}</div>
+                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}${pMentor}] — <strong>${effStatus}</strong>${hbText}</div>
                 ${resetBtn}
               </div>`;
           });
@@ -1818,37 +1926,14 @@
     function startManagerListeners() {
       if (unsubStandby) unsubStandby();
       if (unsubUsers) unsubUsers();
+      if (staleEvalInterval) clearInterval(staleEvalInterval);
 
       unsubStandby = onSnapshot(collection(db, "standby_records"), (snapshot) => {
         const records = [];
         snapshot.forEach(d => records.push(d.data()));
         latestStandbyRecords = records;
-        updateDashboardKpis(records);
         populateMentorFilter();
-
-        const scopedForAlerts = getScopedStandbyRecords(records);
-        scopedForAlerts.forEach(person => {
-          const key = `${person.username}_${person.updatedAt}`;
-          if (ALERT_STATUSES.has(person.status) && lastAlertedMap[person.username] !== key) {
-            lastAlertedMap[person.username] = key;
-            const pDept = person.department || "Operation";
-            const pPos = person.position ? ` (${person.position})` : "";
-            const effectiveMentor = getEffectiveMentor(person);
-            const pMentor = effectiveMentor !== "Unassigned" ? ` • Mentor: ${effectiveMentor}` : "";
-            const pStaffId = person.staffId ? ` [#${person.staffId}]` : "";
-            const alertTitle = person.status === "AUTO_LEFT_ZONE"
-              ? "AUTO-CAUGHT ZONE LEAVE"
-              : person.status === "LEFT_ZONE"
-                ? "ZONE ALERT"
-                : "MISSED CHECK-IN";
-            triggerAppAlert(
-              alertTitle,
-              `${person.name}${pStaffId}${pPos}${pMentor} [${pDept}] on ${person.floor}`
-            );
-          }
-        });
-
-        renderFloorsBoard();
+        processBoardUpdates();
       });
 
       unsubUsers = onSnapshot(collection(db, "app_users"), (snapshot) => {
@@ -1856,7 +1941,10 @@
         snapshot.forEach(d => users.push(d.data()));
         latestUsers = users;
         renderUsersList();
+        processBoardUpdates();
       });
+
+      staleEvalInterval = setInterval(processBoardUpdates, 10 * 1000);
     }
 
     const saved = localStorage.getItem("standby_user");
