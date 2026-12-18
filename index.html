@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a5f" />
-  <link rel="apple-touch-icon" href="./image/logo.png" />
-  <link rel="icon" type="image/png" href="./image/logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="icon" type="image/png" href="./logo.png" />
   <meta name="apple-mobile-web-app-title" content="SPSCPV1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>WELCOME TO SPSCPV1 - Standby Control</title>
@@ -270,7 +270,7 @@
     <!-- LOGIN SCREEN -->
     <div id="loginView" class="login-shell">
       <div class="logo-circle" title="Company Logo">
-        <img id="loginLogoImg" src="./image/logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='block';" />
+        <img id="loginLogoImg" src="./logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='block';" />
         <span id="loginLogoFallback" class="logo-fallback" style="display:none;">STANDBY</span>
       </div>
 
@@ -312,7 +312,7 @@
       <div class="card">
         <div class="topbar">
           <div class="brand-left">
-            <img id="headerLogoImg" src="./image/logo.png" alt="Logo" class="mini-logo" onerror="this.style.display='none';" />
+            <img id="headerLogoImg" src="./logo.png" alt="Logo" class="mini-logo" onerror="this.style.display='none';" />
             <div>
               <div class="dash-banner-title">Website Employee Standby Control</div>
               <div class="dash-banner-sub">
@@ -499,7 +499,7 @@
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // Put your logo inside your "image" folder and update the filename if different
-    const LOGO_URL = "./image/logo.png";
+    const LOGO_URL = "./logo.png";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
