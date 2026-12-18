@@ -6,65 +6,179 @@
   <meta name="theme-color" content="#0f172a" />
   <title>5-Floor Standby Zone App</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }
-    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    h1, h2 { margin: 0 0 12px; font-size: 18px; }
-    label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
-    input, select, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; box-sizing: border-box; }
-    button { border: none; font-weight: bold; cursor: pointer; color: #fff; }
-    .btn-notify { background: #2563eb; margin-bottom: 8px; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }
+    .container { max-width: 740px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    h1, h2, h3 { margin: 0 0 10px; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 17px; }
+    label { display: block; margin-top: 10px; font-weight: 600; font-size: 13px; color: #334155; }
+    input, select, button { width: 100%; padding: 10px 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; }
+    button { border: none; font-weight: 600; cursor: pointer; color: #fff; margin-top: 12px; transition: opacity 0.15s; }
+    button:active { opacity: 0.85; }
+    .btn-primary { background: #2563eb; }
     .btn-standby { background: #16a34a; }
     .btn-leave { background: #dc2626; }
-    .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-weight: bold; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .floor-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
+    .btn-dark { background: #0f172a; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; margin: 0; }
+    .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; margin-left: 6px; }
+    .role-boss { background: #dbeafe; color: #1d4ed8; }
+    .role-employee { background: #dcfce7; color: #15803d; }
+    .dept-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #e2e8f0; color: #1e293b; }
+    .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .floor-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; gap: 8px; }
+    .user-row:last-child { border-bottom: none; }
     .badge-ok { color: #15803d; font-weight: bold; }
     .badge-alert { color: #b91c1c; font-weight: bold; }
-    .small { font-size: 12px; color: #475569; margin-top: 4px; }
+    .small { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .hidden { display: none !important; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; background: #e2e8f0; color: #0f172a; margin-top: 0; padding: 8px; font-size: 14px; }
+    .tab-btn.active { background: #0f172a; color: #fff; }
   </style>
 </head>
 <body>
+  <div class="container">
 
-  <div id="alertBanner" class="alert-banner"></div>
+    <!-- LOGIN SCREEN -->
+    <div id="loginView" class="card">
+      <h1>5-Floor Standby Login</h1>
+      <div class="small">Departments: KGE, GEP, Operation</div>
+      <label for="loginUsername">Username</label>
+      <input id="loginUsername" type="text" placeholder="Enter username (e.g. admin)" autocomplete="username" />
 
-  <div class="card">
-    <h1>Standby Zone Check-In</h1>
-    <button class="btn-notify" onclick="enableAlerts()">Enable App Sound & Phone Alerts</button>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" />
 
-    <label for="staffName">Staff Name</label>
-    <input id="staffName" type="text" placeholder="Enter staff name" />
+      <button class="btn-primary" onclick="login()">Sign In</button>
+      <div id="loginError" class="small" style="color:#dc2626; font-weight:600;"></div>
+    </div>
 
-    <label for="floorSelect">Assigned Floor</label>
-    <select id="floorSelect">
-      <option value="Floor 1">Floor 1</option>
-      <option value="Floor 2">Floor 2</option>
-      <option value="Floor 3">Floor 3</option>
-      <option value="Floor 4">Floor 4</option>
-      <option value="Floor 5">Floor 5</option>
-    </select>
+    <!-- MAIN APP SCREEN -->
+    <div id="appView" class="hidden">
+      <div class="topbar">
+        <div>
+          <strong id="welcomeUser"></strong>
+          <span id="roleBadge" class="role-badge"></span>
+          <span id="headerDeptBadge" class="dept-badge"></span>
+        </div>
+        <button class="btn-dark btn-sm" onclick="logout()">Logout</button>
+      </div>
 
-    <label for="intervalMins">Standby Check-In Interval (Minutes)</label>
-    <input id="intervalMins" type="number" value="20" min="1" max="120" />
+      <div id="alertBanner" class="alert-banner"></div>
 
-    <button class="btn-standby" onclick="confirmStandby()">I Am On Standby (Start Timer)</button>
-    <button class="btn-leave" onclick="leaveZone()">Leave Standby Zone (Alert Now)</button>
-    <div id="timerDisplay" class="small">Timer: Not active</div>
-  </div>
+      <!-- BOSS TABS -->
+      <div id="bossTabs" class="tabs hidden">
+        <button id="tabMonitor" class="tab-btn active" onclick="switchTab('monitor')">Live 5-Floor Board</button>
+        <button id="tabUsers" class="tab-btn" onclick="switchTab('users')">Manage Staff</button>
+        <button id="tabCheckin" class="tab-btn" onclick="switchTab('checkin')">My Check-In</button>
+      </div>
 
-  <div class="card">
-    <h2>Live 5-Floor Standby Overview</h2>
-    <div id="floorsGrid" class="grid"></div>
-  </div>
+      <!-- EMPLOYEE / PERSONAL CHECK-IN VIEW -->
+      <div id="checkinSection" class="card">
+        <h2>Standby Zone Check-In</h2>
 
-  <div class="card">
-    <h2>Recent Alerts</h2>
-    <div id="alertLog" class="small">No alerts yet.</div>
+        <label for="deptSelect">Department</label>
+        <select id="deptSelect">
+          <option value="KGE">KGE</option>
+          <option value="GEP">GEP</option>
+          <option value="Operation">Operation</option>
+        </select>
+
+        <label for="floorSelect">Assigned Floor</label>
+        <select id="floorSelect">
+          <option value="Floor 1">Floor 1</option>
+          <option value="Floor 2">Floor 2</option>
+          <option value="Floor 3">Floor 3</option>
+          <option value="Floor 4">Floor 4</option>
+          <option value="Floor 5">Floor 5</option>
+        </select>
+
+        <label for="intervalMins">Check-In Timer (Minutes)</label>
+        <input id="intervalMins" type="number" value="20" min="1" max="120" />
+
+        <button class="btn-standby" onclick="confirmStandby()">I Am On Standby (Start Timer)</button>
+        <button class="btn-leave" onclick="leaveZone()">Leave Standby Zone (Alert Boss)</button>
+        <div id="timerDisplay" class="small">Timer: Not active</div>
+      </div>
+
+      <!-- BOSS MONITOR VIEW -->
+      <div id="monitorSection" class="hidden">
+        <div class="card">
+          <div class="topbar">
+            <h2>Live 5-Floor Standby Overview</h2>
+            <button class="btn-primary btn-sm" onclick="enableAlerts()">Enable Sound & Alerts</button>
+          </div>
+
+          <label for="deptFilter">Filter by Department</label>
+          <select id="deptFilter" onchange="renderFloorsBoard()">
+            <option value="ALL">All Departments (KGE, GEP, Operation)</option>
+            <option value="KGE">KGE</option>
+            <option value="GEP">GEP</option>
+            <option value="Operation">Operation</option>
+          </select>
+
+          <div id="floorsGrid" class="grid" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Recent Zone Alerts</h2>
+          <div id="alertLog" class="small">No alerts yet.</div>
+        </div>
+      </div>
+
+      <!-- BOSS MANAGE STAFF VIEW -->
+      <div id="usersSection" class="card hidden">
+        <h2>Create New Staff Account</h2>
+        <label for="newFullName">Full Name</label>
+        <input id="newFullName" type="text" placeholder="e.g. Sok Chan" />
+
+        <label for="newUsername">Username (for login)</label>
+        <input id="newUsername" type="text" placeholder="e.g. sokchan" />
+
+        <label for="newPassword">Password</label>
+        <input id="newPassword" type="text" placeholder="e.g. 1234" />
+
+        <label for="newRole">Role</label>
+        <select id="newRole">
+          <option value="employee">Employee</option>
+          <option value="boss">Boss (Admin)</option>
+        </select>
+
+        <label for="newDept">Department</label>
+        <select id="newDept">
+          <option value="KGE">KGE</option>
+          <option value="GEP">GEP</option>
+          <option value="Operation">Operation</option>
+        </select>
+
+        <label for="newFloor">Assigned Floor</label>
+        <select id="newFloor">
+          <option value="Floor 1">Floor 1</option>
+          <option value="Floor 2">Floor 2</option>
+          <option value="Floor 3">Floor 3</option>
+          <option value="Floor 4">Floor 4</option>
+          <option value="Floor 5">Floor 5</option>
+        </select>
+
+        <button class="btn-standby" onclick="createUser()">+ Create Account</button>
+
+        <h3 style="margin-top:22px; font-size:16px;">All Accounts</h3>
+        <div id="usersList" class="small">Loading...</div>
+      </div>
+    </div>
+
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // REPLACE WITH YOUR 6 FIREBASE VALUES
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
       authDomain: "test-a8b1b.firebaseapp.com",
@@ -77,19 +191,151 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    let currentUser = null;
     let countdownInterval = null;
     let alertSentForCycle = false;
     let lastAlertedMap = {};
+    let latestStandbyRecords = [];
+    let unsubStandby = null;
+    let unsubUsers = null;
 
-    // Pre-select floor from QR URL parameter (?floor=Floor%203)
-    const params = new URLSearchParams(window.location.search);
-    const qrFloor = params.get("floor");
-    if (qrFloor) {
-      const select = document.getElementById("floorSelect");
-      if ([...select.options].some(opt => opt.value === qrFloor)) {
-        select.value = qrFloor;
+    async function ensureDefaultBoss() {
+      const adminRef = doc(db, "app_users", "admin");
+      const snap = await getDoc(adminRef);
+      if (!snap.exists()) {
+        await setDoc(adminRef, {
+          username: "admin",
+          password: "admin123",
+          fullName: "Main Boss",
+          role: "boss",
+          department: "Operation",
+          floor: "Floor 1"
+        });
       }
     }
+
+    const params = new URLSearchParams(window.location.search);
+    const qrFloor = params.get("floor");
+
+    window.login = async function () {
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value.trim();
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+
+      if (!username || !password) {
+        err.textContent = "Please enter username and password.";
+        return;
+      }
+
+      try {
+        await ensureDefaultBoss();
+        const userSnap = await getDoc(doc(db, "app_users", username));
+        if (!userSnap.exists() || userSnap.data().password !== password) {
+          err.textContent = "Invalid username or password.";
+          return;
+        }
+
+        currentUser = userSnap.data();
+        localStorage.setItem("standby_user", JSON.stringify(currentUser));
+        openApp();
+      } catch (e) {
+        err.textContent = "Connection error: Check your Firebase config & Firestore rules.";
+      }
+    };
+
+    window.logout = function () {
+      localStorage.removeItem("standby_user");
+      currentUser = null;
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (unsubStandby) unsubStandby();
+      if (unsubUsers) unsubUsers();
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    };
+
+    function openApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      const dept = currentUser.department || "Operation";
+      document.getElementById("welcomeUser").textContent = currentUser.fullName || currentUser.username;
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = currentUser.role === "boss" ? "BOSS" : "EMPLOYEE";
+      badge.className = "role-badge " + (currentUser.role === "boss" ? "role-boss" : "role-employee");
+      document.getElementById("headerDeptBadge").textContent = dept;
+
+      const deptSelect = document.getElementById("deptSelect");
+      if ([...deptSelect.options].some(o => o.value === dept)) {
+        deptSelect.value = dept;
+      }
+
+      const floorSelect = document.getElementById("floorSelect");
+      if (qrFloor && [...floorSelect.options].some(o => o.value === qrFloor)) {
+        floorSelect.value = qrFloor;
+      } else if (currentUser.floor) {
+        floorSelect.value = currentUser.floor;
+      }
+
+      if (currentUser.role === "boss") {
+        document.getElementById("bossTabs").classList.remove("hidden");
+        switchTab("monitor");
+        startBossListeners();
+      } else {
+        document.getElementById("bossTabs").classList.add("hidden");
+        document.getElementById("monitorSection").classList.add("hidden");
+        document.getElementById("usersSection").classList.add("hidden");
+        document.getElementById("checkinSection").classList.remove("hidden");
+      }
+    }
+
+    window.switchTab = function (tab) {
+      document.getElementById("monitorSection").classList.toggle("hidden", tab !== "monitor");
+      document.getElementById("usersSection").classList.toggle("hidden", tab !== "users");
+      document.getElementById("checkinSection").classList.toggle("hidden", tab !== "checkin");
+
+      document.getElementById("tabMonitor").classList.toggle("active", tab === "monitor");
+      document.getElementById("tabUsers").classList.toggle("active", tab === "users");
+      document.getElementById("tabCheckin").classList.toggle("active", tab === "checkin");
+    };
+
+    window.createUser = async function () {
+      const fullName = document.getElementById("newFullName").value.trim();
+      const username = document.getElementById("newUsername").value.trim().toLowerCase().replace(/\s+/g, "");
+      const password = document.getElementById("newPassword").value.trim();
+      const role = document.getElementById("newRole").value;
+      const department = document.getElementById("newDept").value;
+      const floor = document.getElementById("newFloor").value;
+
+      if (!fullName || !username || !password) {
+        alert("Please fill in Full Name, Username, and Password.");
+        return;
+      }
+
+      await setDoc(doc(db, "app_users", username), {
+        username,
+        password,
+        fullName,
+        role,
+        department,
+        floor
+      });
+
+      document.getElementById("newFullName").value = "";
+      document.getElementById("newUsername").value = "";
+      document.getElementById("newPassword").value = "";
+      alert(`Account created for ${fullName} (${username}) in ${department}!`);
+    };
+
+    window.deleteUser = async function (username) {
+      if (username === "admin") {
+        alert("Cannot delete the main admin account.");
+        return;
+      }
+      if (confirm(`Delete account "${username}"?`)) {
+        await deleteDoc(doc(db, "app_users", username));
+      }
+    };
 
     function playBeep() {
       try {
@@ -117,7 +363,6 @@
       log.innerHTML = `<div><strong>[${time}]</strong> ${title} — ${message}</div>` + log.innerHTML;
 
       playBeep();
-
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification(title, { body: message });
       }
@@ -127,28 +372,24 @@
       playBeep();
       if ("Notification" in window) {
         const res = await Notification.requestPermission();
-        alert(res === "granted" ? "App alerts & sound enabled!" : "Sound enabled (browser notifications blocked).");
+        alert(res === "granted" ? "App sound & phone alerts enabled!" : "Sound enabled (browser notifications blocked).");
       } else {
         alert("Sound alerts enabled!");
       }
     };
 
     window.confirmStandby = async function () {
-      const name = document.getElementById("staffName").value.trim();
+      const department = document.getElementById("deptSelect").value;
       const floor = document.getElementById("floorSelect").value;
       const mins = parseInt(document.getElementById("intervalMins").value, 10) || 20;
-
-      if (!name) {
-        alert("Please enter staff name first.");
-        return;
-      }
-
       const now = Date.now();
       const deadline = now + mins * 60 * 1000;
       alertSentForCycle = false;
 
-      await setDoc(doc(db, "standby_records", name), {
-        name,
+      await setDoc(doc(db, "standby_records", currentUser.username), {
+        username: currentUser.username,
+        name: currentUser.fullName || currentUser.username,
+        department,
         floor,
         status: "STANDBY",
         deadline,
@@ -156,23 +397,19 @@
       });
 
       document.getElementById("alertBanner").style.display = "none";
-      startCountdown(name, floor, deadline);
+      startCountdown(department, floor, deadline);
     };
 
     window.leaveZone = async function () {
-      const name = document.getElementById("staffName").value.trim();
+      const department = document.getElementById("deptSelect").value;
       const floor = document.getElementById("floorSelect").value;
-
-      if (!name) {
-        alert("Please enter staff name first.");
-        return;
-      }
-
       clearInterval(countdownInterval);
       document.getElementById("timerDisplay").textContent = "Timer: Stopped (Left Zone)";
 
-      await setDoc(doc(db, "standby_records", name), {
-        name,
+      await setDoc(doc(db, "standby_records", currentUser.username), {
+        username: currentUser.username,
+        name: currentUser.fullName || currentUser.username,
+        department,
         floor,
         status: "LEFT_ZONE",
         deadline: null,
@@ -180,7 +417,7 @@
       });
     };
 
-    function startCountdown(name, floor, deadline) {
+    function startCountdown(department, floor, deadline) {
       clearInterval(countdownInterval);
       countdownInterval = setInterval(async () => {
         const remainingMs = deadline - Date.now();
@@ -188,8 +425,10 @@
           document.getElementById("timerDisplay").textContent = "Timer: EXPIRED — Check-in overdue!";
           if (!alertSentForCycle) {
             alertSentForCycle = true;
-            await setDoc(doc(db, "standby_records", name), {
-              name,
+            await setDoc(doc(db, "standby_records", currentUser.username), {
+              username: currentUser.username,
+              name: currentUser.fullName || currentUser.username,
+              department,
               floor,
               status: "MISSED_CHECKIN",
               deadline,
@@ -201,31 +440,22 @@
         const totalSecs = Math.floor(remainingMs / 1000);
         const m = Math.floor(totalSecs / 60);
         const s = totalSecs % 60;
-        document.getElementById("timerDisplay").textContent = `Timer: ${m}m ${s < 10 ? "0" : ""}${s}s remaining on ${floor}`;
+        document.getElementById("timerDisplay").textContent = `Timer: ${m}m ${s < 10 ? "0" : ""}${s}s remaining (${department} • ${floor})`;
       }, 1000);
     }
 
-    const floors = ["Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
-    onSnapshot(collection(db, "standby_records"), (snapshot) => {
-      const records = [];
-      snapshot.forEach(d => records.push(d.data()));
+    window.renderFloorsBoard = function () {
+      const floors = ["Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
+      const selectedDept = document.getElementById("deptFilter").value;
+      const filtered = selectedDept === "ALL"
+        ? latestStandbyRecords
+        : latestStandbyRecords.filter(r => (r.department || "Operation") === selectedDept);
 
       const grid = document.getElementById("floorsGrid");
       grid.innerHTML = "";
 
-      records.forEach(person => {
-        const key = `${person.name}_${person.updatedAt}`;
-        if ((person.status === "LEFT_ZONE" || person.status === "MISSED_CHECKIN") && lastAlertedMap[person.name] !== key) {
-          lastAlertedMap[person.name] = key;
-          triggerAppAlert(
-            person.status === "LEFT_ZONE" ? "ZONE ALERT" : "MISSED CHECK-IN",
-            `${person.name} on ${person.floor}`
-          );
-        }
-      });
-
       floors.forEach(floorName => {
-        const floorStaff = records.filter(r => r.floor === floorName);
+        const floorStaff = filtered.filter(r => r.floor === floorName);
         const box = document.createElement("div");
         box.className = "floor-box";
 
@@ -236,13 +466,64 @@
           floorStaff.forEach(person => {
             const isAlert = person.status !== "STANDBY";
             const badgeClass = isAlert ? "badge-alert" : "badge-ok";
-            rowsHtml += `<div class="small"><span class="${badgeClass}">${person.name}</span> — ${person.status}</div>`;
+            const pDept = person.department || "Operation";
+            rowsHtml += `<div class="small"><span class="${badgeClass}">${person.name}</span> [${pDept}] — ${person.status}</div>`;
           });
         }
         box.innerHTML = rowsHtml;
         grid.appendChild(box);
       });
-    });
+    };
+
+    function startBossListeners() {
+      unsubStandby = onSnapshot(collection(db, "standby_records"), (snapshot) => {
+        const records = [];
+        snapshot.forEach(d => records.push(d.data()));
+        latestStandbyRecords = records;
+
+        records.forEach(person => {
+          const key = `${person.username}_${person.updatedAt}`;
+          if ((person.status === "LEFT_ZONE" || person.status === "MISSED_CHECKIN") && lastAlertedMap[person.username] !== key) {
+            lastAlertedMap[person.username] = key;
+            const pDept = person.department || "Operation";
+            triggerAppAlert(
+              person.status === "LEFT_ZONE" ? "ZONE ALERT" : "MISSED CHECK-IN",
+              `${person.name} [${pDept}] on ${person.floor}`
+            );
+          }
+        });
+
+        renderFloorsBoard();
+      });
+
+      unsubUsers = onSnapshot(collection(db, "app_users"), (snapshot) => {
+        const list = document.getElementById("usersList");
+        list.innerHTML = "";
+        snapshot.forEach(d => {
+          const u = d.data();
+          const row = document.createElement("div");
+          row.className = "user-row";
+          const roleClass = u.role === "boss" ? "role-boss" : "role-employee";
+          const uDept = u.department || "Operation";
+          row.innerHTML = `
+            <div>
+              <strong>${u.fullName}</strong> (${u.username})
+              <span class="role-badge ${roleClass}">${u.role.toUpperCase()}</span>
+              <span class="dept-badge">${uDept}</span>
+              <div class="small" style="margin-top:2px;">Floor: ${u.floor}</div>
+            </div>
+            ${u.username !== "admin" ? `<button class="btn-leave btn-sm" onclick="deleteUser('${u.username}')">Delete</button>` : `<span class="small">Main</span>`}
+          `;
+          list.appendChild(row);
+        });
+      });
+    }
+
+    const saved = localStorage.getItem("standby_user");
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      openApp();
+    }
   </script>
 </body>
 </html>
