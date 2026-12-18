@@ -240,28 +240,34 @@
     .btn-leave { background: #dc2626; }
     .btn-dark { background: #0d2b4e; }
     .btn-primary { background: #2563eb; }
+    .btn-warn { background: #d97706; }
     .btn-reset { background: #0284c7; padding: 3px 8px; font-size: 11px; margin: 0 0 0 6px; border-radius: 6px; }
     .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin: 0; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .btn-row button { margin-top: 8px; }
     .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; }
     .role-main { background: #fef3c7; color: #92400e; }
     .role-boss { background: #dbeafe; color: #1d4ed8; }
     .role-employee { background: #dcfce7; color: #15803d; }
     .dept-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #e2e8f0; color: #1e293b; }
     .pos-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .id-chip { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: monospace; }
     .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-weight: bold; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .floor-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
     .staff-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; }
-    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; gap: 8px; }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; gap: 8px; flex-wrap: wrap; }
     .user-row:last-child { border-bottom: none; }
     .badge-ok { color: #15803d; font-weight: bold; }
     .badge-alert { color: #b91c1c; font-weight: bold; }
     .small { font-size: 12px; color: #64748b; margin-top: 6px; }
     .hidden { display: none !important; }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn { flex: 1; min-width: 120px; background: rgba(255,255,255,0.78); color: #0f172a; margin-top: 0; padding: 9px; font-size: 14px; }
+    .tab-btn { flex: 1; min-width: 115px; background: rgba(255,255,255,0.78); color: #0f172a; margin-top: 0; padding: 9px; font-size: 14px; }
     .tab-btn.active { background: #0d2b4e; color: #fff; }
     .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 12px; word-break: break-all; margin-top: 10px; }
+    .profile-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .main-admin-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -280,7 +286,7 @@
 
         <div class="input-group">
           <div class="input-icon" aria-hidden="true">👤</div>
-          <input id="loginUsername" type="text" placeholder="Username (e.g. pheaktra)" autocomplete="username" />
+          <input id="loginUsername" type="text" placeholder="User ID / Username (e.g. pheaktra)" autocomplete="username" />
         </div>
 
         <div class="input-group">
@@ -317,6 +323,7 @@
               <div class="dash-banner-title">Website Employee Standby Control</div>
               <div class="dash-banner-sub">
                 Signed in as <strong id="welcomeUser"></strong>
+                <span id="headerUserId" class="id-chip"></span>
                 <span id="roleBadge" class="role-badge"></span>
                 <span id="headerDeptBadge" class="dept-badge"></span>
                 <span id="headerPosBadge" class="pos-badge"></span>
@@ -324,7 +331,7 @@
               </div>
             </div>
           </div>
-          <div style="display:flex; gap:8px; align-items:center;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <button class="btn-primary btn-sm" onclick="enableAlerts()">Sound & Alerts</button>
             <button class="btn-dark btn-sm" onclick="logout()">Logout</button>
           </div>
@@ -358,16 +365,43 @@
 
       <div id="alertBanner" class="alert-banner"></div>
 
-      <!-- MANAGER TABS (MAIN USER & DEPT BOSS) -->
-      <div id="bossTabs" class="tabs hidden">
+      <!-- NAVIGATION TABS (VISIBLE TO ALL LOGGED-IN USERS SO EVERYONE HAS PROFILE) -->
+      <div id="appTabs" class="tabs">
         <button id="tabMonitor" class="tab-btn active" onclick="switchTab('monitor')">Live 5-Floor Board</button>
         <button id="tabUsers" class="tab-btn" onclick="switchTab('users')">Manage Staff</button>
         <button id="tabQr" class="tab-btn" onclick="switchTab('qr')">QR Floor Links</button>
         <button id="tabCheckin" class="tab-btn" onclick="switchTab('checkin')">My Check-In</button>
+        <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">My Profile</button>
+      </div>
+
+      <!-- PERSONAL PROFILE VIEW (AVAILABLE TO USER, BOSS, AND MAIN) -->
+      <div id="profileSection" class="card hidden">
+        <h2>My Profile</h2>
+        <div class="small" style="margin-top:0; margin-bottom:12px;">
+          View your account details and update your display name or password.
+        </div>
+
+        <div class="profile-box">
+          <div><strong>User ID:</strong> <span id="profileUserId" class="id-chip"></span></div>
+          <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText"></span></div>
+          <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText"></span></div>
+          <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText"></span></div>
+        </div>
+
+        <label for="profileFullName">Full Name</label>
+        <input id="profileFullName" type="text" placeholder="Your full name" />
+
+        <label for="profilePosition">Position / Role Title</label>
+        <input id="profilePosition" type="text" placeholder="Your position" />
+
+        <label for="profilePassword">New Password</label>
+        <input id="profilePassword" type="password" placeholder="Enter new password" />
+
+        <button class="btn-primary" onclick="saveMyProfile()">Save My Profile</button>
       </div>
 
       <!-- EMPLOYEE / PERSONAL CHECK-IN VIEW -->
-      <div id="checkinSection" class="card">
+      <div id="checkinSection" class="card hidden">
         <h2>Employee Standby Zone Check-In</h2>
         <div class="small" style="margin-top:0; margin-bottom:10px;">
           Confirm you are in your assigned standby zone or alert your manager when leaving.
@@ -433,7 +467,7 @@
         <label for="newFullName">Full Name</label>
         <input id="newFullName" type="text" placeholder="e.g. Sok Chan" />
 
-        <label for="newUsername">Username (for login)</label>
+        <label for="newUsername">User ID / Username (for login)</label>
         <input id="newUsername" type="text" placeholder="e.g. sokchan" />
 
         <label for="newPassword">Password</label>
@@ -467,6 +501,58 @@
 
         <button class="btn-standby" onclick="createUser()">+ Create Account</button>
 
+        <!-- MAIN-ONLY USER SELECTOR BY ID -->
+        <div id="mainUserControlBox" class="main-admin-box hidden">
+          <h2>Main Controller: Select User by ID</h2>
+          <div class="small" style="margin-top:0; margin-bottom:8px;">
+            Only Main can select a user by ID to change name, reset password, update role/department/floor, or remove the user.
+          </div>
+
+          <label for="selectUserIdDropdown">Select User by ID</label>
+          <select id="selectUserIdDropdown" onchange="onSelectUserByIdChange()"></select>
+
+          <label for="editTargetUserId">Selected User ID (or type exact User ID)</label>
+          <input id="editTargetUserId" type="text" placeholder="e.g. sokchan" />
+
+          <label for="editTargetFullName">Change Full Name</label>
+          <input id="editTargetFullName" type="text" placeholder="New full name" />
+
+          <label for="editTargetPassword">Reset Password</label>
+          <input id="editTargetPassword" type="text" placeholder="New password" />
+
+          <label for="editTargetPosition">Position / Job Title</label>
+          <input id="editTargetPosition" type="text" placeholder="Position title" />
+
+          <label for="editTargetRole">Access Level</label>
+          <select id="editTargetRole">
+            <option value="employee">Employee</option>
+            <option value="boss">Department Boss</option>
+            <option value="main">Main User</option>
+          </select>
+
+          <label for="editTargetDept">Department</label>
+          <select id="editTargetDept">
+            <option value="KGE">KGE</option>
+            <option value="GEP">GEP</option>
+            <option value="Operation">Operation</option>
+          </select>
+
+          <label for="editTargetFloor">Assigned Floor</label>
+          <select id="editTargetFloor">
+            <option value="Floor 1">Floor 1</option>
+            <option value="Floor 2">Floor 2</option>
+            <option value="Floor 3">Floor 3</option>
+            <option value="Floor 4">Floor 4</option>
+            <option value="Floor 5">Floor 5</option>
+          </select>
+
+          <div class="btn-row">
+            <button class="btn-primary" onclick="mainUpdateSelectedUser()">Save User Changes</button>
+            <button class="btn-warn" onclick="mainResetSelectedPassword()">Reset Password Only</button>
+            <button class="btn-leave" onclick="mainRemoveSelectedUser()">Remove User by ID</button>
+          </div>
+        </div>
+
         <h3 id="usersListTitle" style="margin-top:22px; font-size:16px;">All Accounts</h3>
         <div id="usersList" class="small">Loading...</div>
       </div>
@@ -496,9 +582,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Put your logo inside your "image" folder and update the filename if different
     const LOGO_URL = "./logo.png";
 
     const firebaseConfig = {
@@ -525,6 +610,7 @@
     let latestUsers = [];
     let unsubStandby = null;
     let unsubUsers = null;
+    let unsubCurrentUser = null;
 
     function getBossCode(dept) {
       if (dept === "GEP") return "GEP SC";
@@ -533,11 +619,11 @@
     }
 
     function isMainUser(user) {
-      return user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin");
+      return Boolean(user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin"));
     }
 
     function isDeptBoss(user) {
-      return user && user.role === "boss" && !isMainUser(user);
+      return Boolean(user && user.role === "boss" && !isMainUser(user));
     }
 
     function canManageBoard(user) {
@@ -578,7 +664,7 @@
       err.textContent = "";
 
       if (!username || !password) {
-        err.textContent = "Please enter username and password.";
+        err.textContent = "Please enter User ID and password.";
         return;
       }
 
@@ -586,11 +672,11 @@
         await ensureDefaultMainUser();
         const userSnap = await getDoc(doc(db, "app_users", username));
         if (!userSnap.exists() || userSnap.data().password !== password) {
-          err.textContent = "Invalid username or password.";
+          err.textContent = "Invalid User ID or password.";
           return;
         }
 
-        currentUser = userSnap.data();
+        currentUser = { ...userSnap.data(), username };
         if (remember) {
           localStorage.setItem("standby_user", JSON.stringify(currentUser));
         } else {
@@ -608,6 +694,7 @@
       if (countdownInterval) clearInterval(countdownInterval);
       if (unsubStandby) unsubStandby();
       if (unsubUsers) unsubUsers();
+      if (unsubCurrentUser) unsubCurrentUser();
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
     };
@@ -623,15 +710,17 @@
       }
     };
 
-    function openApp() {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-
+    function renderHeaderAndProfile() {
+      if (!currentUser) return;
+      const userId = currentUser.username;
       const dept = currentUser.department || "Operation";
       const bossCode = getBossCode(dept);
       const pos = currentUser.position || (isMainUser(currentUser) ? "Main Controller" : isDeptBoss(currentUser) ? bossCode : "Staff");
+      const displayName = currentUser.fullName || userId;
 
-      document.getElementById("welcomeUser").textContent = currentUser.fullName || currentUser.username;
+      document.getElementById("welcomeUser").textContent = displayName;
+      document.getElementById("headerUserId").textContent = `ID: ${userId}`;
+
       const badge = document.getElementById("roleBadge");
       if (isMainUser(currentUser)) {
         badge.textContent = "MAIN USER";
@@ -652,7 +741,34 @@
           ? `• Control ${dept} (${bossCode}) Only (Floors 1–5)`
           : `• ${dept} Zone Check-In`;
 
-      document.getElementById("positionInput").value = pos;
+      document.getElementById("profileUserId").textContent = userId;
+      document.getElementById("profileRoleText").textContent = isMainUser(currentUser)
+        ? "Main User"
+        : isDeptBoss(currentUser)
+          ? `Department Boss (${bossCode})`
+          : "Employee";
+      document.getElementById("profileDeptText").textContent = dept;
+      document.getElementById("profileFloorText").textContent = currentUser.floor || "Floor 1";
+
+      if (document.activeElement !== document.getElementById("profileFullName")) {
+        document.getElementById("profileFullName").value = currentUser.fullName || "";
+      }
+      if (document.activeElement !== document.getElementById("profilePosition")) {
+        document.getElementById("profilePosition").value = pos;
+      }
+      if (document.activeElement !== document.getElementById("positionInput")) {
+        document.getElementById("positionInput").value = pos;
+      }
+    }
+
+    function openApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      const dept = currentUser.department || "Operation";
+      const bossCode = getBossCode(dept);
+
+      renderHeaderAndProfile();
 
       const deptSelect = document.getElementById("deptSelect");
       if ([...deptSelect.options].some(o => o.value === dept)) {
@@ -667,10 +783,29 @@
         floorSelect.value = currentUser.floor;
       }
 
+      // Live listener for current user's own profile changes (e.g., if Main renames or resets password)
+      if (unsubCurrentUser) unsubCurrentUser();
+      unsubCurrentUser = onSnapshot(doc(db, "app_users", currentUser.username), (snap) => {
+        if (!snap.exists()) {
+          alert("Your account was removed by Main.");
+          window.logout();
+          return;
+        }
+        currentUser = { ...snap.data(), username: currentUser.username };
+        if (localStorage.getItem("standby_user")) {
+          localStorage.setItem("standby_user", JSON.stringify(currentUser));
+        }
+        renderHeaderAndProfile();
+      });
+
       if (canManageBoard(currentUser)) {
-        document.getElementById("bossTabs").classList.remove("hidden");
+        document.getElementById("tabMonitor").classList.remove("hidden");
+        document.getElementById("tabUsers").classList.remove("hidden");
+        document.getElementById("tabQr").classList.remove("hidden");
+        document.getElementById("tabCheckin").classList.remove("hidden");
         document.getElementById("deptBreakdownBar").classList.toggle("hidden", !isMainUser(currentUser));
         document.getElementById("deptFilterWrap").classList.toggle("hidden", !isMainUser(currentUser));
+        document.getElementById("mainUserControlBox").classList.toggle("hidden", !isMainUser(currentUser));
         document.getElementById("monitorTitle").textContent = isMainUser(currentUser)
           ? "Live 5-Floor Standby Overview (All Departments)"
           : `Live 5-Floor Standby Overview (${dept} • ${bossCode})`;
@@ -698,26 +833,53 @@
         switchTab("monitor");
         startManagerListeners();
       } else {
-        document.getElementById("bossTabs").classList.add("hidden");
+        document.getElementById("tabMonitor").classList.add("hidden");
+        document.getElementById("tabUsers").classList.add("hidden");
+        document.getElementById("tabQr").classList.add("hidden");
+        document.getElementById("tabCheckin").classList.remove("hidden");
         document.getElementById("deptBreakdownBar").classList.add("hidden");
-        document.getElementById("monitorSection").classList.add("hidden");
-        document.getElementById("usersSection").classList.add("hidden");
-        document.getElementById("qrSection").classList.add("hidden");
-        document.getElementById("checkinSection").classList.remove("hidden");
+        document.getElementById("mainUserControlBox").classList.add("hidden");
+        switchTab("checkin");
         startPersonalStandbyListener();
       }
     }
 
     window.switchTab = function (tab) {
+      if (!canManageBoard(currentUser) && (tab === "monitor" || tab === "users" || tab === "qr")) {
+        tab = "checkin";
+      }
+
       document.getElementById("monitorSection").classList.toggle("hidden", tab !== "monitor");
       document.getElementById("usersSection").classList.toggle("hidden", tab !== "users");
       document.getElementById("qrSection").classList.toggle("hidden", tab !== "qr");
       document.getElementById("checkinSection").classList.toggle("hidden", tab !== "checkin");
+      document.getElementById("profileSection").classList.toggle("hidden", tab !== "profile");
 
       document.getElementById("tabMonitor").classList.toggle("active", tab === "monitor");
       document.getElementById("tabUsers").classList.toggle("active", tab === "users");
       document.getElementById("tabQr").classList.toggle("active", tab === "qr");
       document.getElementById("tabCheckin").classList.toggle("active", tab === "checkin");
+      document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
+    };
+
+    window.saveMyProfile = async function () {
+      if (!currentUser) return;
+      const fullName = document.getElementById("profileFullName").value.trim();
+      const position = document.getElementById("profilePosition").value.trim();
+      const newPass = document.getElementById("profilePassword").value.trim();
+
+      if (!fullName) {
+        alert("Full name cannot be empty.");
+        return;
+      }
+
+      const updates = { fullName };
+      if (position) updates.position = position;
+      if (newPass) updates.password = newPass;
+
+      await updateDoc(doc(db, "app_users", currentUser.username), updates);
+      document.getElementById("profilePassword").value = "";
+      alert("Your profile has been updated!");
     };
 
     function getFloorUrl(floorVal) {
@@ -752,7 +914,7 @@
       const floor = document.getElementById("newFloor").value;
 
       if (!fullName || !username || !password) {
-        alert("Please fill in Full Name, Username, and Password.");
+        alert("Please fill in Full Name, User ID, and Password.");
         return;
       }
 
@@ -770,21 +932,151 @@
       document.getElementById("newUsername").value = "";
       document.getElementById("newPassword").value = "";
       document.getElementById("newPosition").value = "";
-      alert(`Account created for ${fullName} (${position}) in ${department}!`);
+      alert(`Account created for ${fullName} (ID: ${username}) in ${department}!`);
+    };
+
+    function populateMainUserSelector() {
+      if (!isMainUser(currentUser)) return;
+      const dropdown = document.getElementById("selectUserIdDropdown");
+      const currentSelected = document.getElementById("editTargetUserId").value.trim().toLowerCase() || dropdown.value;
+
+      dropdown.innerHTML = "";
+      latestUsers.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.username;
+        opt.textContent = `${u.username} — ${u.fullName || u.username} (${u.department || "Operation"})`;
+        dropdown.appendChild(opt);
+      });
+
+      if (currentSelected && latestUsers.some(u => u.username === currentSelected)) {
+        dropdown.value = currentSelected;
+      }
+      fillMainUserEditorFromId(dropdown.value);
+    }
+
+    function fillMainUserEditorFromId(userId) {
+      const cleanId = (userId || "").trim().toLowerCase();
+      const target = latestUsers.find(u => u.username === cleanId);
+      document.getElementById("editTargetUserId").value = cleanId;
+      if (!target) return;
+
+      document.getElementById("editTargetFullName").value = target.fullName || "";
+      document.getElementById("editTargetPassword").value = "";
+      document.getElementById("editTargetPosition").value = target.position || "";
+      document.getElementById("editTargetRole").value = isMainUser(target) ? "main" : (target.role || "employee");
+      document.getElementById("editTargetDept").value = target.department || "Operation";
+      document.getElementById("editTargetFloor").value = target.floor || "Floor 1";
+    }
+
+    window.onSelectUserByIdChange = function () {
+      const selectedId = document.getElementById("selectUserIdDropdown").value;
+      fillMainUserEditorFromId(selectedId);
+    };
+
+    window.mainUpdateSelectedUser = async function () {
+      if (!isMainUser(currentUser)) {
+        alert("Only Main User can edit users by ID.");
+        return;
+      }
+      const targetId = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      if (!targetId) {
+        alert("Please select or enter a User ID.");
+        return;
+      }
+      const snap = await getDoc(doc(db, "app_users", targetId));
+      if (!snap.exists()) {
+        alert(`No user found with ID "${targetId}".`);
+        return;
+      }
+
+      const existing = snap.data();
+      const fullName = document.getElementById("editTargetFullName").value.trim() || existing.fullName;
+      const newPass = document.getElementById("editTargetPassword").value.trim();
+      const position = document.getElementById("editTargetPosition").value.trim() || existing.position || "Staff";
+      const role = targetId === "pheaktra" ? "main" : document.getElementById("editTargetRole").value;
+      const department = document.getElementById("editTargetDept").value;
+      const floor = document.getElementById("editTargetFloor").value;
+
+      const updatedDoc = {
+        ...existing,
+        username: targetId,
+        fullName,
+        position,
+        role,
+        department,
+        floor,
+        password: newPass || existing.password
+      };
+
+      await setDoc(doc(db, "app_users", targetId), updatedDoc);
+      document.getElementById("editTargetPassword").value = "";
+      alert(`Updated user "${targetId}" (${fullName})!`);
+    };
+
+    window.mainResetSelectedPassword = async function () {
+      if (!isMainUser(currentUser)) {
+        alert("Only Main User can reset passwords by ID.");
+        return;
+      }
+      const targetId = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      const newPass = document.getElementById("editTargetPassword").value.trim();
+      if (!targetId || !newPass) {
+        alert("Enter the User ID and the new password first.");
+        return;
+      }
+      const snap = await getDoc(doc(db, "app_users", targetId));
+      if (!snap.exists()) {
+        alert(`No user found with ID "${targetId}".`);
+        return;
+      }
+      await updateDoc(doc(db, "app_users", targetId), { password: newPass });
+      document.getElementById("editTargetPassword").value = "";
+      alert(`Password reset for User ID "${targetId}".`);
+    };
+
+    window.mainRemoveSelectedUser = async function () {
+      if (!isMainUser(currentUser)) {
+        alert("Only Main User can remove users by ID.");
+        return;
+      }
+      const targetId = document.getElementById("editTargetUserId").value.trim().toLowerCase();
+      if (!targetId) {
+        alert("Please select or enter a User ID to remove.");
+        return;
+      }
+      if (targetId === "pheaktra" || targetId === "admin") {
+        alert("Cannot remove the main controller account.");
+        return;
+      }
+      if (confirm(`Remove user with ID "${targetId}" permanently?`)) {
+        await deleteDoc(doc(db, "app_users", targetId));
+        try { await deleteDoc(doc(db, "standby_records", targetId)); } catch (e) {}
+        document.getElementById("editTargetUserId").value = "";
+        document.getElementById("editTargetFullName").value = "";
+        document.getElementById("editTargetPassword").value = "";
+        alert(`Removed user "${targetId}".`);
+      }
+    };
+
+    window.pickUserForMainControl = function (username) {
+      if (!isMainUser(currentUser)) return;
+      fillMainUserEditorFromId(username);
+      document.getElementById("selectUserIdDropdown").value = username;
+      document.getElementById("mainUserControlBox").scrollIntoView({ behavior: "smooth" });
     };
 
     window.deleteUser = async function (username) {
+      if (!isMainUser(currentUser)) {
+        alert("Only Main User can remove accounts.");
+        return;
+      }
       if (username === "pheaktra" || username === "admin") {
         alert("Cannot delete the main controller account.");
         return;
       }
-      const target = latestUsers.find(u => u.username === username);
-      if (!isMainUser(currentUser) && target && target.department !== currentUser.department) {
-        alert("You can only manage accounts in your own department.");
-        return;
-      }
-      if (confirm(`Delete account "${username}"?`)) {
+      if (confirm(`Delete account ID "${username}"?`)) {
         await deleteDoc(doc(db, "app_users", username));
+        try { await deleteDoc(doc(db, "standby_records", username)); } catch (e) {}
       }
     };
 
@@ -999,20 +1291,32 @@
         const uPos = u.position || "Staff";
         const roleLabel = isMainUser(u) ? "MAIN USER" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
         const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
-        const canDelete = !isMainUser(u) && (isMainUser(currentUser) || u.department === currentUser.department);
+
+        let actionButtons = `<span class="small">Managed by Main</span>`;
+        if (isMainUser(currentUser)) {
+          const delBtn = !isMainUser(u)
+            ? `<button class="btn-leave btn-sm" onclick="deleteUser('${u.username}')">Remove</button>`
+            : `<span class="small">Protected</span>`;
+          actionButtons = `
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn-primary btn-sm" onclick="pickUserForMainControl('${u.username}')">Select ID</button>
+              ${delBtn}
+            </div>`;
+        }
 
         row.innerHTML = `
           <div>
-            <strong>${u.fullName}</strong> (${u.username})
+            <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.username}</span>
             <span class="role-badge ${roleClass}">${roleLabel}</span>
             <span class="dept-badge">${uDept}</span>
             <span class="pos-badge">${uPos}</span>
             <div class="small" style="margin-top:2px;">Floor: ${u.floor}</div>
           </div>
-          ${canDelete ? `<button class="btn-leave btn-sm" onclick="deleteUser('${u.username}')">Delete</button>` : `<span class="small">Protected</span>`}
-        `;
+          ${actionButtons}`;
         list.appendChild(row);
       });
+
+      populateMainUserSelector();
     }
 
     function startPersonalStandbyListener() {
