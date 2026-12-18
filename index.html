@@ -20,9 +20,7 @@
       --surface: rgba(255, 255, 255, 0.95);
       --glass: rgba(241, 246, 252, 0.78);
       --ok: #15803d;
-      --ok-bg: #dcfce7;
       --alert: #b91c1c;
-      --alert-bg: #fee2e2;
       --blue: #2563eb;
       --amber: #d97706;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -36,14 +34,8 @@
     }
 
     @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.99);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes floatSoft {
@@ -80,30 +72,12 @@
       animation: bgShift 16s ease infinite;
     }
 
-    .container {
-      max-width: 880px;
-      margin: 0 auto;
-    }
+    .container { max-width: 880px; margin: 0 auto; }
+    .anim-enter { animation: fadeSlideUp 0.36s var(--ease-out) both; }
 
-    .anim-enter {
-      animation: fadeSlideUp 0.36s var(--ease-out) both;
-    }
+    .ico { width: 16px; height: 16px; display: inline-block; vertical-align: -2px; flex-shrink: 0; fill: currentColor; }
+    .ico-lg { width: 18px; height: 18px; }
 
-    .ico {
-      width: 16px;
-      height: 16px;
-      display: inline-block;
-      vertical-align: -2px;
-      flex-shrink: 0;
-      fill: currentColor;
-    }
-
-    .ico-lg {
-      width: 18px;
-      height: 18px;
-    }
-
-    /* Login Template Card */
     .login-shell {
       max-width: 410px;
       margin: 48px auto 0;
@@ -131,20 +105,8 @@
       animation: floatSoft 4s ease-in-out infinite;
     }
 
-    .logo-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .logo-fallback {
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.6px;
-      text-align: center;
-      padding: 6px;
-    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-fallback { color: #ffffff; font-weight: 800; font-size: 12px; letter-spacing: 0.6px; text-align: center; padding: 6px; }
 
     .glass-card {
       background: var(--glass);
@@ -156,22 +118,8 @@
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
     }
 
-    .login-title {
-      text-align: center;
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: var(--navy-900);
-    }
-
-    .login-sub {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--slate-700);
-      margin: 5px 0 18px;
-    }
+    .login-title { text-align: center; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.3px; color: var(--navy-900); }
+    .login-sub { text-align: center; font-size: 12px; font-weight: 600; color: var(--slate-700); margin: 5px 0 18px; }
 
     .input-group {
       display: flex;
@@ -191,57 +139,14 @@
       box-shadow: 0 8px 18px rgba(13, 43, 78, 0.28);
     }
 
-    .input-icon {
-      width: 46px;
-      height: 46px;
-      background: var(--navy-900);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .input-group input {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: #ffffff;
-      padding: 11px 14px;
-      margin: 0;
-      font-size: 14px;
-      outline: none;
-    }
-
+    .input-icon { width: 46px; height: 46px; background: var(--navy-900); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .input-group input { width: 100%; border: none; background: transparent; color: #ffffff; padding: 11px 14px; margin: 0; font-size: 14px; outline: none; }
     .input-group input::placeholder { color: #cbd5e1; }
 
-    .login-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--navy-900);
-      margin: 8px 0 12px;
-    }
-
-    .remember-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      margin: 0;
-      font-weight: 600;
-    }
-
+    .login-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--navy-900); margin: 8px 0 12px; }
+    .remember-wrap { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; font-weight: 600; }
     .remember-wrap input { width: auto; margin: 0; accent-color: var(--navy-900); }
-
-    .help-link {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--navy-800);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
+    .help-link { cursor: pointer; font-weight: 600; color: var(--navy-800); text-decoration: underline; text-underline-offset: 2px; }
 
     .pill-btn-wrap {
       margin-top: 12px;
@@ -272,26 +177,10 @@
       transition: transform 0.18s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.2s ease;
     }
 
-    .btn-login-pill:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 18px rgba(13, 43, 78, 0.34);
-      filter: brightness(1.06);
-    }
+    .btn-login-pill:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(13, 43, 78, 0.34); filter: brightness(1.06); }
+    .btn-login-pill:active { transform: translateY(0) scale(0.985); }
+    .dev-credit { text-align: center; font-size: 12px; font-weight: 500; color: #ffffff; margin-top: 14px; text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45); }
 
-    .btn-login-pill:active {
-      transform: translateY(0) scale(0.985);
-    }
-
-    .dev-credit {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 500;
-      color: #ffffff;
-      margin-top: 14px;
-      text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45);
-    }
-
-    /* Dashboard Cards */
     .card {
       background: var(--surface);
       backdrop-filter: blur(12px);
@@ -303,111 +192,30 @@
       transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
     }
 
-    .card:hover {
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
+    .card:hover { box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-
-    .mini-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--navy-900);
-      background: var(--navy-900);
-      box-shadow: 0 4px 10px rgba(13, 43, 78, 0.22);
-    }
-
+    .mini-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--navy-900); background: var(--navy-900); box-shadow: 0 4px 10px rgba(13, 43, 78, 0.22); }
     .dash-banner-title { font-size: 18px; font-weight: 800; color: var(--navy-900); }
-    .dash-banner-sub {
-      font-size: 12px;
-      color: var(--slate-700);
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .dash-banner-sub { font-size: 12px; color: var(--slate-700); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .kpi-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid var(--slate-200);
-      border-radius: 12px;
-      padding: 13px;
-      transition: transform 0.2s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      border-color: #cbd5e1;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
-    }
-
-    .kpi-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; transition: transform 0.2s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--slate-500); }
     .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: #0f172a; }
     .kpi-ok { color: var(--ok); }
     .kpi-alert { color: var(--alert); }
 
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #16a34a;
-      display: inline-block;
-      animation: pulseRing 2s infinite;
-    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; animation: pulseRing 2s infinite; }
 
-    .dept-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--slate-200);
-    }
-
-    .dept-pill {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      transition: transform 0.16s var(--ease-out), background-color 0.16s ease;
-    }
-
-    .dept-pill:hover {
-      transform: translateY(-1px);
-      background: #e2e8f0;
-    }
+    .dept-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--slate-200); }
+    .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
+    .dept-pill:hover { transform: translateY(-1px); background: #e2e8f0; }
 
     h1, h2, h3 { margin: 0 0 10px; }
     h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
-
     label { display: block; margin-top: 11px; font-weight: 700; font-size: 13px; color: var(--slate-700); }
 
     input, select {
@@ -422,11 +230,7 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--navy-800);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-    }
+    input:focus, select:focus { outline: none; border-color: var(--navy-800); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
 
     button {
       border: none;
@@ -444,16 +248,8 @@
       transition: transform 0.16s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.16s ease;
     }
 
-    button:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.05);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
-    }
-
-    button:active {
-      transform: translateY(0) scale(0.98);
-      box-shadow: none;
-    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16); }
+    button:active { transform: translateY(0) scale(0.98); box-shadow: none; }
 
     .btn-standby { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-leave { background: linear-gradient(135deg, #ef4444, #b91c1c); }
@@ -473,42 +269,11 @@
     .pos-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
     .id-chip { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-    .alert-banner {
-      display: none;
-      background: var(--alert-bg);
-      border: 2px solid #dc2626;
-      color: #991b1b;
-      padding: 13px 14px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      font-weight: 700;
-      animation: alertShake 0.45s var(--ease-out);
-    }
-
+    .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 13px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; animation: alertShake 0.45s var(--ease-out); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-
-    .floor-box {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid var(--slate-200);
-      border-radius: 12px;
-      padding: 13px;
-      transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease;
-    }
-
-    .floor-box:hover {
-      transform: translateY(-2px);
-      border-color: #cbd5e1;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
-    }
-
-    .floor-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 800;
-      color: var(--navy-900);
-    }
-
+    .floor-box { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease; }
+    .floor-box:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+    .floor-title { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--navy-900); }
     .staff-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; }
     .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
     .user-row:last-child { border-bottom: none; }
@@ -518,53 +283,12 @@
     .hidden { display: none !important; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 120px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(8px); color: #0f172a; margin-top: 0; padding: 10px 12px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.7); }
+    .tab-btn.active { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(13, 43, 78, 0.25); }
 
-    .tab-btn {
-      flex: 1;
-      min-width: 120px;
-      background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: blur(8px);
-      color: #0f172a;
-      margin-top: 0;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 6px 16px rgba(13, 43, 78, 0.25);
-    }
-
-    .qr-link-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      word-break: break-all;
-      margin-top: 10px;
-    }
-
-    .profile-box {
-      background: #f8fafc;
-      border: 1px solid var(--slate-200);
-      border-radius: 12px;
-      padding: 13px;
-      margin-bottom: 12px;
-    }
-
-    .main-admin-box {
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
-      border: 1px solid #fcd34d;
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 18px;
-    }
+    .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; margin-top: 10px; }
+    .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+    .main-admin-box { background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid #fcd34d; border-radius: 14px; padding: 16px; margin-top: 18px; }
 
     @media (prefers-reduced-motion: reduce) {
       body, .login-shell, .logo-circle, .live-dot, .alert-banner, .anim-enter {
@@ -575,47 +299,20 @@
   </style>
 </head>
 <body>
-  <!-- Shared Crisp Vector Icons -->
   <svg style="display:none;" aria-hidden="true">
-    <symbol id="i-user" viewBox="0 0 24 24">
-      <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.2 0-7.5 2.1-7.5 4.5V21h15v-2.25c0-2.4-3.3-4.5-7.5-4.5Z"/>
-    </symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24">
-      <path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm-6 0V7a2 2 0 1 1 4 0v2h-4Zm2 7.73V18a1 1 0 1 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z"/>
-    </symbol>
-    <symbol id="i-login" viewBox="0 0 24 24">
-      <path d="M10 17l1.4-1.4-2.6-2.6H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5Zm-5 3h14v-2H5V6h14V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
-    </symbol>
-    <symbol id="i-logout" viewBox="0 0 24 24">
-      <path d="M14 7l-1.4 1.4 2.6 2.6H4v2h11.2l-2.6 2.6L14 17l5-5-5-5ZM5 5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7v-2H5V5Z"/>
-    </symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24">
-      <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 1 0-14 0v5l-2 2v1h18v-1l-2-2Z"/>
-    </symbol>
-    <symbol id="i-board" viewBox="0 0 24 24">
-      <path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2V5Zm2 0v10h14V5H5Z"/>
-    </symbol>
-    <symbol id="i-users" viewBox="0 0 24 24">
-      <path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3ZM8 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 2c-2.3 0-5 1.1-5 2.7V19h10v-2.3c0-1.6-2.7-2.7-5-2.7ZM8 14c-2.7 0-6 1.3-6 3v2h7v-2.3c0-1 .5-1.9 1.3-2.5A9.6 9.6 0 0 0 8 14Z"/>
-    </symbol>
-    <symbol id="i-qr" viewBox="0 0 24 24">
-      <path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8 0h2v2h-2v-2Zm4 0h4v2h-4v-2Zm-4 4h4v2h-4v-2Zm6-2h2v4h-2v-4Z"/>
-    </symbol>
-    <symbol id="i-timer" viewBox="0 0 24 24">
-      <path d="M15 1H9v2h6V1Zm-3 5a8 8 0 1 0 8 8 8 8 0 0 0-8-8Zm1 8.4-2.8-1.7-1 1.7L13 16.5V10h-2v4.4Z"/>
-    </symbol>
-    <symbol id="i-check" viewBox="0 0 24 24">
-      <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/>
-    </symbol>
-    <symbol id="i-exit" viewBox="0 0 24 24">
-      <path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/>
-    </symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24">
-      <path d="M12 2 4 5v6.1c0 5 3.4 9.7 8 10.9 4.6-1.2 8-5.9 8-10.9V5l-8-3Z"/>
-    </symbol>
-    <symbol id="i-building" viewBox="0 0 24 24">
-      <path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v5h3a1 1 0 0 1 1 1v11h-6v-4h-4v4H4Zm3-11h2V8H7v2Zm4 0h2V8h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm6 0h2v-2h-2v2Z"/>
-    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.2 0-7.5 2.1-7.5 4.5V21h15v-2.25c0-2.4-3.3-4.5-7.5-4.5Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm-6 0V7a2 2 0 1 1 4 0v2h-4Zm2 7.73V18a1 1 0 1 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24"><path d="M10 17l1.4-1.4-2.6-2.6H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5Zm-5 3h14v-2H5V6h14V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 7l-1.4 1.4 2.6 2.6H4v2h11.2l-2.6 2.6L14 17l5-5-5-5ZM5 5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7v-2H5V5Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 1 0-14 0v5l-2 2v1h18v-1l-2-2Z"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2V5Zm2 0v10h14V5H5Z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3ZM8 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 2c-2.3 0-5 1.1-5 2.7V19h10v-2.3c0-1.6-2.7-2.7-5-2.7ZM8 14c-2.7 0-6 1.3-6 3v2h7v-2.3c0-1 .5-1.9 1.3-2.5A9.6 9.6 0 0 0 8 14Z"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8 0h2v2h-2v-2Zm4 0h4v2h-4v-2Zm-4 4h4v2h-4v-2Zm6-2h2v4h-2v-4Z"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M15 1H9v2h6V1Zm-3 5a8 8 0 1 0 8 8 8 8 0 0 0-8-8Zm1 8.4-2.8-1.7-1 1.7L13 16.5V10h-2v4.4Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6.1c0 5 3.4 9.7 8 10.9 4.6-1.2 8-5.9 8-10.9V5l-8-3Z"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v5h3a1 1 0 0 1 1 1v11h-6v-4h-4v4H4Zm3-11h2V8H7v2Zm4 0h2V8h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm6 0h2v-2h-2v2Z"/></symbol>
   </svg>
 
   <div class="container">
@@ -635,7 +332,7 @@
           <div class="input-icon" aria-hidden="true">
             <svg class="ico ico-lg"><use href="#i-user"></use></svg>
           </div>
-          <input id="loginUsername" type="text" placeholder="User ID or Staff ID (e.g. pheaktra or 168)" autocomplete="username" />
+          <input id="loginUsername" type="text" placeholder="User ID or Numeric Staff ID (e.g. pheaktra or 168)" autocomplete="username" />
         </div>
 
         <div class="input-group">
@@ -668,7 +365,6 @@
 
     <!-- MAIN APP SCREEN -->
     <div id="appView" class="hidden">
-      <!-- STANDBY CONTROL DASHBOARD HEADER -->
       <div class="card anim-enter">
         <div class="topbar">
           <div class="brand-left">
@@ -738,7 +434,6 @@
 
       <div id="alertBanner" class="alert-banner"></div>
 
-      <!-- NAVIGATION TABS -->
       <div id="appTabs" class="tabs">
         <button id="tabMonitor" class="tab-btn active" onclick="switchTab('monitor')">
           <svg class="ico"><use href="#i-board"></use></svg>
@@ -774,7 +469,7 @@
 
         <div class="profile-box">
           <div><strong>User ID:</strong> <span id="profileUserId" class="id-chip"></span></div>
-          <div style="margin-top:6px;"><strong>Staff ID:</strong> <span id="profileStaffId" class="id-chip"></span></div>
+          <div style="margin-top:6px;"><strong>Numeric Staff ID:</strong> <span id="profileStaffId" class="id-chip"></span></div>
           <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText"></span></div>
           <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText"></span></div>
           <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText"></span></div>
@@ -886,8 +581,8 @@
         <label for="newUsername">User ID / Username (for login)</label>
         <input id="newUsername" type="text" placeholder="e.g. sokchan" />
 
-        <label for="newStaffId">Staff ID (Additional ID)</label>
-        <input id="newStaffId" type="text" placeholder="e.g. 169" />
+        <label for="newStaffId">Numeric Staff ID</label>
+        <input id="newStaffId" type="number" min="1" step="1" placeholder="e.g. 169" />
 
         <label for="newPassword">Password</label>
         <input id="newPassword" type="text" placeholder="e.g. 1234" />
@@ -931,17 +626,17 @@
             <span>Main Controller: Select User by ID</span>
           </h2>
           <div class="small" style="margin-top:0; margin-bottom:8px; color:#78350f;">
-            Only Main can select a user by User ID or Staff ID to change name, reset password, update IDs/role/department/floor, or remove the user.
+            Only Main can select a user by User ID or Numeric Staff ID to change name, reset password, update numeric ID/role/department/floor, or remove the user.
           </div>
 
           <label for="selectUserIdDropdown">Select User by ID</label>
           <select id="selectUserIdDropdown" onchange="onSelectUserByIdChange()"></select>
 
-          <label for="editTargetUserId">Selected User ID (or type exact User ID / Staff ID)</label>
+          <label for="editTargetUserId">Selected User ID (or type User ID / Numeric Staff ID)</label>
           <input id="editTargetUserId" type="text" placeholder="e.g. pheaktra or 168" />
 
-          <label for="editTargetStaffId">Staff ID (Additional ID)</label>
-          <input id="editTargetStaffId" type="text" placeholder="e.g. 168" />
+          <label for="editTargetStaffId">Numeric Staff ID</label>
+          <input id="editTargetStaffId" type="number" min="1" step="1" placeholder="e.g. 168" />
 
           <label for="editTargetFullName">Change Full Name</label>
           <input id="editTargetFullName" type="text" placeholder="New full name" />
@@ -1059,6 +754,12 @@
     let unsubUsers = null;
     let unsubCurrentUser = null;
 
+    function normalizeNumericId(rawVal, fallbackNum) {
+      const digitsOnly = String(rawVal || "").replace(/\D+/g, "");
+      if (digitsOnly) return digitsOnly;
+      return String(fallbackNum);
+    }
+
     function getBossCode(dept) {
       if (dept === "GEP") return "GEP SC";
       if (dept === "KGE") return "KGE SC";
@@ -1066,7 +767,7 @@
     }
 
     function isMainUser(user) {
-      return Boolean(user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin"));
+      return Boolean(user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin" || String(user.staffId || "") === "168"));
     }
 
     function isDeptBoss(user) {
@@ -1088,7 +789,7 @@
       const q = (idOrStaffId || "").trim().toLowerCase();
       if (!q) return null;
       return latestUsers.find(
-        u => (u.username || "").toLowerCase() === q || (u.staffId || "").toLowerCase() === q
+        u => (u.username || "").toLowerCase() === q || String(u.staffId || "").toLowerCase() === q
       ) || null;
     }
 
@@ -1106,7 +807,7 @@
           department: "Operation",
           floor: "Ground Floor"
         });
-      } else if (!snap.data().staffId) {
+      } else if (!/^\d+$/.test(String(snap.data().staffId || ""))) {
         await updateDoc(mainRef, { staffId: "168" });
       }
     }
@@ -1139,7 +840,7 @@
           const allSnap = await getDocs(collection(db, "app_users"));
           allSnap.forEach(d => {
             const data = d.data();
-            if (!matchedDoc && (data.staffId || "").trim().toLowerCase() === identifier) {
+            if (!matchedDoc && String(data.staffId || "").trim().toLowerCase() === identifier) {
               matchedDoc = data;
               matchedId = data.username || d.id;
             }
@@ -1188,7 +889,7 @@
     function renderHeaderAndProfile() {
       if (!currentUser) return;
       const userId = currentUser.username;
-      const staffId = currentUser.staffId || (userId === "pheaktra" ? "168" : "N/A");
+      const staffId = normalizeNumericId(currentUser.staffId, userId === "pheaktra" ? 168 : 100);
       const dept = currentUser.department || "Operation";
       const bossCode = getBossCode(dept);
       const pos = currentUser.position || (isMainUser(currentUser) ? "Main Controller" : isDeptBoss(currentUser) ? bossCode : "Staff");
@@ -1255,10 +956,12 @@
       deptSelect.disabled = !isMainUser(currentUser);
 
       const floorSelect = document.getElementById("floorSelect");
-      if (qrFloor && [...floorSelect.options].some(o => o.value === qrFloor)) {
+      if (qrFloor && FLOORS.includes(qrFloor)) {
         floorSelect.value = qrFloor;
-      } else if (currentUser.floor && [...floorSelect.options].some(o => o.value === currentUser.floor)) {
+      } else if (currentUser.floor && FLOORS.includes(currentUser.floor)) {
         floorSelect.value = currentUser.floor;
+      } else {
+        floorSelect.value = "Ground Floor";
       }
 
       if (unsubCurrentUser) unsubCurrentUser();
@@ -1284,7 +987,7 @@
         document.getElementById("deptFilterWrap").classList.toggle("hidden", !isMainUser(currentUser));
         document.getElementById("mainUserControlBox").classList.toggle("hidden", !isMainUser(currentUser));
         document.getElementById("monitorTitle").innerHTML = isMainUser(currentUser)
-          ? `<svg class="ico ico-lg"><use href="#i-board"></use></svg><span>Live Floor Standby Overview (All Departments • G–5)</span>`
+          ? `<svg class="ico ico-lg"><use href="#i-board"></use></svg><span>Live Floor Standby Overview (All Departments • Ground Floor – Floor 5)</span>`
           : `<svg class="ico ico-lg"><use href="#i-board"></use></svg><span>Live Floor Standby Overview (${dept} • ${bossCode})</span>`;
 
         const newRoleSelect = document.getElementById("newRole");
@@ -1383,7 +1086,8 @@
     window.createUser = async function () {
       const fullName = document.getElementById("newFullName").value.trim();
       const username = document.getElementById("newUsername").value.trim().toLowerCase().replace(/\s+/g, "");
-      const staffId = document.getElementById("newStaffId").value.trim() || `ID-${username.toUpperCase()}`;
+      const rawStaffId = document.getElementById("newStaffId").value.trim();
+      const staffId = normalizeNumericId(rawStaffId, 169 + latestUsers.length);
       const password = document.getElementById("newPassword").value.trim();
       const role = isMainUser(currentUser) ? document.getElementById("newRole").value : "employee";
       const department = isMainUser(currentUser) ? document.getElementById("newDept").value : currentUser.department;
@@ -1412,7 +1116,7 @@
       document.getElementById("newStaffId").value = "";
       document.getElementById("newPassword").value = "";
       document.getElementById("newPosition").value = "";
-      alert(`Account created for ${fullName} (User ID: ${username} | Staff ID: ${staffId}) in ${department}!`);
+      alert(`Account created for ${fullName} (User ID: ${username} | Staff ID: ${staffId}) in ${department} (${floor})!`);
     };
 
     function populateMainUserSelector() {
@@ -1424,8 +1128,8 @@
       latestUsers.forEach(u => {
         const opt = document.createElement("option");
         opt.value = u.username;
-        const sId = u.staffId ? ` | Staff ID: ${u.staffId}` : "";
-        opt.textContent = `${u.username}${sId} — ${u.fullName || u.username} (${u.department || "Operation"})`;
+        const sId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
+        opt.textContent = `ID #${sId} (${u.username}) — ${u.fullName || u.username} [${u.department || "Operation"}]`;
         dropdown.appendChild(opt);
       });
 
@@ -1446,13 +1150,13 @@
       }
 
       document.getElementById("editTargetUserId").value = matched.username;
-      document.getElementById("editTargetStaffId").value = matched.staffId || "";
+      document.getElementById("editTargetStaffId").value = normalizeNumericId(matched.staffId, matched.username === "pheaktra" ? 168 : 100);
       document.getElementById("editTargetFullName").value = matched.fullName || "";
       document.getElementById("editTargetPassword").value = "";
       document.getElementById("editTargetPosition").value = matched.position || "";
       document.getElementById("editTargetRole").value = isMainUser(matched) ? "main" : (matched.role || "employee");
       document.getElementById("editTargetDept").value = matched.department || "Operation";
-      document.getElementById("editTargetFloor").value = matched.floor || "Ground Floor";
+      document.getElementById("editTargetFloor").value = FLOORS.includes(matched.floor) ? matched.floor : "Ground Floor";
     }
 
     window.onSelectUserByIdChange = function () {
@@ -1470,7 +1174,7 @@
       const targetId = matched ? matched.username : rawInput;
 
       if (!targetId) {
-        alert("Please select or enter a User ID or Staff ID.");
+        alert("Please select or enter a User ID or Numeric Staff ID.");
         return;
       }
       const snap = await getDoc(doc(db, "app_users", targetId));
@@ -1480,7 +1184,8 @@
       }
 
       const existing = snap.data();
-      const staffId = document.getElementById("editTargetStaffId").value.trim() || existing.staffId || "";
+      const rawNewStaffId = document.getElementById("editTargetStaffId").value.trim();
+      const staffId = targetId === "pheaktra" ? "168" : normalizeNumericId(rawNewStaffId || existing.staffId, 100);
       const fullName = document.getElementById("editTargetFullName").value.trim() || existing.fullName;
       const newPass = document.getElementById("editTargetPassword").value.trim();
       const position = document.getElementById("editTargetPosition").value.trim() || existing.position || "Staff";
@@ -1488,7 +1193,7 @@
       const department = document.getElementById("editTargetDept").value;
       const floor = document.getElementById("editTargetFloor").value;
 
-      const updatedDoc = {
+      await setDoc(doc(db, "app_users", targetId), {
         ...existing,
         username: targetId,
         staffId,
@@ -1498,11 +1203,9 @@
         department,
         floor,
         password: newPass || existing.password
-      };
-
-      await setDoc(doc(db, "app_users", targetId), updatedDoc);
+      });
       document.getElementById("editTargetPassword").value = "";
-      alert(`Updated user "${targetId}" (Staff ID: ${staffId || "N/A"} | ${fullName})!`);
+      alert(`Updated user "${targetId}" (Staff ID: ${staffId} | ${fullName})!`);
     };
 
     window.mainResetSelectedPassword = async function () {
@@ -1516,7 +1219,7 @@
       const newPass = document.getElementById("editTargetPassword").value.trim();
 
       if (!targetId || !newPass) {
-        alert("Enter the User ID / Staff ID and the new password first.");
+        alert("Enter the User ID / Numeric Staff ID and the new password first.");
         return;
       }
       const snap = await getDoc(doc(db, "app_users", targetId));
@@ -1539,7 +1242,7 @@
       const targetId = matched ? matched.username : rawInput;
 
       if (!targetId) {
-        alert("Please select or enter a User ID or Staff ID to remove.");
+        alert("Please select or enter a User ID or Numeric Staff ID to remove.");
         return;
       }
       if (targetId === "pheaktra" || targetId === "admin") {
@@ -1655,7 +1358,7 @@
 
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
-        staffId: currentUser.staffId || "",
+        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
         name: currentUser.fullName || currentUser.username,
         position,
         department,
@@ -1680,7 +1383,7 @@
 
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
-        staffId: currentUser.staffId || "",
+        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
         name: currentUser.fullName || currentUser.username,
         position,
         department,
@@ -1701,7 +1404,7 @@
             alertSentForCycle = true;
             await setDoc(doc(db, "standby_records", currentUser.username), {
               username: currentUser.username,
-              staffId: currentUser.staffId || "",
+              staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
               name: currentUser.fullName || currentUser.username,
               position,
               department,
@@ -1770,7 +1473,7 @@
             const badgeClass = isAlert ? "badge-alert" : "badge-ok";
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` • ${person.position}` : "";
-            const pStaffId = person.staffId ? ` (${person.staffId})` : "";
+            const pStaffId = person.staffId ? ` (#${person.staffId})` : "";
             const resetBtn = isAlert
               ? `<button class="btn-reset" onclick="resetAlertStatus('${person.username}')">Reset Alert</button>`
               : "";
@@ -1798,7 +1501,7 @@
         row.className = "user-row";
         const uDept = u.department || "Operation";
         const uPos = u.position || "Staff";
-        const uStaffId = u.staffId ? `<span class="id-chip">Staff ID: ${u.staffId}</span>` : "";
+        const numId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
         const roleLabel = isMainUser(u) ? "MAIN USER" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
         const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
 
@@ -1816,11 +1519,11 @@
 
         row.innerHTML = `
           <div>
-            <strong>${u.fullName}</strong> <span class="id-chip">User ID: ${u.username}</span> ${uStaffId}
+            <strong>${u.fullName}</strong> <span class="id-chip">ID #${numId}</span> <span class="id-chip">User: ${u.username}</span>
             <span class="role-badge ${roleClass}">${roleLabel}</span>
             <span class="dept-badge">${uDept}</span>
             <span class="pos-badge">${uPos}</span>
-            <div class="small" style="margin-top:2px;">Floor: ${u.floor}</div>
+            <div class="small" style="margin-top:2px;">Floor: ${u.floor || "Ground Floor"}</div>
           </div>
           ${actionButtons}`;
         list.appendChild(row);
@@ -1854,7 +1557,7 @@
             lastAlertedMap[person.username] = key;
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` (${person.position})` : "";
-            const pStaffId = person.staffId ? ` [${person.staffId}]` : "";
+            const pStaffId = person.staffId ? ` [#${person.staffId}]` : "";
             triggerAppAlert(
               person.status === "LEFT_ZONE" ? "ZONE ALERT" : "MISSED CHECK-IN",
               `${person.name}${pStaffId}${pPos} [${pDept}] on ${person.floor}`
