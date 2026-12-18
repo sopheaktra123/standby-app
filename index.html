@@ -957,7 +957,7 @@
     const REQUIRED_OUT_OF_ZONE_STRIKES = 2;
     const DAY_NAMES = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
 
-    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)
+    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)[cite: 1]
     const FLOOR_ANCHORS = {
       "Ground Floor": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 20 },
       "Floor 1": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
@@ -1091,15 +1091,15 @@
     }
 
     function isMainUser(user) {
-      return Boolean(user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin" || String(user.staffId || "") === "168"));
+      return Boolean(user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin" || String(user.staffId || "").trim() === "168"));
     }
 
-    function isDeptBoss(user) {
-      return Boolean(user && user.role === "boss" && !isMainUser(user));
-    }
-
-    function canManageBoard(user) {
-      return isMainUser(user) || isDeptBoss(user);
+    function requireAdmin(actionLabel = "change settings") {
+      if (!isMainUser(currentUser)) {
+        alert(`Permission denied: Only Admin can ${actionLabel}.`);
+        return false;
+      }
+      return true;
     }
 
     function applyEditPermissions() {
@@ -1162,6 +1162,14 @@
       }
     }
 
+    function isDeptBoss(user) {
+      return Boolean(user && user.role === "boss" && !isMainUser(user));
+    }
+
+    function canManageBoard(user) {
+      return isMainUser(user) || isDeptBoss(user);
+    }
+
     function getScopedStandbyRecords(records) {
       if (!currentUser) return [];
       if (isMainUser(currentUser)) return records;
@@ -1218,7 +1226,7 @@
     };
 
     window.setRadiusPreset = function (meters) {
-      if (!isMainUser(currentUser)) return;
+      if (!requireAdmin("change zone radius")) return;
       document.getElementById("zoneRadiusMeters").value = String(meters);
       window.highlightRadiusPreset(meters);
     };
@@ -1237,10 +1245,7 @@
     };
 
     window.captureCurrentAnchor = async function () {
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin can change zone anchor coordinates.");
-        return;
-      }
+      if (!requireAdmin("change zone anchor coordinates")) return;
       const geoStatus = document.getElementById("geoStatusText");
       geoStatus.textContent = "Reading current GPS coordinates for zone anchor...";
       try {
@@ -1319,7 +1324,7 @@
     };
 
     window.setTimerPreset = function (mins) {
-      if (!isMainUser(currentUser)) return;
+      if (!requireAdmin("change check-in timer")) return;
       document.getElementById("intervalMins").value = mins;
       window.highlightTimerPreset(mins);
     };
@@ -1637,10 +1642,7 @@
 
     window.saveMyProfile = async function () {
       if (!currentUser) return;
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin can change profile and schedule settings.");
-        return;
-      }
+      if (!requireAdmin("change profile or schedule settings")) return;
       const fullName = document.getElementById("profileFullName").value.trim();
       const position = document.getElementById("profilePosition").value.trim();
       const newPass = document.getElementById("profilePassword").value.trim();
@@ -1696,18 +1698,15 @@
     };
 
     window.createUser = async function () {
-      if (!isMainUser(currentUser) && !isDeptBoss(currentUser)) {
-        alert("Only Admin or Department Boss can create accounts.");
-        return;
-      }
+      if (!requireAdmin("create staff accounts")) return;
       const fullName = document.getElementById("newFullName").value.trim();
       const username = document.getElementById("newUsername").value.trim().toLowerCase().replace(/\s+/g, "");
       const rawStaffId = document.getElementById("newStaffId").value.trim();
       const staffId = normalizeNumericId(rawStaffId, 169 + latestUsers.length);
       const password = document.getElementById("newPassword").value.trim();
       const mentor = document.getElementById("newMentor").value.trim() || "Unassigned";
-      const role = isMainUser(currentUser) ? document.getElementById("newRole").value : "employee";
-      const department = isMainUser(currentUser) ? document.getElementById("newDept").value : currentUser.department;
+      const role = document.getElementById("newRole").value;
+      const department = document.getElementById("newDept").value;
       const defaultPos = role === "boss" ? getBossCode(department) : role === "main" ? "Main Controller" : "Staff";
       const position = document.getElementById("newPosition").value.trim() || defaultPos;
       const floor = document.getElementById("newFloor").value;
@@ -1829,10 +1828,7 @@
     };
 
     window.adminSetMentor = async function () {
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin / Main User can set mentors.");
-        return;
-      }
+      if (!requireAdmin("set mentors")) return;
       const rawId = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || document.getElementById("mentorTargetSelect").value;
       const matched = findUserByAnyId(rawId);
       const targetId = matched ? matched.username : rawId;
@@ -1859,10 +1855,7 @@
     };
 
     window.adminClearMentor = async function () {
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin / Main User can clear mentors.");
-        return;
-      }
+      if (!requireAdmin("clear mentors")) return;
       const rawId = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || document.getElementById("mentorTargetSelect").value;
       const matched = findUserByAnyId(rawId);
       const targetId = matched ? matched.username : rawId;
@@ -1938,10 +1931,7 @@
     };
 
     window.mainUpdateSelectedUser = async function () {
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin can edit users by ID.");
-        return;
-      }
+      if (!requireAdmin("edit users or schedules by ID")) return;
       const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
       const matched = findUserByAnyId(rawInput);
       const targetId = matched ? matched.username : rawInput;
@@ -1996,10 +1986,7 @@
     };
 
     window.mainResetSelectedPassword = async function () {
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin can reset passwords by ID.");
-        return;
-      }
+      if (!requireAdmin("reset passwords by ID")) return;
       const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
       const matched = findUserByAnyId(rawInput);
       const targetId = matched ? matched.username : rawInput;
@@ -2020,10 +2007,7 @@
     };
 
     window.mainRemoveSelectedUser = async function () {
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin can remove users by ID.");
-        return;
-      }
+      if (!requireAdmin("remove users by ID")) return;
       const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
       const matched = findUserByAnyId(rawInput);
       const targetId = matched ? matched.username : rawInput;
@@ -2059,10 +2043,7 @@
     };
 
     window.deleteUser = async function (username) {
-      if (!isMainUser(currentUser)) {
-        alert("Only Admin can remove accounts.");
-        return;
-      }
+      if (!requireAdmin("remove accounts")) return;
       if (username === "pheaktra" || username === "admin") {
         alert("Cannot delete the main controller account.");
         return;
