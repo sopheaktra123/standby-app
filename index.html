@@ -237,6 +237,12 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
+    input:disabled, select:disabled {
+      background: #f1f5f9;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
     input:focus, select:focus { outline: none; border-color: var(--navy-800); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
 
     button {
@@ -255,8 +261,15 @@
       transition: transform 0.16s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.16s ease;
     }
 
-    button:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16); }
-    button:active { transform: translateY(0) scale(0.98); box-shadow: none; }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16); }
+    button:not(:disabled):active { transform: translateY(0) scale(0.98); box-shadow: none; }
 
     .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .preset-btn {
@@ -488,8 +501,8 @@
           <svg class="ico ico-lg"><use href="#i-user"></use></svg>
           <span>My Profile &amp; Shift Schedule</span>
         </h2>
-        <div class="small" style="margin-top:0; margin-bottom:12px;">
-          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours. Outside scheduled hours, standby alerts are paused.
+        <div id="profilePermissionNote" class="small" style="margin-top:0; margin-bottom:12px;">
+          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours. Only Admin can modify profile and schedule settings.
         </div>
 
         <div class="profile-box">
@@ -541,7 +554,7 @@
         <label for="profilePassword">New Password</label>
         <input id="profilePassword" type="password" placeholder="Enter new password" />
 
-        <button class="btn-primary" onclick="saveMyProfile()">
+        <button id="saveProfileBtn" class="btn-primary" onclick="saveMyProfile()">
           <svg class="ico"><use href="#i-check"></use></svg>
           <span>Save My Profile &amp; Schedule</span>
         </button>
@@ -553,8 +566,8 @@
           <svg class="ico ico-lg"><use href="#i-timer"></use></svg>
           <span>Auto-Catch Standby Zone Check-In</span>
         </h2>
-        <div class="small" style="margin-top:0; margin-bottom:10px;">
-          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) during scheduled work hours, sends heartbeats, and skips alerts outside your scheduled days/shifts.
+        <div id="checkinPermissionNote" class="small" style="margin-top:0; margin-bottom:10px;">
+          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) during scheduled work hours. Only Admin can change zone, floor, radius, timer, or schedule settings.
         </div>
 
         <div id="myScheduleBanner" class="profile-box" style="margin-bottom:12px;"></div>
@@ -603,7 +616,7 @@
           </div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn-primary btn-sm" onclick="captureCurrentAnchor()">
+          <button type="button" id="setAnchorBtn" class="btn-primary btn-sm" onclick="captureCurrentAnchor()">
             <span>Set Anchor from Current Location</span>
           </button>
         </div>
@@ -944,7 +957,7 @@
     const REQUIRED_OUT_OF_ZONE_STRIKES = 2;
     const DAY_NAMES = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
 
-    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)[cite: 1]
+    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)
     const FLOOR_ANCHORS = {
       "Ground Floor": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 20 },
       "Floor 1": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
@@ -1089,6 +1102,66 @@
       return isMainUser(user) || isDeptBoss(user);
     }
 
+    function applyEditPermissions() {
+      const isAdmin = isMainUser(currentUser);
+      const lockedFieldIds = [
+        "profileFullName",
+        "profilePosition",
+        "profilePassword",
+        "profileMorningStart",
+        "profileMorningHours",
+        "profileAfternoonStart",
+        "profileAfternoonHours",
+        "positionInput",
+        "deptSelect",
+        "floorSelect",
+        "zoneRadiusMeters",
+        "zoneAnchorLat",
+        "zoneAnchorLng",
+        "intervalMins",
+        "tabAwayMode"
+      ];
+
+      lockedFieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !isAdmin;
+      });
+
+      document.querySelectorAll('#profileDaysBox input[type="checkbox"]').forEach(cb => {
+        cb.disabled = !isAdmin;
+      });
+
+      const saveProfileBtn = document.getElementById("saveProfileBtn");
+      if (saveProfileBtn) {
+        saveProfileBtn.disabled = !isAdmin;
+        saveProfileBtn.classList.toggle("hidden", !isAdmin);
+      }
+
+      const setAnchorBtn = document.getElementById("setAnchorBtn");
+      if (setAnchorBtn) {
+        setAnchorBtn.disabled = !isAdmin;
+        setAnchorBtn.classList.toggle("hidden", !isAdmin);
+      }
+
+      document.querySelectorAll("#checkinSection .preset-btn").forEach(btn => {
+        btn.disabled = !isAdmin;
+      });
+
+      const profileNote = document.getElementById("profilePermissionNote");
+      if (profileNote) {
+        profileNote.textContent = isAdmin
+          ? "Admin mode: You can edit profile details, work days, and morning/afternoon shift hours."
+          : "Read-only: Only Admin can change your profile details, work days, or shift schedule.";
+      }
+
+      const checkinNote = document.getElementById("checkinPermissionNote");
+      if (checkinNote) {
+        checkinNote.textContent = isAdmin
+          ? "Admin mode: You can configure zone radius, floor anchors, timers, and start standby."
+          : "Read-only zone settings: Only Admin can change zone, floor, radius, timer, or schedule settings. Tap Start Auto-Catch Standby to begin your shift.";
+      }
+    }
+
     function getScopedStandbyRecords(records) {
       if (!currentUser) return [];
       if (isMainUser(currentUser)) return records;
@@ -1145,6 +1218,7 @@
     };
 
     window.setRadiusPreset = function (meters) {
+      if (!isMainUser(currentUser)) return;
       document.getElementById("zoneRadiusMeters").value = String(meters);
       window.highlightRadiusPreset(meters);
     };
@@ -1157,11 +1231,16 @@
         document.getElementById("zoneAnchorLng").value = cfg.lng;
       }
       if (typeof cfg.radiusMeters === "number") {
-        window.setRadiusPreset(cfg.radiusMeters);
+        document.getElementById("zoneRadiusMeters").value = String(cfg.radiusMeters);
+        window.highlightRadiusPreset(cfg.radiusMeters);
       }
     };
 
     window.captureCurrentAnchor = async function () {
+      if (!isMainUser(currentUser)) {
+        alert("Only Admin can change zone anchor coordinates.");
+        return;
+      }
       const geoStatus = document.getElementById("geoStatusText");
       geoStatus.textContent = "Reading current GPS coordinates for zone anchor...";
       try {
@@ -1240,6 +1319,7 @@
     };
 
     window.setTimerPreset = function (mins) {
+      if (!isMainUser(currentUser)) return;
       document.getElementById("intervalMins").value = mins;
       window.highlightTimerPreset(mins);
     };
@@ -1421,6 +1501,14 @@
         document.getElementById("profileAfternoonStart").value = sched.afternoonStart;
         document.getElementById("profileAfternoonHours").value = sched.afternoonHours;
       }
+
+      if (!isMainUser(currentUser)) {
+        const assignedFloor = (currentUser.floor && FLOORS.includes(currentUser.floor)) ? currentUser.floor : "Ground Floor";
+        document.getElementById("floorSelect").value = assignedFloor;
+        window.applyFloorAnchorDefault(assignedFloor);
+      }
+
+      applyEditPermissions();
     }
 
     function openApp() {
@@ -1436,16 +1524,13 @@
       document.getElementById("profileAfternoonStart").value = initSched.afternoonStart;
       document.getElementById("profileAfternoonHours").value = initSched.afternoonHours;
 
-      renderHeaderAndProfile();
-
       const deptSelect = document.getElementById("deptSelect");
       if ([...deptSelect.options].some(o => o.value === dept)) {
         deptSelect.value = dept;
       }
-      deptSelect.disabled = !isMainUser(currentUser);
 
       const floorSelect = document.getElementById("floorSelect");
-      if (qrFloor && FLOORS.includes(qrFloor)) {
+      if (isMainUser(currentUser) && qrFloor && FLOORS.includes(qrFloor)) {
         floorSelect.value = qrFloor;
       } else if (currentUser.floor && FLOORS.includes(currentUser.floor)) {
         floorSelect.value = currentUser.floor;
@@ -1453,6 +1538,8 @@
         floorSelect.value = "Ground Floor";
       }
       window.applyFloorAnchorDefault(floorSelect.value);
+
+      renderHeaderAndProfile();
 
       if (unsubCurrentUser) unsubCurrentUser();
       unsubCurrentUser = onSnapshot(doc(db, "app_users", currentUser.username), (snap) => {
@@ -1515,6 +1602,8 @@
         switchTab("checkin");
         startPersonalStandbyListener();
       }
+
+      applyEditPermissions();
     }
 
     window.switchTab = function (tab) {
@@ -1542,10 +1631,16 @@
         document.getElementById("profileAfternoonStart").value = s.afternoonStart;
         document.getElementById("profileAfternoonHours").value = s.afternoonHours;
       }
+
+      applyEditPermissions();
     };
 
     window.saveMyProfile = async function () {
       if (!currentUser) return;
+      if (!isMainUser(currentUser)) {
+        alert("Only Admin can change profile and schedule settings.");
+        return;
+      }
       const fullName = document.getElementById("profileFullName").value.trim();
       const position = document.getElementById("profilePosition").value.trim();
       const newPass = document.getElementById("profilePassword").value.trim();
@@ -1601,6 +1696,10 @@
     };
 
     window.createUser = async function () {
+      if (!isMainUser(currentUser) && !isDeptBoss(currentUser)) {
+        alert("Only Admin or Department Boss can create accounts.");
+        return;
+      }
       const fullName = document.getElementById("newFullName").value.trim();
       const username = document.getElementById("newUsername").value.trim().toLowerCase().replace(/\s+/g, "");
       const rawStaffId = document.getElementById("newStaffId").value.trim();
@@ -1840,7 +1939,7 @@
 
     window.mainUpdateSelectedUser = async function () {
       if (!isMainUser(currentUser)) {
-        alert("Only Main User can edit users by ID.");
+        alert("Only Admin can edit users by ID.");
         return;
       }
       const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
@@ -1890,7 +1989,7 @@
       });
       const recSnap = await getDoc(doc(db, "standby_records", targetId));
       if (recSnap.exists()) {
-        await updateDoc(doc(db, "standby_records", targetId), { name: fullName, position, mentor, ...sched });
+        await updateDoc(doc(db, "standby_records", targetId), { name: fullName, position, mentor, department, floor, ...sched });
       }
       document.getElementById("editTargetPassword").value = "";
       alert(`Updated user "${targetId}" (${formatScheduleSummary(sched)})!`);
@@ -1898,7 +1997,7 @@
 
     window.mainResetSelectedPassword = async function () {
       if (!isMainUser(currentUser)) {
-        alert("Only Main User can reset passwords by ID.");
+        alert("Only Admin can reset passwords by ID.");
         return;
       }
       const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
@@ -1922,7 +2021,7 @@
 
     window.mainRemoveSelectedUser = async function () {
       if (!isMainUser(currentUser)) {
-        alert("Only Main User can remove users by ID.");
+        alert("Only Admin can remove users by ID.");
         return;
       }
       const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
@@ -1961,7 +2060,7 @@
 
     window.deleteUser = async function (username) {
       if (!isMainUser(currentUser)) {
-        alert("Only Main User can remove accounts.");
+        alert("Only Admin can remove accounts.");
         return;
       }
       if (username === "pheaktra" || username === "admin") {
@@ -2187,34 +2286,56 @@
     });
 
     window.confirmStandby = async function () {
-      const position = document.getElementById("positionInput").value.trim() || currentUser.position || "Staff";
-      const department = isMainUser(currentUser)
+      const isAdmin = isMainUser(currentUser);
+      const position = isAdmin
+        ? (document.getElementById("positionInput").value.trim() || currentUser.position || "Staff")
+        : (currentUser.position || "Staff");
+      const department = isAdmin
         ? document.getElementById("deptSelect").value
         : (currentUser.department || "Operation");
-      const floor = document.getElementById("floorSelect").value;
-      const mins = parseInt(document.getElementById("intervalMins").value, 10) || 10;
-      const radiusMeters = parseFloat(document.getElementById("zoneRadiusMeters").value) || 5;
-      window.highlightTimerPreset(mins);
-      window.highlightRadiusPreset(radiusMeters);
+      const floor = isAdmin
+        ? document.getElementById("floorSelect").value
+        : (FLOORS.includes(currentUser.floor) ? currentUser.floor : "Ground Floor");
+      const mins = isAdmin
+        ? (parseInt(document.getElementById("intervalMins").value, 10) || 20)
+        : 20;
 
-      let anchorLat = parseFloat(document.getElementById("zoneAnchorLat").value);
-      let anchorLng = parseFloat(document.getElementById("zoneAnchorLng").value);
+      const floorCfg = FLOOR_ANCHORS[floor] || { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 };
+      const radiusMeters = isAdmin
+        ? (parseFloat(document.getElementById("zoneRadiusMeters").value) || 5)
+        : floorCfg.radiusMeters;
+
+      let anchorLat = isAdmin ? parseFloat(document.getElementById("zoneAnchorLat").value) : floorCfg.lat;
+      let anchorLng = isAdmin ? parseFloat(document.getElementById("zoneAnchorLng").value) : floorCfg.lng;
       let lastAccuracyMeters = null;
 
       if (Number.isNaN(anchorLat) || Number.isNaN(anchorLng)) {
-        try {
-          const pos = await getCurrentPositionPromise();
-          anchorLat = Number(pos.coords.latitude.toFixed(6));
-          anchorLng = Number(pos.coords.longitude.toFixed(6));
-          lastAccuracyMeters = Math.round(pos.coords.accuracy || 0);
-          document.getElementById("zoneAnchorLat").value = anchorLat;
-          document.getElementById("zoneAnchorLng").value = anchorLng;
-          document.getElementById("geoStatusText").textContent = `Anchor auto-set: ${anchorLat}, ${anchorLng} (±${lastAccuracyMeters}m)`;
-        } catch (e) {
-          anchorLat = null;
-          anchorLng = null;
+        if (isAdmin) {
+          try {
+            const pos = await getCurrentPositionPromise();
+            anchorLat = Number(pos.coords.latitude.toFixed(6));
+            anchorLng = Number(pos.coords.longitude.toFixed(6));
+            lastAccuracyMeters = Math.round(pos.coords.accuracy || 0);
+            document.getElementById("zoneAnchorLat").value = anchorLat;
+            document.getElementById("zoneAnchorLng").value = anchorLng;
+            document.getElementById("geoStatusText").textContent = `Anchor auto-set: ${anchorLat}, ${anchorLng} (±${lastAccuracyMeters}m)`;
+          } catch (e) {
+            anchorLat = 11.5328552;
+            anchorLng = 104.8254015;
+          }
+        } else {
+          anchorLat = 11.5328552;
+          anchorLng = 104.8254015;
         }
       }
+
+      document.getElementById("floorSelect").value = floor;
+      document.getElementById("zoneRadiusMeters").value = String(radiusMeters);
+      document.getElementById("zoneAnchorLat").value = anchorLat;
+      document.getElementById("zoneAnchorLng").value = anchorLng;
+      document.getElementById("intervalMins").value = mins;
+      window.highlightTimerPreset(mins);
+      window.highlightRadiusPreset(radiusMeters);
 
       const now = Date.now();
       const deadline = now + mins * 60 * 1000;
