@@ -216,6 +216,10 @@
 
     .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .sched-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 6px; }
+    .days-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .day-chip { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 0; }
+    .day-chip input { width: auto; margin: 0; accent-color: var(--navy-900); }
 
     h1, h2, h3 { margin: 0 0 10px; }
     h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
@@ -296,6 +300,7 @@
     .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
     .user-row:last-child { border-bottom: none; }
     .badge-ok { color: var(--ok); font-weight: 700; }
+    .badge-off { color: #475569; font-weight: 700; }
     .badge-alert { color: var(--alert); font-weight: 700; }
     .small { font-size: 12px; color: var(--slate-500); margin-top: 6px; }
     .hidden { display: none !important; }
@@ -481,10 +486,10 @@
       <div id="profileSection" class="card hidden anim-enter">
         <h2>
           <svg class="ico ico-lg"><use href="#i-user"></use></svg>
-          <span>My Profile</span>
+          <span>My Profile &amp; Shift Schedule</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:12px;">
-          View your account IDs, assigned mentor, and update your display name, position, or password.
+          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours. Outside scheduled hours, standby alerts are paused.
         </div>
 
         <div class="profile-box">
@@ -494,6 +499,7 @@
           <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText"></span></div>
           <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText"></span></div>
           <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge"></span></div>
+          <div style="margin-top:6px;"><strong>Work Schedule:</strong> <span id="profileScheduleSummary"></span></div>
         </div>
 
         <label for="profileFullName">Full Name</label>
@@ -502,12 +508,42 @@
         <label for="profilePosition">Position / Role Title</label>
         <input id="profilePosition" type="text" placeholder="Your position" />
 
+        <label>Scheduled Days (Any Day Mon–Sun)</label>
+        <div id="profileDaysBox" class="days-row">
+          <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
+          <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
+          <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
+          <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
+          <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
+          <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
+          <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+        </div>
+
+        <div class="sched-grid">
+          <div>
+            <label for="profileMorningStart">Morning Start</label>
+            <input id="profileMorningStart" type="time" value="07:30" />
+          </div>
+          <div>
+            <label for="profileMorningHours">Morning Hours</label>
+            <input id="profileMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
+          </div>
+          <div>
+            <label for="profileAfternoonStart">Afternoon Start</label>
+            <input id="profileAfternoonStart" type="time" value="13:00" />
+          </div>
+          <div>
+            <label for="profileAfternoonHours">Afternoon Hours</label>
+            <input id="profileAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
+          </div>
+        </div>
+
         <label for="profilePassword">New Password</label>
         <input id="profilePassword" type="password" placeholder="Enter new password" />
 
         <button class="btn-primary" onclick="saveMyProfile()">
           <svg class="ico"><use href="#i-check"></use></svg>
-          <span>Save My Profile</span>
+          <span>Save My Profile &amp; Schedule</span>
         </button>
       </div>
 
@@ -518,8 +554,10 @@
           <span>Auto-Catch Standby Zone Check-In</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:10px;">
-          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) with accuracy gating &amp; 2-strike exit confirmation, sends heartbeats, and auto-flags expired timers or tab-away events.
+          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) during scheduled work hours, sends heartbeats, and skips alerts outside your scheduled days/shifts.
         </div>
+
+        <div id="myScheduleBanner" class="profile-box" style="margin-bottom:12px;"></div>
 
         <label for="positionInput">Position / Role Title</label>
         <input id="positionInput" type="text" placeholder="e.g. Floor Staff, Supervisor, Coordinator" />
@@ -558,10 +596,10 @@
         <label>Zone Anchor Coordinates (Latitude &amp; Longitude)</label>
         <div class="coord-row">
           <div>
-            <input id="zoneAnchorLat" type="number" step="any" placeholder="Anchor Lat (e.g. 11.5564)" />
+            <input id="zoneAnchorLat" type="number" step="any" placeholder="Anchor Lat (e.g. 11.5328552)" />
           </div>
           <div>
-            <input id="zoneAnchorLng" type="number" step="any" placeholder="Anchor Lng (e.g. 104.9282)" />
+            <input id="zoneAnchorLng" type="number" step="any" placeholder="Anchor Lng (e.g. 104.8254015)" />
           </div>
         </div>
         <div class="btn-row">
@@ -639,7 +677,7 @@
         <div class="card">
           <h2>
             <svg class="ico ico-lg"><use href="#i-bell"></use></svg>
-            <span>Recent Zone Alerts</span>
+            <span>Recent Zone Alerts (On-Schedule Staff Only)</span>
           </h2>
           <div id="alertLog" class="small">No alerts yet.</div>
         </div>
@@ -669,6 +707,36 @@
 
         <label for="newMentor">Assigned Mentor</label>
         <input id="newMentor" type="text" placeholder="e.g. Pheaktra or Supervisor Name" />
+
+        <label>Work Days (Any Day Mon–Sun)</label>
+        <div id="newDaysBox" class="days-row">
+          <label class="day-chip"><input type="checkbox" value="1" checked /> Mon</label>
+          <label class="day-chip"><input type="checkbox" value="2" checked /> Tue</label>
+          <label class="day-chip"><input type="checkbox" value="3" checked /> Wed</label>
+          <label class="day-chip"><input type="checkbox" value="4" checked /> Thu</label>
+          <label class="day-chip"><input type="checkbox" value="5" checked /> Fri</label>
+          <label class="day-chip"><input type="checkbox" value="6" checked /> Sat</label>
+          <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+        </div>
+
+        <div class="sched-grid">
+          <div>
+            <label for="newMorningStart">Morning Start</label>
+            <input id="newMorningStart" type="time" value="07:30" />
+          </div>
+          <div>
+            <label for="newMorningHours">Morning Hours</label>
+            <input id="newMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
+          </div>
+          <div>
+            <label for="newAfternoonStart">Afternoon Start</label>
+            <input id="newAfternoonStart" type="time" value="13:00" />
+          </div>
+          <div>
+            <label for="newAfternoonHours">Afternoon Hours</label>
+            <input id="newAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
+          </div>
+        </div>
 
         <label for="newRole">Access Level</label>
         <select id="newRole">
@@ -733,10 +801,10 @@
         <div id="mainUserControlBox" class="main-admin-box hidden">
           <h2>
             <svg class="ico ico-lg" style="color:#92400e;"><use href="#i-shield"></use></svg>
-            <span>Main Controller: Select User by ID</span>
+            <span>Main Controller: Select User by ID &amp; Schedule</span>
           </h2>
           <div class="small" style="margin-top:0; margin-bottom:8px; color:#78350f;">
-            Only Main can select a user by User ID or Numeric Staff ID to change name, mentor, reset password, update numeric ID/role/department/floor, or remove the user.
+            Only Main can select a user by User ID or Numeric Staff ID to change name, mentor, work days, morning/afternoon shift hours, password, or remove the user.
           </div>
 
           <label for="selectUserIdDropdown">Select User by ID</label>
@@ -759,6 +827,36 @@
 
           <label for="editTargetMentor">Assigned Mentor</label>
           <input id="editTargetMentor" type="text" placeholder="Mentor name" />
+
+          <label>Scheduled Days (Any Day Mon–Sun)</label>
+          <div id="editDaysBox" class="days-row">
+            <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
+            <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
+            <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
+            <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
+            <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
+            <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
+            <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+          </div>
+
+          <div class="sched-grid">
+            <div>
+              <label for="editMorningStart">Morning Start</label>
+              <input id="editMorningStart" type="time" value="07:30" />
+            </div>
+            <div>
+              <label for="editMorningHours">Morning Hours</label>
+              <input id="editMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
+            </div>
+            <div>
+              <label for="editAfternoonStart">Afternoon Start</label>
+              <input id="editAfternoonStart" type="time" value="13:00" />
+            </div>
+            <div>
+              <label for="editAfternoonHours">Afternoon Hours</label>
+              <input id="editAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
+            </div>
+          </div>
 
           <label for="editTargetRole">Access Level</label>
           <select id="editTargetRole">
@@ -787,7 +885,7 @@
           <div class="btn-row">
             <button class="btn-primary" onclick="mainUpdateSelectedUser()">
               <svg class="ico"><use href="#i-check"></use></svg>
-              <span>Save User Changes</span>
+              <span>Save User &amp; Schedule</span>
             </button>
             <button class="btn-warn" onclick="mainResetSelectedPassword()">
               <svg class="ico"><use href="#i-lock"></use></svg>
@@ -844,15 +942,16 @@
     const HEARTBEAT_PING_MS = 30 * 1000;
     const GEO_CHECK_INTERVAL_MS = 60 * 1000;
     const REQUIRED_OUT_OF_ZONE_STRIKES = 2;
+    const DAY_NAMES = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
 
-    // Optional default anchors per floor (set lat/lng when known, or use "Set Anchor from Current Location")
+    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)[cite: 1]
     const FLOOR_ANCHORS = {
-      "Ground Floor": { lat: null, lng: null, radiusMeters: 20 },
-      "Floor 1": { lat: null, lng: null, radiusMeters: 5 },
-      "Floor 2": { lat: null, lng: null, radiusMeters: 5 },
-      "Floor 3": { lat: null, lng: null, radiusMeters: 5 },
-      "Floor 4": { lat: null, lng: null, radiusMeters: 5 },
-      "Floor 5": { lat: null, lng: null, radiusMeters: 5 }
+      "Ground Floor": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 20 },
+      "Floor 1": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
+      "Floor 2": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
+      "Floor 3": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
+      "Floor 4": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
+      "Floor 5": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 }
     };
 
     const firebaseConfig = {
@@ -886,6 +985,85 @@
     let unsubStandby = null;
     let unsubUsers = null;
     let unsubCurrentUser = null;
+
+    function normalizeSchedule(raw) {
+      const days = Array.isArray(raw?.scheduleDays)
+        ? raw.scheduleDays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6)
+        : [1, 2, 3, 4, 5, 6];
+      const morningStart = /^\d{2}:\d{2}$/.test(String(raw?.morningStart || "")) ? raw.morningStart : "07:30";
+      const morningHours = Math.max(0, Math.min(12, parseFloat(raw?.morningHours ?? 4) || 0));
+      const afternoonStart = /^\d{2}:\d{2}$/.test(String(raw?.afternoonStart || "")) ? raw.afternoonStart : "13:00";
+      const afternoonHours = Math.max(0, Math.min(12, parseFloat(raw?.afternoonHours ?? 4) || 0));
+      return {
+        scheduleDays: days.length ? [...new Set(days)] : [1, 2, 3, 4, 5, 6],
+        morningStart,
+        morningHours,
+        afternoonStart,
+        afternoonHours
+      };
+    }
+
+    function getScheduleForEntity(personOrUser) {
+      if (personOrUser && (Array.isArray(personOrUser.scheduleDays) || personOrUser.morningStart || personOrUser.afternoonStart)) {
+        return normalizeSchedule(personOrUser);
+      }
+      const matchedUser = latestUsers.find(u => u.username === personOrUser?.username);
+      return normalizeSchedule(matchedUser || personOrUser || {});
+    }
+
+    function timeStrToMins(hhmm) {
+      const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+      return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function minsToTimeStr(totalMins) {
+      const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+      const h = Math.floor(wrapped / 60);
+      const m = wrapped % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function formatScheduleSummary(sched) {
+      const s = normalizeSchedule(sched);
+      const dayLabels = s.scheduleDays.map(d => DAY_NAMES[d]).join(", ");
+      const mStart = timeStrToMins(s.morningStart);
+      const mEnd = mStart + s.morningHours * 60;
+      const aStart = timeStrToMins(s.afternoonStart);
+      const aEnd = aStart + s.afternoonHours * 60;
+      const mPart = s.morningHours > 0 ? `AM ${s.morningStart}–${minsToTimeStr(mEnd)} (${s.morningHours}h)` : "AM Off";
+      const aPart = s.afternoonHours > 0 ? `PM ${s.afternoonStart}–${minsToTimeStr(aEnd)} (${s.afternoonHours}h)` : "PM Off";
+      return `${dayLabels} • ${mPart} • ${aPart}`;
+    }
+
+    function isWithinWorkSchedule(personOrUser, nowMs = Date.now()) {
+      const s = getScheduleForEntity(personOrUser);
+      const d = new Date(nowMs);
+      const dayOfWeek = d.getDay();
+      if (!s.scheduleDays.includes(dayOfWeek)) return false;
+
+      const curMins = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+      const mStart = timeStrToMins(s.morningStart);
+      const mEnd = mStart + s.morningHours * 60;
+      const aStart = timeStrToMins(s.afternoonStart);
+      const aEnd = aStart + s.afternoonHours * 60;
+
+      const inMorning = s.morningHours > 0 && curMins >= mStart && curMins < mEnd;
+      const inAfternoon = s.afternoonHours > 0 && curMins >= aStart && curMins < aEnd;
+      return inMorning || inAfternoon;
+    }
+
+    function readDaysFromContainer(containerId) {
+      const boxes = [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)];
+      const days = boxes.map(b => parseInt(b.value, 10)).filter(n => !Number.isNaN(n));
+      return days.length ? days : [1, 2, 3, 4, 5, 6];
+    }
+
+    function setDaysInContainer(containerId, days) {
+      const set = new Set(days || []);
+      document.querySelectorAll(`#${containerId} input[type="checkbox"]`).forEach(b => {
+        b.checked = set.has(parseInt(b.value, 10));
+      });
+    }
 
     function normalizeNumericId(rawVal, fallbackNum) {
       const digitsOnly = String(rawVal || "").replace(/\D+/g, "");
@@ -999,11 +1177,12 @@
       }
     };
 
-    // Bridge for mobile/BLE wrappers (e.g., Flutter/Capacitor) to push beacon zone events into Firestore
     window.reportBeaconZoneEvent = async function ({ floor, status = "STANDBY", beaconId = null }) {
       if (!currentUser) return;
-      const validFloor = FLOORS.includes(floor) ? floor : (currentUser.floor || "Ground Floor");
       const now = Date.now();
+      if (!isWithinWorkSchedule(currentUser, now)) return;
+      const validFloor = FLOORS.includes(floor) ? floor : (currentUser.floor || "Ground Floor");
+      const sched = getScheduleForEntity(currentUser);
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
         staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
@@ -1012,6 +1191,7 @@
         mentor: currentUser.mentor || "Unassigned",
         department: currentUser.department || "Operation",
         floor: validFloor,
+        ...sched,
         zoneSource: "ble_beacon",
         beaconId,
         status,
@@ -1021,6 +1201,10 @@
     };
 
     function evaluateRecordStatus(person, nowMs = Date.now()) {
+      if (!isWithinWorkSchedule(person, nowMs)) {
+        return "OFF_SCHEDULE";
+      }
+
       const baseStatus = person.status || "STANDBY";
       if (baseStatus !== "STANDBY") return baseStatus;
 
@@ -1073,12 +1257,16 @@
           mentor: "Admin",
           role: "main",
           department: "Operation",
-          floor: "Ground Floor"
+          floor: "Ground Floor",
+          ...normalizeSchedule({})
         });
       } else {
         const updates = {};
         if (!/^\d+$/.test(String(snap.data().staffId || ""))) updates.staffId = "168";
         if (!snap.data().mentor) updates.mentor = "Admin";
+        if (!Array.isArray(snap.data().scheduleDays)) {
+          Object.assign(updates, normalizeSchedule(snap.data()));
+        }
         if (Object.keys(updates).length) await updateDoc(mainRef, updates);
       }
     }
@@ -1172,6 +1360,9 @@
       const pos = currentUser.position || (isMainUser(currentUser) ? "Main Controller" : isDeptBoss(currentUser) ? bossCode : "Staff");
       const mentor = currentUser.mentor || "Unassigned";
       const displayName = currentUser.fullName || userId;
+      const sched = getScheduleForEntity(currentUser);
+      const schedSummary = formatScheduleSummary(sched);
+      const onShiftNow = isWithinWorkSchedule(currentUser);
 
       document.getElementById("welcomeUser").textContent = displayName;
       document.getElementById("headerUserId").textContent = `User ID: ${userId}`;
@@ -1208,6 +1399,11 @@
       document.getElementById("profileDeptText").textContent = dept;
       document.getElementById("profileFloorText").textContent = currentUser.floor || "Ground Floor";
       document.getElementById("profileMentorText").textContent = mentor;
+      document.getElementById("profileScheduleSummary").textContent = `${schedSummary} (${onShiftNow ? "On Shift Now" : "Off Schedule — No Alerts"})`;
+
+      document.getElementById("myScheduleBanner").innerHTML =
+        `<strong>Your Work Schedule:</strong> ${schedSummary}<br>` +
+        `<span class="small" style="margin-top:4px; display:inline-block;">Current window: <strong class="${onShiftNow ? "badge-ok" : "badge-off"}">${onShiftNow ? "IN SHIFT (Standby & Alerts Active)" : "OFF SCHEDULE (No Alerts Fired)"}</strong></span>`;
 
       if (document.activeElement !== document.getElementById("profileFullName")) {
         document.getElementById("profileFullName").value = currentUser.fullName || "";
@@ -1218,6 +1414,13 @@
       if (document.activeElement !== document.getElementById("positionInput")) {
         document.getElementById("positionInput").value = pos;
       }
+      if (!document.getElementById("profileSection").classList.contains("hidden") && !document.getElementById("profileSection").contains(document.activeElement)) {
+        setDaysInContainer("profileDaysBox", sched.scheduleDays);
+        document.getElementById("profileMorningStart").value = sched.morningStart;
+        document.getElementById("profileMorningHours").value = sched.morningHours;
+        document.getElementById("profileAfternoonStart").value = sched.afternoonStart;
+        document.getElementById("profileAfternoonHours").value = sched.afternoonHours;
+      }
     }
 
     function openApp() {
@@ -1226,6 +1429,12 @@
 
       const dept = currentUser.department || "Operation";
       const bossCode = getBossCode(dept);
+      const initSched = getScheduleForEntity(currentUser);
+      setDaysInContainer("profileDaysBox", initSched.scheduleDays);
+      document.getElementById("profileMorningStart").value = initSched.morningStart;
+      document.getElementById("profileMorningHours").value = initSched.morningHours;
+      document.getElementById("profileAfternoonStart").value = initSched.afternoonStart;
+      document.getElementById("profileAfternoonHours").value = initSched.afternoonHours;
 
       renderHeaderAndProfile();
 
@@ -1324,6 +1533,15 @@
       document.getElementById("tabQr").classList.toggle("active", tab === "qr");
       document.getElementById("tabCheckin").classList.toggle("active", tab === "checkin");
       document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
+
+      if (tab === "profile" && currentUser) {
+        const s = getScheduleForEntity(currentUser);
+        setDaysInContainer("profileDaysBox", s.scheduleDays);
+        document.getElementById("profileMorningStart").value = s.morningStart;
+        document.getElementById("profileMorningHours").value = s.morningHours;
+        document.getElementById("profileAfternoonStart").value = s.afternoonStart;
+        document.getElementById("profileAfternoonHours").value = s.afternoonHours;
+      }
     };
 
     window.saveMyProfile = async function () {
@@ -1331,19 +1549,34 @@
       const fullName = document.getElementById("profileFullName").value.trim();
       const position = document.getElementById("profilePosition").value.trim();
       const newPass = document.getElementById("profilePassword").value.trim();
+      const sched = normalizeSchedule({
+        scheduleDays: readDaysFromContainer("profileDaysBox"),
+        morningStart: document.getElementById("profileMorningStart").value,
+        morningHours: document.getElementById("profileMorningHours").value,
+        afternoonStart: document.getElementById("profileAfternoonStart").value,
+        afternoonHours: document.getElementById("profileAfternoonHours").value
+      });
 
       if (!fullName) {
         alert("Full name cannot be empty.");
         return;
       }
 
-      const updates = { fullName };
+      const updates = { fullName, ...sched };
       if (position) updates.position = position;
       if (newPass) updates.password = newPass;
 
       await updateDoc(doc(db, "app_users", currentUser.username), updates);
+      const recSnap = await getDoc(doc(db, "standby_records", currentUser.username));
+      if (recSnap.exists()) {
+        await updateDoc(doc(db, "standby_records", currentUser.username), {
+          name: fullName,
+          ...(position ? { position } : {}),
+          ...sched
+        });
+      }
       document.getElementById("profilePassword").value = "";
-      alert("Your profile has been updated!");
+      alert("Your profile and shift schedule have been saved!");
     };
 
     function getFloorUrl(floorVal) {
@@ -1379,6 +1612,13 @@
       const defaultPos = role === "boss" ? getBossCode(department) : role === "main" ? "Main Controller" : "Staff";
       const position = document.getElementById("newPosition").value.trim() || defaultPos;
       const floor = document.getElementById("newFloor").value;
+      const sched = normalizeSchedule({
+        scheduleDays: readDaysFromContainer("newDaysBox"),
+        morningStart: document.getElementById("newMorningStart").value,
+        morningHours: document.getElementById("newMorningHours").value,
+        afternoonStart: document.getElementById("newAfternoonStart").value,
+        afternoonHours: document.getElementById("newAfternoonHours").value
+      });
 
       if (!fullName || !username || !password) {
         alert("Please fill in Full Name, User ID, and Password.");
@@ -1394,7 +1634,8 @@
         mentor,
         role,
         department,
-        floor
+        floor,
+        ...sched
       });
 
       document.getElementById("newFullName").value = "";
@@ -1403,7 +1644,7 @@
       document.getElementById("newPassword").value = "";
       document.getElementById("newPosition").value = "";
       document.getElementById("newMentor").value = "";
-      alert(`Account created for ${fullName} (User ID: ${username} | Staff ID: ${staffId} | Mentor: ${mentor}) in ${department} (${floor})!`);
+      alert(`Account created for ${fullName} (User ID: ${username} | ${formatScheduleSummary(sched)})!`);
     };
 
     async function syncMentorToStandbyRecord(username, mentorName) {
@@ -1575,12 +1816,18 @@
         return;
       }
 
+      const sched = normalizeSchedule(matched);
       document.getElementById("editTargetUserId").value = matched.username;
       document.getElementById("editTargetStaffId").value = normalizeNumericId(matched.staffId, matched.username === "pheaktra" ? 168 : 100);
       document.getElementById("editTargetFullName").value = matched.fullName || "";
       document.getElementById("editTargetPassword").value = "";
       document.getElementById("editTargetPosition").value = matched.position || "";
       document.getElementById("editTargetMentor").value = matched.mentor || "Unassigned";
+      setDaysInContainer("editDaysBox", sched.scheduleDays);
+      document.getElementById("editMorningStart").value = sched.morningStart;
+      document.getElementById("editMorningHours").value = sched.morningHours;
+      document.getElementById("editAfternoonStart").value = sched.afternoonStart;
+      document.getElementById("editAfternoonHours").value = sched.afternoonHours;
       document.getElementById("editTargetRole").value = isMainUser(matched) ? "main" : (matched.role || "employee");
       document.getElementById("editTargetDept").value = matched.department || "Operation";
       document.getElementById("editTargetFloor").value = FLOORS.includes(matched.floor) ? matched.floor : "Ground Floor";
@@ -1620,6 +1867,13 @@
       const role = targetId === "pheaktra" ? "main" : document.getElementById("editTargetRole").value;
       const department = document.getElementById("editTargetDept").value;
       const floor = document.getElementById("editTargetFloor").value;
+      const sched = normalizeSchedule({
+        scheduleDays: readDaysFromContainer("editDaysBox"),
+        morningStart: document.getElementById("editMorningStart").value,
+        morningHours: document.getElementById("editMorningHours").value,
+        afternoonStart: document.getElementById("editAfternoonStart").value,
+        afternoonHours: document.getElementById("editAfternoonHours").value
+      });
 
       await setDoc(doc(db, "app_users", targetId), {
         ...existing,
@@ -1631,11 +1885,15 @@
         role,
         department,
         floor,
+        ...sched,
         password: newPass || existing.password
       });
-      await syncMentorToStandbyRecord(targetId, mentor);
+      const recSnap = await getDoc(doc(db, "standby_records", targetId));
+      if (recSnap.exists()) {
+        await updateDoc(doc(db, "standby_records", targetId), { name: fullName, position, mentor, ...sched });
+      }
       document.getElementById("editTargetPassword").value = "";
-      alert(`Updated user "${targetId}" (Staff ID: ${staffId} | ${fullName} | Mentor: ${mentor})!`);
+      alert(`Updated user "${targetId}" (${formatScheduleSummary(sched)})!`);
     };
 
     window.mainResetSelectedPassword = async function () {
@@ -1785,6 +2043,8 @@
     async function writeAutoCatchStatus(statusCode, deadline, extraFields = {}) {
       if (!currentUser || !activeStandbySession) return;
       const now = Date.now();
+      if (!isWithinWorkSchedule(currentUser, now)) return;
+      const sched = getScheduleForEntity(currentUser);
       await setDoc(doc(db, "standby_records", currentUser.username), {
         username: currentUser.username,
         staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
@@ -1793,6 +2053,7 @@
         mentor: currentUser.mentor || "Unassigned",
         department: activeStandbySession.department,
         floor: activeStandbySession.floor,
+        ...sched,
         zoneSource: activeStandbySession.zoneSource || "gps_heartbeat",
         intervalMins: activeStandbySession.mins,
         zoneRadiusMeters: activeStandbySession.radiusMeters,
@@ -1810,6 +2071,11 @@
 
     async function runOneMinuteZoneCheck() {
       if (!currentUser || !activeStandbySession || alertSentForCycle) return;
+      if (!isWithinWorkSchedule(currentUser, Date.now())) {
+        outOfZoneStrikes = 0;
+        document.getElementById("geoStatusText").textContent = "Off work schedule — zone check & alerts paused";
+        return;
+      }
       const { anchorLat, anchorLng, radiusMeters } = activeStandbySession;
       if (typeof anchorLat !== "number" || typeof anchorLng !== "number" || Number.isNaN(anchorLat) || Number.isNaN(anchorLng)) {
         document.getElementById("geoStatusText").textContent = "Zone distance check: No anchor coordinates set";
@@ -1826,7 +2092,8 @@
         activeStandbySession.lastDistanceMeters = dist;
         activeStandbySession.lastAccuracyMeters = acc;
 
-        const maxAllowedAccuracy = Math.max(radiusMeters * 1.5, 4);
+        // Testing mode: allow up to 100m accuracy indoors; restore Math.max(radiusMeters * 1.5, 4) for production
+        const maxAllowedAccuracy = Math.max(radiusMeters * 10, 100);
         if (acc > maxAllowedAccuracy) {
           geoStatus.textContent = `1m Check ignored (${dist}m, low GPS accuracy ±${acc}m > ±${maxAllowedAccuracy}m)`;
           return;
@@ -1871,6 +2138,7 @@
     async function sendHeartbeatPing() {
       if (!currentUser || !activeStandbySession || alertSentForCycle || document.hidden) return;
       const now = Date.now();
+      if (!isWithinWorkSchedule(currentUser, now)) return;
       if (now >= activeStandbySession.deadline) return;
       try {
         await updateDoc(doc(db, "standby_records", currentUser.username), {
@@ -1888,12 +2156,13 @@
     function scheduleAwayCatch() {
       if (awayTimeout) clearTimeout(awayTimeout);
       if (!currentUser || !activeStandbySession || alertSentForCycle) return;
+      if (!isWithinWorkSchedule(currentUser, Date.now())) return;
       const mode = document.getElementById("tabAwayMode").value;
       if (mode === "off") return;
 
       const delayMs = mode === "immediate" ? 0 : 60 * 1000;
       awayTimeout = setTimeout(async () => {
-        if (document.hidden && activeStandbySession && !alertSentForCycle) {
+        if (document.hidden && activeStandbySession && !alertSentForCycle && isWithinWorkSchedule(currentUser, Date.now())) {
           alertSentForCycle = true;
           clearInterval(countdownInterval);
           clearInterval(heartbeatInterval);
@@ -1977,6 +2246,11 @@
     function startCountdown(deadline) {
       clearInterval(countdownInterval);
       countdownInterval = setInterval(async () => {
+        if (!isWithinWorkSchedule(currentUser, Date.now())) {
+          document.getElementById("timerDisplay").textContent =
+            `Off Work Schedule (${formatScheduleSummary(currentUser)}) • Alerts Paused`;
+          return;
+        }
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0) {
           clearInterval(countdownInterval);
@@ -2006,7 +2280,7 @@
       const standbyCount = scoped.filter(r => r.effectiveStatus === "STANDBY").length;
       const leftCount = scoped.filter(r => r.effectiveStatus === "LEFT_ZONE" || r.effectiveStatus === "AUTO_LEFT_ZONE").length;
       const missedCount = scoped.filter(r => r.effectiveStatus === "MISSED_CHECKIN" || r.effectiveStatus === "STALE_HEARTBEAT").length;
-      const activeFloorSet = new Set(scoped.map(r => r.floor).filter(Boolean));
+      const activeFloorSet = new Set(scoped.filter(r => r.effectiveStatus === "STANDBY").map(r => r.floor).filter(Boolean));
 
       const kgeCount = allRecords.filter(r => r.department === "KGE").length;
       const gepCount = allRecords.filter(r => r.department === "GEP").length;
@@ -2030,6 +2304,7 @@
       const scopedForAlerts = getScopedStandbyRecords(latestStandbyRecords);
       scopedForAlerts.forEach(person => {
         const effStatus = evaluateRecordStatus(person, nowMs);
+        if (effStatus === "OFF_SCHEDULE") return;
         const hbMarker = person.lastHeartbeatAt || person.updatedAt || "";
         const distMarker = person.distanceMeters ?? "";
         const key = `${person.username}_${effStatus}_${hbMarker}_${distMarker}`;
@@ -2090,20 +2365,21 @@
         } else {
           floorStaff.forEach(person => {
             const effStatus = evaluateRecordStatus(person, nowMs);
-            const isAlert = effStatus !== "STANDBY";
-            const badgeClass = isAlert ? "badge-alert" : "badge-ok";
+            const isOffSchedule = effStatus === "OFF_SCHEDULE";
+            const isAlert = !isOffSchedule && effStatus !== "STANDBY";
+            const badgeClass = isAlert ? "badge-alert" : isOffSchedule ? "badge-off" : "badge-ok";
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` • ${person.position}` : "";
             const pMentor = ` • Mentor: ${getEffectiveMentor(person)}`;
             const pStaffId = person.staffId ? ` (#${person.staffId})` : "";
-            const distInfo = typeof person.distanceMeters === "number"
+            const distInfo = !isOffSchedule && typeof person.distanceMeters === "number"
               ? ` • ${person.distanceMeters}m/${person.zoneRadiusMeters || "?"}m`
               : "";
             const hbMs = typeof person.lastHeartbeatAt === "number"
               ? person.lastHeartbeatAt
               : Date.parse(person.lastHeartbeatAt || person.updatedAt || 0);
             const hbAgeSecs = hbMs ? Math.max(0, Math.floor((nowMs - hbMs) / 1000)) : null;
-            const hbText = hbAgeSecs !== null ? ` • HB ${hbAgeSecs}s ago` : "";
+            const hbText = !isOffSchedule && hbAgeSecs !== null ? ` • HB ${hbAgeSecs}s ago` : "";
             const resetBtn = isAlert
               ? `<button class="btn-reset" onclick="resetAlertStatus('${person.username}')">Reset Alert</button>`
               : "";
@@ -2132,6 +2408,7 @@
         const uDept = u.department || "Operation";
         const uPos = u.position || "Staff";
         const uMentor = u.mentor || "Unassigned";
+        const uSched = formatScheduleSummary(u);
         const numId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
         const roleLabel = isMainUser(u) ? "MAIN / ADMIN" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
         const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
@@ -2155,7 +2432,7 @@
             <span class="dept-badge">${uDept}</span>
             <span class="pos-badge">${uPos}</span>
             <span class="mentor-badge">Mentor: ${uMentor}</span>
-            <div class="small" style="margin-top:2px;">Floor: ${u.floor || "Ground Floor"}</div>
+            <div class="small" style="margin-top:2px;">Floor: ${u.floor || "Ground Floor"} • Schedule: ${uSched}</div>
           </div>
           ${actionButtons}`;
         list.appendChild(row);
