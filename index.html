@@ -214,6 +214,8 @@
     .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
     .dept-pill:hover { transform: translateY(-1px); background: #e2e8f0; }
 
+    .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
     h1, h2, h3 { margin: 0 0 10px; }
     h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
     label { display: block; margin-top: 11px; font-weight: 700; font-size: 13px; color: var(--slate-700); }
@@ -251,6 +253,20 @@
     button:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16); }
     button:active { transform: translateY(0) scale(0.98); box-shadow: none; }
 
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .preset-btn.active {
+      background: var(--navy-900);
+      color: #ffffff;
+    }
+
     .btn-standby { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-leave { background: linear-gradient(135deg, #ef4444, #b91c1c); }
     .btn-dark { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); }
@@ -267,6 +283,7 @@
     .role-employee { background: #dcfce7; color: #15803d; }
     .dept-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #1e293b; }
     .pos-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .mentor-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
     .id-chip { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 13px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; animation: alertShake 0.45s var(--ease-out); }
@@ -289,6 +306,7 @@
     .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; margin-top: 10px; }
     .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
     .main-admin-box { background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid #fcd34d; border-radius: 14px; padding: 16px; margin-top: 18px; }
+    .mentor-box { background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%); border: 1px solid #d8b4fe; border-radius: 14px; padding: 16px; margin-top: 16px; }
 
     @media (prefers-reduced-motion: reduce) {
       body, .login-shell, .logo-circle, .live-dot, .alert-banner, .anim-enter {
@@ -347,7 +365,7 @@
             <input id="rememberMe" type="checkbox" checked />
             <span>Remember me</span>
           </label>
-          <span class="help-link" onclick="alert('Ask Main User (pheaktra / ID: 168) to reset your password.')">Need help?</span>
+          <span class="help-link" onclick="alert('Ask Admin / Main User (pheaktra / ID: 168) to reset your password.')">Need help?</span>
         </div>
 
         <div id="loginError" class="small" style="color:#b91c1c; font-weight:700; text-align:center;"></div>
@@ -378,6 +396,7 @@
                 <span id="roleBadge" class="role-badge"></span>
                 <span id="headerDeptBadge" class="dept-badge"></span>
                 <span id="headerPosBadge" class="pos-badge"></span>
+                <span id="headerMentorBadge" class="mentor-badge"></span>
                 <span id="scopeLabel">• All Departments (Ground Floor – Floor 5)</span>
               </div>
             </div>
@@ -464,7 +483,7 @@
           <span>My Profile</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:12px;">
-          View your account IDs and update your display name, position, or password.
+          View your account IDs, assigned mentor, and update your display name, position, or password.
         </div>
 
         <div class="profile-box">
@@ -473,6 +492,7 @@
           <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText"></span></div>
           <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText"></span></div>
           <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText"></span></div>
+          <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge"></span></div>
         </div>
 
         <label for="profileFullName">Full Name</label>
@@ -494,10 +514,10 @@
       <div id="checkinSection" class="card hidden anim-enter">
         <h2>
           <svg class="ico ico-lg"><use href="#i-timer"></use></svg>
-          <span>Employee Standby Zone Check-In</span>
+          <span>Auto-Catch Standby Zone Check-In</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:10px;">
-          Confirm you are in your assigned standby zone or alert your manager when leaving.
+          Automatically catches when an employee's 5m / 10m+ check-in expires or when they leave/background their check-in tab—no manual leave click needed.
         </div>
 
         <label for="positionInput">Position / Role Title</label>
@@ -520,17 +540,25 @@
           <option value="Floor 5">Floor 5</option>
         </select>
 
-        <label for="intervalMins">Check-In Timer (Minutes)</label>
-        <input id="intervalMins" type="number" value="20" min="1" max="120" />
+        <label for="intervalMins">Auto-Catch Window (Minutes)</label>
+        <div class="preset-row" role="group" aria-label="Timer presets">
+          <button type="button" id="preset5" class="preset-btn" onclick="setTimerPreset(5)">5m</button>
+          <button type="button" id="preset10" class="preset-btn" onclick="setTimerPreset(10)">10m</button>
+          <button type="button" id="preset20" class="preset-btn active" onclick="setTimerPreset(20)">20m</button>
+        </div>
+        <input id="intervalMins" type="number" value="20" min="1" max="120" onchange="highlightTimerPreset(this.value)" />
+
+        <label for="tabAwayMode">Auto-Catch When Tab/Screen Goes Away</label>
+        <select id="tabAwayMode">
+          <option value="grace_1m">Auto-catch after 1m away</option>
+          <option value="immediate">Auto-catch immediately when hidden/closed</option>
+          <option value="off">Off (timer only)</option>
+        </select>
 
         <div class="btn-row">
           <button class="btn-standby" onclick="confirmStandby()">
             <svg class="ico"><use href="#i-check"></use></svg>
-            <span>I Am On Standby (Start Timer)</span>
-          </button>
-          <button class="btn-leave" onclick="leaveZone()">
-            <svg class="ico"><use href="#i-exit"></use></svg>
-            <span>Leave Standby Zone (Alert Manager)</span>
+            <span>Start Auto-Catch Standby</span>
           </button>
         </div>
         <div id="timerDisplay" class="small">Timer: Not active</div>
@@ -546,14 +574,23 @@
             </h2>
           </div>
 
-          <div id="deptFilterWrap">
-            <label for="deptFilter">Filter by Department</label>
-            <select id="deptFilter" onchange="renderFloorsBoard()">
-              <option value="ALL">All Departments (KGE, GEP, Operation)</option>
-              <option value="KGE">KGE</option>
-              <option value="GEP">GEP</option>
-              <option value="Operation">Operation</option>
-            </select>
+          <div class="filter-row">
+            <div id="deptFilterWrap">
+              <label for="deptFilter">Filter by Department</label>
+              <select id="deptFilter" onchange="renderFloorsBoard()">
+                <option value="ALL">All Departments (KGE, GEP, Operation)</option>
+                <option value="KGE">KGE</option>
+                <option value="GEP">GEP</option>
+                <option value="Operation">Operation</option>
+              </select>
+            </div>
+
+            <div id="mentorFilterWrap">
+              <label for="mentorFilter">Filter by Mentor</label>
+              <select id="mentorFilter" onchange="renderFloorsBoard()">
+                <option value="ALL">All Mentors</option>
+              </select>
+            </div>
           </div>
 
           <div id="floorsGrid" class="grid" style="margin-top:14px;"></div>
@@ -590,6 +627,9 @@
         <label for="newPosition">Position / Job Title</label>
         <input id="newPosition" type="text" placeholder="e.g. GEP SC, KGE SC, OSC, Staff" />
 
+        <label for="newMentor">Assigned Mentor</label>
+        <input id="newMentor" type="text" placeholder="e.g. Pheaktra or Supervisor Name" />
+
         <label for="newRole">Access Level</label>
         <select id="newRole">
           <option value="employee">Employee (Own Check-In Only)</option>
@@ -619,6 +659,36 @@
           <span>+ Create Account</span>
         </button>
 
+        <!-- ADMIN / MAIN DEDICATED SET MENTOR BOX -->
+        <div id="adminMentorBox" class="mentor-box hidden">
+          <h2>
+            <svg class="ico ico-lg" style="color:#6b21a8;"><use href="#i-users"></use></svg>
+            <span>Admin: Set Mentor</span>
+          </h2>
+          <div class="small" style="margin-top:0; margin-bottom:8px; color:#581c87;">
+            Assign or update a staff member's mentor by selecting an account or entering a User ID / Numeric Staff ID.
+          </div>
+
+          <label for="mentorTargetSelect">Target Staff Account</label>
+          <select id="mentorTargetSelect" onchange="onMentorTargetChange()"></select>
+
+          <label for="mentorTargetIdInput">User ID or Numeric Staff ID</label>
+          <input id="mentorTargetIdInput" type="text" placeholder="e.g. sokchan or 169" />
+
+          <label for="mentorNameInput">Mentor Name</label>
+          <input id="mentorNameInput" type="text" placeholder="Enter mentor full name" />
+
+          <div class="btn-row">
+            <button class="btn-primary" onclick="adminSetMentor()">
+              <svg class="ico"><use href="#i-check"></use></svg>
+              <span>Set Mentor</span>
+            </button>
+            <button class="btn-dark" onclick="adminClearMentor()">
+              <span>Clear Mentor</span>
+            </button>
+          </div>
+        </div>
+
         <!-- MAIN-ONLY USER SELECTOR BY ID -->
         <div id="mainUserControlBox" class="main-admin-box hidden">
           <h2>
@@ -626,7 +696,7 @@
             <span>Main Controller: Select User by ID</span>
           </h2>
           <div class="small" style="margin-top:0; margin-bottom:8px; color:#78350f;">
-            Only Main can select a user by User ID or Numeric Staff ID to change name, reset password, update numeric ID/role/department/floor, or remove the user.
+            Only Main can select a user by User ID or Numeric Staff ID to change name, mentor, reset password, update numeric ID/role/department/floor, or remove the user.
           </div>
 
           <label for="selectUserIdDropdown">Select User by ID</label>
@@ -646,6 +716,9 @@
 
           <label for="editTargetPosition">Position / Job Title</label>
           <input id="editTargetPosition" type="text" placeholder="Position title" />
+
+          <label for="editTargetMentor">Assigned Mentor</label>
+          <input id="editTargetMentor" type="text" placeholder="Mentor name" />
 
           <label for="editTargetRole">Access Level</label>
           <select id="editTargetRole">
@@ -727,6 +800,7 @@
 
     const LOGO_URL = "./logo.png";
     const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
+    const ALERT_STATUSES = new Set(["LEFT_ZONE", "AUTO_LEFT_ZONE", "MISSED_CHECKIN"]);
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
@@ -746,6 +820,8 @@
 
     let currentUser = null;
     let countdownInterval = null;
+    let awayTimeout = null;
+    let activeStandbySession = null;
     let alertSentForCycle = false;
     let lastAlertedMap = {};
     let latestStandbyRecords = [];
@@ -785,6 +861,14 @@
       return records.filter(r => (r.department || "Operation") === myDept);
     }
 
+    function getEffectiveMentor(personOrUser) {
+      const direct = (personOrUser?.mentor || "").trim();
+      if (direct) return direct;
+      const matchedUser = latestUsers.find(u => u.username === personOrUser?.username);
+      const fromUser = (matchedUser?.mentor || "").trim();
+      return fromUser || "Unassigned";
+    }
+
     function findUserByAnyId(idOrStaffId) {
       const q = (idOrStaffId || "").trim().toLowerCase();
       if (!q) return null;
@@ -792,6 +876,19 @@
         u => (u.username || "").toLowerCase() === q || String(u.staffId || "").toLowerCase() === q
       ) || null;
     }
+
+    window.highlightTimerPreset = function (mins) {
+      const n = parseInt(mins, 10);
+      [5, 10, 20].forEach(p => {
+        const btn = document.getElementById(`preset${p}`);
+        if (btn) btn.classList.toggle("active", n === p);
+      });
+    };
+
+    window.setTimerPreset = function (mins) {
+      document.getElementById("intervalMins").value = mins;
+      window.highlightTimerPreset(mins);
+    };
 
     async function ensureDefaultMainUser() {
       const mainRef = doc(db, "app_users", "pheaktra");
@@ -803,12 +900,16 @@
           password: "tra@142434",
           fullName: "Pheaktra",
           position: "Main Controller",
+          mentor: "Admin",
           role: "main",
           department: "Operation",
           floor: "Ground Floor"
         });
-      } else if (!/^\d+$/.test(String(snap.data().staffId || ""))) {
-        await updateDoc(mainRef, { staffId: "168" });
+      } else {
+        const updates = {};
+        if (!/^\d+$/.test(String(snap.data().staffId || ""))) updates.staffId = "168";
+        if (!snap.data().mentor) updates.mentor = "Admin";
+        if (Object.keys(updates).length) await updateDoc(mainRef, updates);
       }
     }
 
@@ -867,7 +968,9 @@
     window.logout = function () {
       localStorage.removeItem("standby_user");
       currentUser = null;
+      activeStandbySession = null;
       if (countdownInterval) clearInterval(countdownInterval);
+      if (awayTimeout) clearTimeout(awayTimeout);
       if (unsubStandby) unsubStandby();
       if (unsubUsers) unsubUsers();
       if (unsubCurrentUser) unsubCurrentUser();
@@ -893,6 +996,7 @@
       const dept = currentUser.department || "Operation";
       const bossCode = getBossCode(dept);
       const pos = currentUser.position || (isMainUser(currentUser) ? "Main Controller" : isDeptBoss(currentUser) ? bossCode : "Staff");
+      const mentor = currentUser.mentor || "Unassigned";
       const displayName = currentUser.fullName || userId;
 
       document.getElementById("welcomeUser").textContent = displayName;
@@ -901,7 +1005,7 @@
 
       const badge = document.getElementById("roleBadge");
       if (isMainUser(currentUser)) {
-        badge.textContent = "MAIN USER";
+        badge.textContent = "MAIN / ADMIN";
         badge.className = "role-badge role-main";
       } else if (isDeptBoss(currentUser)) {
         badge.textContent = bossCode;
@@ -913,6 +1017,7 @@
 
       document.getElementById("headerDeptBadge").textContent = dept;
       document.getElementById("headerPosBadge").textContent = pos;
+      document.getElementById("headerMentorBadge").textContent = `Mentor: ${mentor}`;
       document.getElementById("scopeLabel").textContent = isMainUser(currentUser)
         ? "• Control All Departments (Ground Floor – Floor 5)"
         : isDeptBoss(currentUser)
@@ -922,12 +1027,13 @@
       document.getElementById("profileUserId").textContent = userId;
       document.getElementById("profileStaffId").textContent = staffId;
       document.getElementById("profileRoleText").textContent = isMainUser(currentUser)
-        ? "Main User"
+        ? "Main User / Admin"
         : isDeptBoss(currentUser)
           ? `Department Boss (${bossCode})`
           : "Employee";
       document.getElementById("profileDeptText").textContent = dept;
       document.getElementById("profileFloorText").textContent = currentUser.floor || "Ground Floor";
+      document.getElementById("profileMentorText").textContent = mentor;
 
       if (document.activeElement !== document.getElementById("profileFullName")) {
         document.getElementById("profileFullName").value = currentUser.fullName || "";
@@ -967,7 +1073,7 @@
       if (unsubCurrentUser) unsubCurrentUser();
       unsubCurrentUser = onSnapshot(doc(db, "app_users", currentUser.username), (snap) => {
         if (!snap.exists()) {
-          alert("Your account was removed by Main.");
+          alert("Your account was removed by Main/Admin.");
           window.logout();
           return;
         }
@@ -985,6 +1091,7 @@
         document.getElementById("tabCheckin").classList.remove("hidden");
         document.getElementById("deptBreakdownBar").classList.toggle("hidden", !isMainUser(currentUser));
         document.getElementById("deptFilterWrap").classList.toggle("hidden", !isMainUser(currentUser));
+        document.getElementById("adminMentorBox").classList.toggle("hidden", !isMainUser(currentUser));
         document.getElementById("mainUserControlBox").classList.toggle("hidden", !isMainUser(currentUser));
         document.getElementById("monitorTitle").innerHTML = isMainUser(currentUser)
           ? `<svg class="ico ico-lg"><use href="#i-board"></use></svg><span>Live Floor Standby Overview (All Departments • Ground Floor – Floor 5)</span>`
@@ -1010,6 +1117,7 @@
         }
 
         updateQrLink();
+        populateMentorFilter();
         switchTab("monitor");
         startManagerListeners();
       } else {
@@ -1018,6 +1126,7 @@
         document.getElementById("tabQr").classList.add("hidden");
         document.getElementById("tabCheckin").classList.remove("hidden");
         document.getElementById("deptBreakdownBar").classList.add("hidden");
+        document.getElementById("adminMentorBox").classList.add("hidden");
         document.getElementById("mainUserControlBox").classList.add("hidden");
         switchTab("checkin");
         startPersonalStandbyListener();
@@ -1089,6 +1198,7 @@
       const rawStaffId = document.getElementById("newStaffId").value.trim();
       const staffId = normalizeNumericId(rawStaffId, 169 + latestUsers.length);
       const password = document.getElementById("newPassword").value.trim();
+      const mentor = document.getElementById("newMentor").value.trim() || "Unassigned";
       const role = isMainUser(currentUser) ? document.getElementById("newRole").value : "employee";
       const department = isMainUser(currentUser) ? document.getElementById("newDept").value : currentUser.department;
       const defaultPos = role === "boss" ? getBossCode(department) : role === "main" ? "Main Controller" : "Staff";
@@ -1106,6 +1216,7 @@
         password,
         fullName,
         position,
+        mentor,
         role,
         department,
         floor
@@ -1116,7 +1227,145 @@
       document.getElementById("newStaffId").value = "";
       document.getElementById("newPassword").value = "";
       document.getElementById("newPosition").value = "";
-      alert(`Account created for ${fullName} (User ID: ${username} | Staff ID: ${staffId}) in ${department} (${floor})!`);
+      document.getElementById("newMentor").value = "";
+      alert(`Account created for ${fullName} (User ID: ${username} | Staff ID: ${staffId} | Mentor: ${mentor}) in ${department} (${floor})!`);
+    };
+
+    async function syncMentorToStandbyRecord(username, mentorName) {
+      const recRef = doc(db, "standby_records", username);
+      const recSnap = await getDoc(recRef);
+      if (recSnap.exists()) {
+        await updateDoc(recRef, { mentor: mentorName });
+      }
+    }
+
+    function populateMentorFilter() {
+      const select = document.getElementById("mentorFilter");
+      if (!select) return;
+      const previousVal = select.value || "ALL";
+      const scopedRecords = getScopedStandbyRecords(latestStandbyRecords);
+      const scopedUsers = isMainUser(currentUser)
+        ? latestUsers
+        : latestUsers.filter(u => (u.department || "Operation") === (currentUser?.department || "Operation"));
+
+      const mentorsSet = new Set();
+      scopedUsers.forEach(u => {
+        const m = (u.mentor || "").trim();
+        if (m) mentorsSet.add(m);
+      });
+      scopedRecords.forEach(r => {
+        const m = getEffectiveMentor(r);
+        if (m) mentorsSet.add(m);
+      });
+
+      const sortedMentors = [...mentorsSet].sort((a, b) => a.localeCompare(b));
+      select.innerHTML = `<option value="ALL">All Mentors</option>`;
+      sortedMentors.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        select.appendChild(opt);
+      });
+
+      if ([...select.options].some(o => o.value === previousVal)) {
+        select.value = previousVal;
+      } else {
+        select.value = "ALL";
+      }
+    }
+
+    function populateMentorBox() {
+      if (!isMainUser(currentUser)) return;
+      const sel = document.getElementById("mentorTargetSelect");
+      const currentVal = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || sel.value;
+
+      sel.innerHTML = "";
+      latestUsers.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.username;
+        const sId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
+        opt.textContent = `ID #${sId} (${u.username}) — ${u.fullName || u.username} [Mentor: ${u.mentor || "Unassigned"}]`;
+        sel.appendChild(opt);
+      });
+
+      const matched = findUserByAnyId(currentVal);
+      if (matched) {
+        sel.value = matched.username;
+        document.getElementById("mentorTargetIdInput").value = matched.username;
+        if (document.activeElement !== document.getElementById("mentorNameInput")) {
+          document.getElementById("mentorNameInput").value = matched.mentor || "";
+        }
+      } else if (sel.value) {
+        const first = findUserByAnyId(sel.value);
+        if (first) {
+          document.getElementById("mentorTargetIdInput").value = first.username;
+          if (document.activeElement !== document.getElementById("mentorNameInput")) {
+            document.getElementById("mentorNameInput").value = first.mentor || "";
+          }
+        }
+      }
+    }
+
+    window.onMentorTargetChange = function () {
+      const selected = document.getElementById("mentorTargetSelect").value;
+      const matched = findUserByAnyId(selected);
+      document.getElementById("mentorTargetIdInput").value = matched ? matched.username : selected;
+      document.getElementById("mentorNameInput").value = matched?.mentor || "";
+    };
+
+    window.adminSetMentor = async function () {
+      if (!isMainUser(currentUser)) {
+        alert("Only Admin / Main User can set mentors.");
+        return;
+      }
+      const rawId = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || document.getElementById("mentorTargetSelect").value;
+      const matched = findUserByAnyId(rawId);
+      const targetId = matched ? matched.username : rawId;
+      const mentorName = document.getElementById("mentorNameInput").value.trim();
+
+      if (!targetId) {
+        alert("Please select or enter a User ID or Numeric Staff ID.");
+        return;
+      }
+      if (!mentorName) {
+        alert("Please enter a mentor name.");
+        return;
+      }
+
+      const snap = await getDoc(doc(db, "app_users", targetId));
+      if (!snap.exists()) {
+        alert(`No account found for "${rawId}".`);
+        return;
+      }
+
+      await updateDoc(doc(db, "app_users", targetId), { mentor: mentorName });
+      await syncMentorToStandbyRecord(targetId, mentorName);
+      alert(`Mentor "${mentorName}" assigned to ${snap.data().fullName || targetId}!`);
+    };
+
+    window.adminClearMentor = async function () {
+      if (!isMainUser(currentUser)) {
+        alert("Only Admin / Main User can clear mentors.");
+        return;
+      }
+      const rawId = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || document.getElementById("mentorTargetSelect").value;
+      const matched = findUserByAnyId(rawId);
+      const targetId = matched ? matched.username : rawId;
+
+      if (!targetId) {
+        alert("Please select or enter a User ID or Numeric Staff ID.");
+        return;
+      }
+      const snap = await getDoc(doc(db, "app_users", targetId));
+      if (!snap.exists()) {
+        alert(`No account found for "${rawId}".`);
+        return;
+      }
+
+      await updateDoc(doc(db, "app_users", targetId), { mentor: "Unassigned" });
+      await syncMentorToStandbyRecord(targetId, "Unassigned");
+      document.getElementById("mentorNameInput").value = "";
+      alert(`Cleared mentor for ${snap.data().fullName || targetId}.`);
     };
 
     function populateMainUserSelector() {
@@ -1140,6 +1389,8 @@
       } else if (dropdown.value) {
         fillMainUserEditorFromId(dropdown.value);
       }
+
+      populateMentorBox();
     }
 
     function fillMainUserEditorFromId(userId) {
@@ -1154,6 +1405,7 @@
       document.getElementById("editTargetFullName").value = matched.fullName || "";
       document.getElementById("editTargetPassword").value = "";
       document.getElementById("editTargetPosition").value = matched.position || "";
+      document.getElementById("editTargetMentor").value = matched.mentor || "Unassigned";
       document.getElementById("editTargetRole").value = isMainUser(matched) ? "main" : (matched.role || "employee");
       document.getElementById("editTargetDept").value = matched.department || "Operation";
       document.getElementById("editTargetFloor").value = FLOORS.includes(matched.floor) ? matched.floor : "Ground Floor";
@@ -1189,6 +1441,7 @@
       const fullName = document.getElementById("editTargetFullName").value.trim() || existing.fullName;
       const newPass = document.getElementById("editTargetPassword").value.trim();
       const position = document.getElementById("editTargetPosition").value.trim() || existing.position || "Staff";
+      const mentor = document.getElementById("editTargetMentor").value.trim() || existing.mentor || "Unassigned";
       const role = targetId === "pheaktra" ? "main" : document.getElementById("editTargetRole").value;
       const department = document.getElementById("editTargetDept").value;
       const floor = document.getElementById("editTargetFloor").value;
@@ -1199,13 +1452,15 @@
         staffId,
         fullName,
         position,
+        mentor,
         role,
         department,
         floor,
         password: newPass || existing.password
       });
+      await syncMentorToStandbyRecord(targetId, mentor);
       document.getElementById("editTargetPassword").value = "";
-      alert(`Updated user "${targetId}" (Staff ID: ${staffId} | ${fullName})!`);
+      alert(`Updated user "${targetId}" (Staff ID: ${staffId} | ${fullName} | Mentor: ${mentor})!`);
     };
 
     window.mainResetSelectedPassword = async function () {
@@ -1264,6 +1519,10 @@
       if (!isMainUser(currentUser)) return;
       fillMainUserEditorFromId(username);
       document.getElementById("selectUserIdDropdown").value = username;
+      document.getElementById("mentorTargetSelect").value = username;
+      document.getElementById("mentorTargetIdInput").value = username;
+      const matched = findUserByAnyId(username);
+      document.getElementById("mentorNameInput").value = matched?.mentor || "";
       document.getElementById("mainUserControlBox").scrollIntoView({ behavior: "smooth" });
     };
 
@@ -1289,11 +1548,13 @@
         alert("You can only reset alerts for your own department.");
         return;
       }
+      const mins = person.intervalMins || 10;
       const now = Date.now();
       await setDoc(doc(db, "standby_records", username), {
         ...person,
         status: "STANDBY",
-        deadline: now + 20 * 60 * 1000,
+        intervalMins: mins,
+        deadline: now + mins * 60 * 1000,
         updatedAt: new Date(now).toISOString()
       });
       document.getElementById("alertBanner").style.display = "none";
@@ -1345,88 +1606,95 @@
       }
     };
 
+    async function writeAutoCatchStatus(statusCode, deadline) {
+      if (!currentUser || !activeStandbySession) return;
+      const now = Date.now();
+      await setDoc(doc(db, "standby_records", currentUser.username), {
+        username: currentUser.username,
+        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
+        name: currentUser.fullName || currentUser.username,
+        position: activeStandbySession.position,
+        mentor: currentUser.mentor || "Unassigned",
+        department: activeStandbySession.department,
+        floor: activeStandbySession.floor,
+        intervalMins: activeStandbySession.mins,
+        status: statusCode,
+        deadline: deadline ?? null,
+        updatedAt: new Date(now).toISOString()
+      });
+    }
+
+    function scheduleAwayCatch() {
+      if (awayTimeout) clearTimeout(awayTimeout);
+      if (!currentUser || !activeStandbySession || alertSentForCycle) return;
+      const mode = document.getElementById("tabAwayMode").value;
+      if (mode === "off") return;
+
+      const delayMs = mode === "immediate" ? 0 : 60 * 1000;
+      awayTimeout = setTimeout(async () => {
+        if (document.hidden && activeStandbySession && !alertSentForCycle) {
+          alertSentForCycle = true;
+          clearInterval(countdownInterval);
+          document.getElementById("timerDisplay").textContent = "Auto-Caught: Left/backgrounded check-in tab";
+          await writeAutoCatchStatus("AUTO_LEFT_ZONE", activeStandbySession.deadline);
+        }
+      }, delayMs);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!currentUser || !activeStandbySession || alertSentForCycle) return;
+      if (document.hidden) {
+        scheduleAwayCatch();
+      } else if (awayTimeout) {
+        clearTimeout(awayTimeout);
+        awayTimeout = null;
+      }
+    });
+
     window.confirmStandby = async function () {
       const position = document.getElementById("positionInput").value.trim() || currentUser.position || "Staff";
       const department = isMainUser(currentUser)
         ? document.getElementById("deptSelect").value
         : (currentUser.department || "Operation");
       const floor = document.getElementById("floorSelect").value;
-      const mins = parseInt(document.getElementById("intervalMins").value, 10) || 20;
+      const mins = parseInt(document.getElementById("intervalMins").value, 10) || 10;
+      window.highlightTimerPreset(mins);
+
       const now = Date.now();
       const deadline = now + mins * 60 * 1000;
       alertSentForCycle = false;
+      activeStandbySession = { position, department, floor, mins, deadline };
 
-      await setDoc(doc(db, "standby_records", currentUser.username), {
-        username: currentUser.username,
-        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
-        name: currentUser.fullName || currentUser.username,
-        position,
-        department,
-        floor,
-        status: "STANDBY",
-        deadline,
-        updatedAt: new Date(now).toISOString()
-      });
-
+      await writeAutoCatchStatus("STANDBY", deadline);
       document.getElementById("alertBanner").style.display = "none";
-      startCountdown(position, department, floor, deadline);
+      startCountdown(deadline);
     };
 
-    window.leaveZone = async function () {
-      const position = document.getElementById("positionInput").value.trim() || currentUser.position || "Staff";
-      const department = isMainUser(currentUser)
-        ? document.getElementById("deptSelect").value
-        : (currentUser.department || "Operation");
-      const floor = document.getElementById("floorSelect").value;
-      clearInterval(countdownInterval);
-      document.getElementById("timerDisplay").textContent = "Timer: Stopped (Left Zone)";
-
-      await setDoc(doc(db, "standby_records", currentUser.username), {
-        username: currentUser.username,
-        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
-        name: currentUser.fullName || currentUser.username,
-        position,
-        department,
-        floor,
-        status: "LEFT_ZONE",
-        deadline: null,
-        updatedAt: new Date(Date.now()).toISOString()
-      });
-    };
-
-    function startCountdown(position, department, floor, deadline) {
+    function startCountdown(deadline) {
       clearInterval(countdownInterval);
       countdownInterval = setInterval(async () => {
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0) {
-          document.getElementById("timerDisplay").textContent = "Timer: EXPIRED — Check-in overdue!";
-          if (!alertSentForCycle) {
+          clearInterval(countdownInterval);
+          document.getElementById("timerDisplay").textContent = "Auto-Caught: Check-in window expired!";
+          if (!alertSentForCycle && activeStandbySession) {
             alertSentForCycle = true;
-            await setDoc(doc(db, "standby_records", currentUser.username), {
-              username: currentUser.username,
-              staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
-              name: currentUser.fullName || currentUser.username,
-              position,
-              department,
-              floor,
-              status: "MISSED_CHECKIN",
-              deadline,
-              updatedAt: new Date().toISOString()
-            });
+            await writeAutoCatchStatus("MISSED_CHECKIN", deadline);
           }
           return;
         }
         const totalSecs = Math.floor(remainingMs / 1000);
         const m = Math.floor(totalSecs / 60);
         const s = totalSecs % 60;
-        document.getElementById("timerDisplay").textContent = `Timer: ${m}m ${s < 10 ? "0" : ""}${s}s remaining (${department} • ${floor})`;
+        document.getElementById("timerDisplay").textContent =
+          `Auto-Catch Timer: ${m}m ${s < 10 ? "0" : ""}${s}s remaining (${activeStandbySession.department} • ${activeStandbySession.floor})`;
       }, 1000);
     }
 
     function updateDashboardKpis(allRecords) {
       const scoped = getScopedStandbyRecords(allRecords);
       const standbyCount = scoped.filter(r => r.status === "STANDBY").length;
-      const leftCount = scoped.filter(r => r.status === "LEFT_ZONE").length;
+      const leftCount = scoped.filter(r => r.status === "LEFT_ZONE" || r.status === "AUTO_LEFT_ZONE").length;
       const missedCount = scoped.filter(r => r.status === "MISSED_CHECKIN").length;
       const activeFloorSet = new Set(scoped.map(r => r.floor).filter(Boolean));
 
@@ -1447,10 +1715,13 @@
     window.renderFloorsBoard = function () {
       const scoped = getScopedStandbyRecords(latestStandbyRecords);
       const selectedDept = isMainUser(currentUser) ? document.getElementById("deptFilter").value : currentUser.department;
+      const selectedMentor = document.getElementById("mentorFilter")?.value || "ALL";
 
-      const filtered = selectedDept === "ALL"
-        ? scoped
-        : scoped.filter(r => (r.department || "Operation") === selectedDept);
+      const filtered = scoped.filter(r => {
+        const deptMatch = selectedDept === "ALL" || (r.department || "Operation") === selectedDept;
+        const mentorMatch = selectedMentor === "ALL" || getEffectiveMentor(r) === selectedMentor;
+        return deptMatch && mentorMatch;
+      });
 
       const grid = document.getElementById("floorsGrid");
       grid.innerHTML = "";
@@ -1473,13 +1744,14 @@
             const badgeClass = isAlert ? "badge-alert" : "badge-ok";
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` • ${person.position}` : "";
+            const pMentor = ` • Mentor: ${getEffectiveMentor(person)}`;
             const pStaffId = person.staffId ? ` (#${person.staffId})` : "";
             const resetBtn = isAlert
               ? `<button class="btn-reset" onclick="resetAlertStatus('${person.username}')">Reset Alert</button>`
               : "";
             rowsHtml += `
               <div class="staff-line">
-                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}] — ${person.status}</div>
+                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}${pMentor}] — ${person.status}</div>
                 ${resetBtn}
               </div>`;
           });
@@ -1501,11 +1773,12 @@
         row.className = "user-row";
         const uDept = u.department || "Operation";
         const uPos = u.position || "Staff";
+        const uMentor = u.mentor || "Unassigned";
         const numId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
-        const roleLabel = isMainUser(u) ? "MAIN USER" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
+        const roleLabel = isMainUser(u) ? "MAIN / ADMIN" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
         const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
 
-        let actionButtons = `<span class="small">Managed by Main</span>`;
+        let actionButtons = `<span class="small">Managed by Admin</span>`;
         if (isMainUser(currentUser)) {
           const delBtn = !isMainUser(u)
             ? `<button class="btn-leave btn-sm" onclick="deleteUser('${u.username}')">Remove</button>`
@@ -1523,6 +1796,7 @@
             <span class="role-badge ${roleClass}">${roleLabel}</span>
             <span class="dept-badge">${uDept}</span>
             <span class="pos-badge">${uPos}</span>
+            <span class="mentor-badge">Mentor: ${uMentor}</span>
             <div class="small" style="margin-top:2px;">Floor: ${u.floor || "Ground Floor"}</div>
           </div>
           ${actionButtons}`;
@@ -1530,6 +1804,7 @@
       });
 
       populateMainUserSelector();
+      populateMentorFilter();
     }
 
     function startPersonalStandbyListener() {
@@ -1549,18 +1824,26 @@
         snapshot.forEach(d => records.push(d.data()));
         latestStandbyRecords = records;
         updateDashboardKpis(records);
+        populateMentorFilter();
 
         const scopedForAlerts = getScopedStandbyRecords(records);
         scopedForAlerts.forEach(person => {
           const key = `${person.username}_${person.updatedAt}`;
-          if ((person.status === "LEFT_ZONE" || person.status === "MISSED_CHECKIN") && lastAlertedMap[person.username] !== key) {
+          if (ALERT_STATUSES.has(person.status) && lastAlertedMap[person.username] !== key) {
             lastAlertedMap[person.username] = key;
             const pDept = person.department || "Operation";
             const pPos = person.position ? ` (${person.position})` : "";
+            const effectiveMentor = getEffectiveMentor(person);
+            const pMentor = effectiveMentor !== "Unassigned" ? ` • Mentor: ${effectiveMentor}` : "";
             const pStaffId = person.staffId ? ` [#${person.staffId}]` : "";
+            const alertTitle = person.status === "AUTO_LEFT_ZONE"
+              ? "AUTO-CAUGHT ZONE LEAVE"
+              : person.status === "LEFT_ZONE"
+                ? "ZONE ALERT"
+                : "MISSED CHECK-IN";
             triggerAppAlert(
-              person.status === "LEFT_ZONE" ? "ZONE ALERT" : "MISSED CHECK-IN",
-              `${person.name}${pStaffId}${pPos} [${pDept}] on ${person.floor}`
+              alertTitle,
+              `${person.name}${pStaffId}${pPos}${pMentor} [${pDept}] on ${person.floor}`
             );
           }
         });
