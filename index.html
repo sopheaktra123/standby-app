@@ -324,8 +324,6 @@
 
     .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; margin-top: 10px; }
     .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
-    .main-admin-box { background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid #fcd34d; border-radius: 14px; padding: 16px; margin-top: 18px; }
-    .mentor-box { background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%); border: 1px solid #d8b4fe; border-radius: 14px; padding: 16px; margin-top: 16px; }
 
     @media (prefers-reduced-motion: reduce) {
       body, .login-shell, .logo-circle, .live-dot, .alert-banner, .anim-enter {
@@ -348,12 +346,10 @@
     <symbol id="i-timer" viewBox="0 0 24 24"><path d="M15 1H9v2h6V1Zm-3 5a8 8 0 1 0 8 8 8 8 0 0 0-8-8Zm1 8.4-2.8-1.7-1 1.7L13 16.5V10h-2v4.4Z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></symbol>
     <symbol id="i-exit" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6.1c0 5 3.4 9.7 8 10.9 4.6-1.2 8-5.9 8-10.9V5l-8-3Z"/></symbol>
     <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v5h3a1 1 0 0 1 1 1v11h-6v-4h-4v4H4Zm3-11h2V8H7v2Zm4 0h2V8h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm6 0h2v-2h-2v2Z"/></symbol>
   </svg>
 
   <div class="container">
-
     <!-- LOGIN SCREEN -->
     <div id="loginView" class="login-shell">
       <div class="logo-circle" title="SPSCPV1 Logo">
@@ -397,7 +393,7 @@
         </button>
       </div>
 
-      <div class="dev-credit">Deverlop by Say Sopheaktra</div>
+      <div class="dev-credit">Develop by Say Sopheaktra</div>
     </div>
 
     <!-- MAIN APP SCREEN -->
@@ -495,6 +491,37 @@
         </button>
       </div>
 
+      <!-- LIVE FLOOR BOARD -->
+      <div id="monitorSection" class="card anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-board"></use></svg>
+          <span>Live Floor Standby Board</span>
+        </h2>
+        <div id="monitorStatusSummary" class="small" style="margin-top:0; margin-bottom:12px;">
+          Monitoring active user zone status every 1 minute.
+        </div>
+        <div id="floorBoardGrid" class="grid"></div>
+      </div>
+
+      <!-- MANAGE STAFF -->
+      <div id="usersSection" class="card hidden anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-users"></use></svg>
+          <span>Staff Standby Overview</span>
+        </h2>
+        <div id="staffList"></div>
+      </div>
+
+      <!-- QR FLOOR LINKS -->
+      <div id="qrSection" class="card hidden anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
+          <span>QR Floor Check-In Link</span>
+        </h2>
+        <div class="small">Copy or scan this URL for your selected floor, anchor coordinates, and radius.</div>
+        <div id="qrGeneratedLink" class="qr-link-box"></div>
+      </div>
+
       <!-- PERSONAL PROFILE VIEW -->
       <div id="profileSection" class="card hidden anim-enter">
         <h2>
@@ -502,33 +529,33 @@
           <span>My Profile &amp; Shift Schedule</span>
         </h2>
         <div id="profilePermissionNote" class="small" style="margin-top:0; margin-bottom:12px;">
-          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours. Only Admin can modify profile and schedule settings.
+          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours.
         </div>
 
         <div class="profile-box">
-          <div><strong>User ID:</strong> <span id="profileUserId" class="id-chip"></span></div>
-          <div style="margin-top:6px;"><strong>Numeric Staff ID:</strong> <span id="profileStaffId" class="id-chip"></span></div>
-          <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText"></span></div>
-          <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText"></span></div>
-          <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText"></span></div>
-          <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge"></span></div>
+          <div><strong>User ID:</strong> <span id="profileUserId" class="id-chip">pheaktra</span></div>
+          <div style="margin-top:6px;"><strong>Numeric Staff ID:</strong> <span id="profileStaffId" class="id-chip">168</span></div>
+          <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText">Main Admin</span></div>
+          <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText">Operation</span></div>
+          <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText">Ground Floor</span></div>
+          <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge">Supervisor</span></div>
           <div style="margin-top:6px;"><strong>Work Schedule:</strong> <span id="profileScheduleSummary"></span></div>
         </div>
 
         <label for="profileFullName">Full Name</label>
-        <input id="profileFullName" type="text" placeholder="Your full name" />
+        <input id="profileFullName" type="text" placeholder="Your full name" value="Say Sopheaktra" />
 
         <label for="profilePosition">Position / Role Title</label>
-        <input id="profilePosition" type="text" placeholder="Your position" />
+        <input id="profilePosition" type="text" placeholder="Your position" value="ICT & Standby Coordinator" />
 
         <label>Scheduled Days (Any Day Mon–Sun)</label>
         <div id="profileDaysBox" class="days-row">
-          <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
-          <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
-          <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
-          <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
-          <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
-          <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
+          <label class="day-chip"><input type="checkbox" value="1" checked /> Mon</label>
+          <label class="day-chip"><input type="checkbox" value="2" checked /> Tue</label>
+          <label class="day-chip"><input type="checkbox" value="3" checked /> Wed</label>
+          <label class="day-chip"><input type="checkbox" value="4" checked /> Thu</label>
+          <label class="day-chip"><input type="checkbox" value="5" checked /> Fri</label>
+          <label class="day-chip"><input type="checkbox" value="6" checked /> Sat</label>
           <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
         </div>
 
@@ -567,24 +594,24 @@
           <span>Auto-Catch Standby Zone Check-In</span>
         </h2>
         <div id="checkinPermissionNote" class="small" style="margin-top:0; margin-bottom:10px;">
-          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) during scheduled work hours. Only Admin can change zone, floor, radius, timer, or schedule settings.
+          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) during scheduled work hours.
         </div>
 
         <div id="myScheduleBanner" class="profile-box" style="margin-bottom:12px;"></div>
 
         <label for="positionInput">Position / Role Title</label>
-        <input id="positionInput" type="text" placeholder="e.g. Floor Staff, Supervisor, Coordinator" />
+        <input id="positionInput" type="text" placeholder="e.g. Floor Staff, Supervisor, Coordinator" value="ICT & Standby Coordinator" />
 
         <label for="deptSelect">Department</label>
         <select id="deptSelect">
           <option value="KGE">KGE</option>
           <option value="GEP">GEP</option>
-          <option value="Operation">Operation</option>
+          <option value="Operation" selected>Operation</option>
         </select>
 
         <label for="floorSelect">Assigned Floor</label>
         <select id="floorSelect" onchange="applyFloorAnchorDefault(this.value)">
-          <option value="Ground Floor">Ground Floor</option>
+          <option value="Ground Floor" selected>Ground Floor</option>
           <option value="Floor 1">Floor 1</option>
           <option value="Floor 2">Floor 2</option>
           <option value="Floor 3">Floor 3</option>
@@ -619,2103 +646,702 @@
           <button type="button" id="setAnchorBtn" class="btn-primary btn-sm" onclick="captureCurrentAnchor()">
             <span>Set Anchor from Current Location</span>
           </button>
-        </div>
-        <div id="geoStatusText" class="small">Zone distance check: Waiting to start</div>
-
-        <label for="intervalMins">Auto-Catch Check-In Window (Minutes)</label>
-        <div class="preset-row" role="group" aria-label="Timer presets">
-          <button type="button" id="preset5" class="preset-btn" onclick="setTimerPreset(5)">5m</button>
-          <button type="button" id="preset10" class="preset-btn" onclick="setTimerPreset(10)">10m</button>
-          <button type="button" id="preset20" class="preset-btn active" onclick="setTimerPreset(20)">20m</button>
-        </div>
-        <input id="intervalMins" type="number" value="20" min="1" max="120" onchange="highlightTimerPreset(this.value)" />
-
-        <label for="tabAwayMode">Auto-Catch When Tab/Screen Goes Away</label>
-        <select id="tabAwayMode">
-          <option value="grace_1m">Auto-catch after 1m away</option>
-          <option value="immediate">Auto-catch immediately when hidden/closed</option>
-          <option value="off">Off (timer, distance &amp; heartbeat only)</option>
-        </select>
-
-        <div class="btn-row">
-          <button class="btn-standby" onclick="confirmStandby()">
-            <svg class="ico"><use href="#i-check"></use></svg>
-            <span>Start Auto-Catch Standby</span>
+          <button type="button" class="btn-standby btn-sm" onclick="evaluateZoneNow()">
+            <span>Check Zone Now</span>
           </button>
         </div>
-        <div id="timerDisplay" class="small">Timer: Not active</div>
-      </div>
-
-      <!-- MONITOR VIEW -->
-      <div id="monitorSection" class="hidden anim-enter">
-        <div class="card">
-          <div class="topbar">
-            <h2 id="monitorTitle">
-              <svg class="ico ico-lg"><use href="#i-board"></use></svg>
-              <span>Live Floor Standby Overview (Ground Floor – Floor 5)</span>
-            </h2>
-          </div>
-
-          <div class="filter-row">
-            <div id="deptFilterWrap">
-              <label for="deptFilter">Filter by Department</label>
-              <select id="deptFilter" onchange="renderFloorsBoard()">
-                <option value="ALL">All Departments (KGE, GEP, Operation)</option>
-                <option value="KGE">KGE</option>
-                <option value="GEP">GEP</option>
-                <option value="Operation">Operation</option>
-              </select>
-            </div>
-
-            <div id="mentorFilterWrap">
-              <label for="mentorFilter">Filter by Mentor</label>
-              <select id="mentorFilter" onchange="renderFloorsBoard()">
-                <option value="ALL">All Mentors</option>
-              </select>
-            </div>
-
-            <div id="staleWindowWrap">
-              <label for="staleWindowMins">Stale Heartbeat Threshold (Minutes)</label>
-              <select id="staleWindowMins" onchange="processBoardUpdates()">
-                <option value="2">2m without heartbeat</option>
-                <option value="5" selected>5m without heartbeat</option>
-                <option value="10">10m without heartbeat</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="floorsGrid" class="grid" style="margin-top:14px;"></div>
-        </div>
-
-        <div class="card">
-          <h2>
-            <svg class="ico ico-lg"><use href="#i-bell"></use></svg>
-            <span>Recent Zone Alerts (On-Schedule Staff Only)</span>
-          </h2>
-          <div id="alertLog" class="small">No alerts yet.</div>
-        </div>
-      </div>
-
-      <!-- MANAGE STAFF VIEW -->
-      <div id="usersSection" class="card hidden anim-enter">
-        <h2 id="createUserTitle">
-          <svg class="ico ico-lg"><use href="#i-users"></use></svg>
-          <span>Create New Staff Account</span>
-        </h2>
-
-        <label for="newFullName">Full Name</label>
-        <input id="newFullName" type="text" placeholder="e.g. Sok Chan" />
-
-        <label for="newUsername">User ID / Username (for login)</label>
-        <input id="newUsername" type="text" placeholder="e.g. sokchan" />
-
-        <label for="newStaffId">Numeric Staff ID</label>
-        <input id="newStaffId" type="number" min="1" step="1" placeholder="e.g. 169" />
-
-        <label for="newPassword">Password</label>
-        <input id="newPassword" type="text" placeholder="e.g. 1234" />
-
-        <label for="newPosition">Position / Job Title</label>
-        <input id="newPosition" type="text" placeholder="e.g. GEP SC, KGE SC, OSC, Staff" />
-
-        <label for="newMentor">Assigned Mentor</label>
-        <input id="newMentor" type="text" placeholder="e.g. Pheaktra or Supervisor Name" />
-
-        <label>Work Days (Any Day Mon–Sun)</label>
-        <div id="newDaysBox" class="days-row">
-          <label class="day-chip"><input type="checkbox" value="1" checked /> Mon</label>
-          <label class="day-chip"><input type="checkbox" value="2" checked /> Tue</label>
-          <label class="day-chip"><input type="checkbox" value="3" checked /> Wed</label>
-          <label class="day-chip"><input type="checkbox" value="4" checked /> Thu</label>
-          <label class="day-chip"><input type="checkbox" value="5" checked /> Fri</label>
-          <label class="day-chip"><input type="checkbox" value="6" checked /> Sat</label>
-          <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
-        </div>
-
-        <div class="sched-grid">
-          <div>
-            <label for="newMorningStart">Morning Start</label>
-            <input id="newMorningStart" type="time" value="07:30" />
-          </div>
-          <div>
-            <label for="newMorningHours">Morning Hours</label>
-            <input id="newMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
-          </div>
-          <div>
-            <label for="newAfternoonStart">Afternoon Start</label>
-            <input id="newAfternoonStart" type="time" value="13:00" />
-          </div>
-          <div>
-            <label for="newAfternoonHours">Afternoon Hours</label>
-            <input id="newAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
-          </div>
-        </div>
-
-        <label for="newRole">Access Level</label>
-        <select id="newRole">
-          <option value="employee">Employee (Own Check-In Only)</option>
-          <option value="boss">Department Boss (GEP SC / KGE SC / OSC)</option>
-          <option value="main">Main User (Control All Departments)</option>
-        </select>
-
-        <label for="newDept">Department</label>
-        <select id="newDept" onchange="syncDefaultBossPosition()">
-          <option value="KGE">KGE</option>
-          <option value="GEP">GEP</option>
-          <option value="Operation">Operation</option>
-        </select>
-
-        <label for="newFloor">Assigned Floor</label>
-        <select id="newFloor">
-          <option value="Ground Floor">Ground Floor</option>
-          <option value="Floor 1">Floor 1</option>
-          <option value="Floor 2">Floor 2</option>
-          <option value="Floor 3">Floor 3</option>
-          <option value="Floor 4">Floor 4</option>
-          <option value="Floor 5">Floor 5</option>
-        </select>
-
-        <label for="newZoneRadius">Custom Zone Radius (Meters — Optional)</label>
-        <input id="newZoneRadius" type="number" min="1" step="1" placeholder="Leave blank for floor default (e.g. 5 or 20)" />
-
-        <label>Custom Zone Anchor Coordinates (Optional)</label>
-        <div class="coord-row">
-          <div>
-            <input id="newZoneLat" type="number" step="any" placeholder="Custom Lat (e.g. 11.5328552)" />
-          </div>
-          <div>
-            <input id="newZoneLng" type="number" step="any" placeholder="Custom Lng (e.g. 104.8254015)" />
-          </div>
-        </div>
-
-        <button class="btn-standby" onclick="createUser()">
-          <svg class="ico"><use href="#i-check"></use></svg>
-          <span>+ Create Account</span>
-        </button>
-
-        <!-- ADMIN / MAIN DEDICATED SET MENTOR BOX -->
-        <div id="adminMentorBox" class="mentor-box hidden">
-          <h2>
-            <svg class="ico ico-lg" style="color:#6b21a8;"><use href="#i-users"></use></svg>
-            <span>Admin: Set Mentor</span>
-          </h2>
-          <div class="small" style="margin-top:0; margin-bottom:8px; color:#581c87;">
-            Assign or update a staff member's mentor by selecting an account or entering a User ID / Numeric Staff ID.
-          </div>
-
-          <label for="mentorTargetSelect">Target Staff Account</label>
-          <select id="mentorTargetSelect" onchange="onMentorTargetChange()"></select>
-
-          <label for="mentorTargetIdInput">User ID or Numeric Staff ID</label>
-          <input id="mentorTargetIdInput" type="text" placeholder="e.g. sokchan or 169" />
-
-          <label for="mentorNameInput">Mentor Name</label>
-          <input id="mentorNameInput" type="text" placeholder="Enter mentor full name" />
-
-          <div class="btn-row">
-            <button class="btn-primary" onclick="adminSetMentor()">
-              <svg class="ico"><use href="#i-check"></use></svg>
-              <span>Set Mentor</span>
-            </button>
-            <button class="btn-dark" onclick="adminClearMentor()">
-              <span>Clear Mentor</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- MAIN-ONLY USER SELECTOR BY ID -->
-        <div id="mainUserControlBox" class="main-admin-box hidden">
-          <h2>
-            <svg class="ico ico-lg" style="color:#92400e;"><use href="#i-shield"></use></svg>
-            <span>Main Controller: Select User by ID, Schedule &amp; Zone</span>
-          </h2>
-          <div class="small" style="margin-top:0; margin-bottom:8px; color:#78350f;">
-            Only Main can select a user by User ID or Numeric Staff ID to change name, mentor, work days, morning/afternoon shift hours, custom zone/radius, password, or remove the user.
-          </div>
-
-          <label for="selectUserIdDropdown">Select User by ID</label>
-          <select id="selectUserIdDropdown" onchange="onSelectUserByIdChange()"></select>
-
-          <label for="editTargetUserId">Selected User ID (or type User ID / Numeric Staff ID)</label>
-          <input id="editTargetUserId" type="text" placeholder="e.g. pheaktra or 168" />
-
-          <label for="editTargetStaffId">Numeric Staff ID</label>
-          <input id="editTargetStaffId" type="number" min="1" step="1" placeholder="e.g. 168" />
-
-          <label for="editTargetFullName">Change Full Name</label>
-          <input id="editTargetFullName" type="text" placeholder="New full name" />
-
-          <label for="editTargetPassword">Reset Password</label>
-          <input id="editTargetPassword" type="text" placeholder="New password" />
-
-          <label for="editTargetPosition">Position / Job Title</label>
-          <input id="editTargetPosition" type="text" placeholder="Position title" />
-
-          <label for="editTargetMentor">Assigned Mentor</label>
-          <input id="editTargetMentor" type="text" placeholder="Mentor name" />
-
-          <label>Scheduled Days (Any Day Mon–Sun)</label>
-          <div id="editDaysBox" class="days-row">
-            <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
-            <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
-            <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
-            <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
-            <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
-            <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
-            <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
-          </div>
-
-          <div class="sched-grid">
-            <div>
-              <label for="editMorningStart">Morning Start</label>
-              <input id="editMorningStart" type="time" value="07:30" />
-            </div>
-            <div>
-              <label for="editMorningHours">Morning Hours</label>
-              <input id="editMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
-            </div>
-            <div>
-              <label for="editAfternoonStart">Afternoon Start</label>
-              <input id="editAfternoonStart" type="time" value="13:00" />
-            </div>
-            <div>
-              <label for="editAfternoonHours">Afternoon Hours</label>
-              <input id="editAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
-            </div>
-          </div>
-
-          <label for="editTargetRole">Access Level</label>
-          <select id="editTargetRole">
-            <option value="employee">Employee</option>
-            <option value="boss">Department Boss</option>
-            <option value="main">Main User</option>
-          </select>
-
-          <label for="editTargetDept">Department</label>
-          <select id="editTargetDept">
-            <option value="KGE">KGE</option>
-            <option value="GEP">GEP</option>
-            <option value="Operation">Operation</option>
-          </select>
-
-          <label for="editTargetFloor">Assigned Floor</label>
-          <select id="editTargetFloor">
-            <option value="Ground Floor">Ground Floor</option>
-            <option value="Floor 1">Floor 1</option>
-            <option value="Floor 2">Floor 2</option>
-            <option value="Floor 3">Floor 3</option>
-            <option value="Floor 4">Floor 4</option>
-            <option value="Floor 5">Floor 5</option>
-          </select>
-
-          <label for="editTargetZoneRadius">Custom Zone Radius (Meters)</label>
-          <input id="editTargetZoneRadius" type="number" min="1" step="1" placeholder="e.g. 5 or 20 (leave blank for floor default)" />
-
-          <label>Custom Zone Anchor Coordinates (Lat &amp; Lng)</label>
-          <div class="coord-row">
-            <div>
-              <input id="editTargetAnchorLat" type="number" step="any" placeholder="Custom Lat (e.g. 11.5328552)" />
-            </div>
-            <div>
-              <input id="editTargetAnchorLng" type="number" step="any" placeholder="Custom Lng (e.g. 104.8254015)" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button type="button" id="setEditorAnchorBtn" class="btn-primary btn-sm" onclick="captureEditorAnchor()">
-              <span>Set Anchor from Current Location</span>
-            </button>
-          </div>
-          <div id="editorGeoStatusText" class="small">Editor anchor: Not captured yet</div>
-
-          <div class="btn-row">
-            <button class="btn-primary" onclick="mainUpdateSelectedUser()">
-              <svg class="ico"><use href="#i-check"></use></svg>
-              <span>Save User &amp; Schedule</span>
-            </button>
-            <button class="btn-warn" onclick="mainResetSelectedPassword()">
-              <svg class="ico"><use href="#i-lock"></use></svg>
-              <span>Reset Password Only</span>
-            </button>
-            <button class="btn-leave" onclick="mainRemoveSelectedUser()">
-              <svg class="ico"><use href="#i-exit"></use></svg>
-              <span>Remove User by ID</span>
-            </button>
-          </div>
-        </div>
-
-        <h3 id="usersListTitle" style="margin-top:22px; font-size:16px;">All Accounts</h3>
-        <div id="usersList" class="small">Loading...</div>
-      </div>
-
-      <!-- QR FLOOR LINKS VIEW -->
-      <div id="qrSection" class="card hidden anim-enter">
-        <h2>
-          <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
-          <span>Floor QR Code Links (Ground Floor – Floor 5)</span>
-        </h2>
-        <div class="small" style="margin-top:0;">
-          Pick a floor to generate a link with <code>?floor=...</code> pre-filled. Paste that link into any free QR generator to print floor signs.
-        </div>
-
-        <label for="qrFloorSelect">Select Floor</label>
-        <select id="qrFloorSelect" onchange="updateQrLink()">
-          <option value="Ground Floor">Ground Floor</option>
-          <option value="Floor 1">Floor 1</option>
-          <option value="Floor 2">Floor 2</option>
-          <option value="Floor 3">Floor 3</option>
-          <option value="Floor 4">Floor 4</option>
-          <option value="Floor 5">Floor 5</option>
-        </select>
-
-        <div id="qrLinkOutput" class="qr-link-box"></div>
-        <button class="btn-primary" onclick="copyQrLink()">
-          <svg class="ico"><use href="#i-qr"></use></svg>
-          <span>Copy Floor Link</span>
-        </button>
       </div>
     </div>
-
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const LOGO_URL = "./logo.png";
+  <script>
+  (() => {
+    const STORAGE_KEY = "spscpv1_zone_state_v1";
+    const CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
-    const ALERT_STATUSES = new Set(["LEFT_ZONE", "AUTO_LEFT_ZONE", "MISSED_CHECKIN", "STALE_HEARTBEAT"]);
-    const HEARTBEAT_PING_MS = 30 * 1000;
-    const GEO_CHECK_INTERVAL_MS = 60 * 1000;
-    const REQUIRED_OUT_OF_ZONE_STRIKES = 2;
-    const DAY_NAMES = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
 
-    // Anchors set from Sovannaphumi School, Chumpouvorn I Campus (Street 108, Chaom Chao, Phnom Penh)
-    const FLOOR_ANCHORS = {
-      "Ground Floor": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 20 },
-      "Floor 1": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
-      "Floor 2": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
-      "Floor 3": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
-      "Floor 4": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 },
-      "Floor 5": { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 }
+    const zoneState = {
+      timerId: null,
+      audioCtx: null,
+      alertsEnabled: false,
+      lastStatus: null, // "STANDBY" | "LEFT_ZONE" | "OFF_SHIFT" | "ERROR"
+      anchorLat: null,
+      anchorLng: null,
+      radiusMeters: 5,
+      lastDistanceMeters: null,
+      lastAccuracyMeters: null,
+      lastCheckedAt: null,
+      lastError: "",
+      scheduleOverride: null
     };
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
-      authDomain: "test-a8b1b.firebaseapp.com",
-      projectId: "test-a8b1b",
-      storageBucket: "test-a8b1b.firebasestorage.app",
-      messagingSenderId: "335352697921",
-      appId: "1:335352697921:web:8d2a02fb35b94aba53e2c0",
-      measurementId: "G-QDMEZ5CMZB"
-    };
+    function loadPersistedZoneConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.anchorLat === "number") zoneState.anchorLat = parsed.anchorLat;
+        if (typeof parsed.anchorLng === "number") zoneState.anchorLng = parsed.anchorLng;
+        if (typeof parsed.radiusMeters === "number" && parsed.radiusMeters > 0) {
+          zoneState.radiusMeters = parsed.radiusMeters;
+        }
+        zoneState.alertsEnabled = Boolean(parsed.alertsEnabled);
+        if (parsed.scheduleOverride && typeof parsed.scheduleOverride === "object") {
+          zoneState.scheduleOverride = parsed.scheduleOverride;
+        }
+      } catch (err) {
+        console.warn("Could not load persisted zone config:", err);
+      }
+    }
 
-    document.getElementById("loginLogoImg").src = LOGO_URL;
-    document.getElementById("headerLogoImg").src = LOGO_URL;
+    function savePersistedZoneConfig() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            anchorLat: zoneState.anchorLat,
+            anchorLng: zoneState.anchorLng,
+            radiusMeters: zoneState.radiusMeters,
+            alertsEnabled: zoneState.alertsEnabled,
+            scheduleOverride: zoneState.scheduleOverride
+          })
+        );
+      } catch (err) {
+        console.warn("Could not save persisted zone config:", err);
+      }
+    }
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    function parseHhMmToMinutes(hhmm) {
+      if (!hhmm || typeof hhmm !== "string") return null;
+      const parts = hhmm.trim().split(":");
+      if (parts.length < 2) return null;
+      const hours = Number(parts[0]);
+      const mins = Number(parts[1]);
+      if (!Number.isInteger(hours) || !Number.isInteger(mins)) return null;
+      if (hours < 0 || hours > 23 || mins < 0 || mins > 59) return null;
+      return hours * 60 + mins;
+    }
 
-    let currentUser = null;
-    let countdownInterval = null;
-    let heartbeatInterval = null;
-    let geoCheckInterval = null;
-    let staleEvalInterval = null;
-    let awayTimeout = null;
-    let activeStandbySession = null;
-    let outOfZoneStrikes = 0;
-    let alertSentForCycle = false;
-    let lastAlertedMap = {};
-    let latestStandbyRecords = [];
-    let latestUsers = [];
-    let unsubStandby = null;
-    let unsubUsers = null;
-    let unsubCurrentUser = null;
+    function formatMinutesToHhMm(totalMinutes) {
+      const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
+      const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+      const m = String(wrapped % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
 
-    function normalizeSchedule(raw) {
-      const days = Array.isArray(raw?.scheduleDays)
-        ? raw.scheduleDays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6)
-        : [1, 2, 3, 4, 5, 6];
-      const morningStart = /^\d{2}:\d{2}$/.test(String(raw?.morningStart || "")) ? raw.morningStart : "07:30";
-      const morningHours = Math.max(0, Math.min(12, parseFloat(raw?.morningHours ?? 4) || 0));
-      const afternoonStart = /^\d{2}:\d{2}$/.test(String(raw?.afternoonStart || "")) ? raw.afternoonStart : "13:00";
-      const afternoonHours = Math.max(0, Math.min(12, parseFloat(raw?.afternoonHours ?? 4) || 0));
+    function isWithinMinutesWindow(nowMins, startMins, durationHours) {
+      if (startMins === null) return false;
+      const durMins = Math.max(0, Number(durationHours || 0) * 60);
+      if (durMins <= 0) return false;
+
+      const endMins = startMins + durMins;
+      if (endMins <= 1440) {
+        return nowMins >= startMins && nowMins < endMins;
+      }
+      return nowMins >= startMins || nowMins < endMins - 1440;
+    }
+
+    function getScheduleConfig() {
+      const checkedBoxes = Array.from(
+        document.querySelectorAll('#profileDaysBox input[type="checkbox"]:checked')
+      );
+      const domDays = checkedBoxes
+        .map((el) => Number(el.value))
+        .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+
+      const mStartEl = document.getElementById("profileMorningStart");
+      const mHoursEl = document.getElementById("profileMorningHours");
+      const aStartEl = document.getElementById("profileAfternoonStart");
+      const aHoursEl = document.getElementById("profileAfternoonHours");
+
+      const hasDomShiftInputs = Boolean(mStartEl || mHoursEl || aStartEl || aHoursEl);
+      const ov = zoneState.scheduleOverride || {};
+
+      const days = domDays.length > 0 ? domDays : Array.isArray(ov.days) ? ov.days : [1, 2, 3, 4, 5, 6];
+      const morningStart =
+        hasDomShiftInputs && mStartEl && mStartEl.value ? mStartEl.value : ov.morningStart || "07:30";
+      const morningHours =
+        hasDomShiftInputs && mHoursEl && mHoursEl.value !== ""
+          ? Number(mHoursEl.value)
+          : typeof ov.morningHours === "number"
+            ? ov.morningHours
+            : 4;
+      const afternoonStart =
+        hasDomShiftInputs && aStartEl && aStartEl.value
+          ? aStartEl.value
+          : ov.afternoonStart || "13:00";
+      const afternoonHours =
+        hasDomShiftInputs && aHoursEl && aHoursEl.value !== ""
+          ? Number(aHoursEl.value)
+          : typeof ov.afternoonHours === "number"
+            ? ov.afternoonHours
+            : 4;
+
+      return { days, morningStart, morningHours, afternoonStart, afternoonHours };
+    }
+
+    function getActiveShiftStatus(now = new Date()) {
+      const cfg = getScheduleConfig();
+      const dayIndex = now.getDay();
+      const dayName = DAY_NAMES[dayIndex];
+      const isWorkDay = cfg.days.includes(dayIndex);
+
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const mStartMins = parseHhMmToMinutes(cfg.morningStart);
+      const aStartMins = parseHhMmToMinutes(cfg.afternoonStart);
+
+      const inMorning = isWithinMinutesWindow(nowMins, mStartMins, cfg.morningHours);
+      const inAfternoon = isWithinMinutesWindow(nowMins, aStartMins, cfg.afternoonHours);
+
+      let shiftName = null;
+      if (inMorning) shiftName = "Morning";
+      else if (inAfternoon) shiftName = "Afternoon";
+
+      const mRange =
+        mStartMins !== null && cfg.morningHours > 0
+          ? `${cfg.morningStart}-${formatMinutesToHhMm(mStartMins + cfg.morningHours * 60)}`
+          : "Off";
+      const aRange =
+        aStartMins !== null && cfg.afternoonHours > 0
+          ? `${cfg.afternoonStart}-${formatMinutesToHhMm(aStartMins + cfg.afternoonHours * 60)}`
+          : "Off";
+      const daysLabel = cfg.days.map((d) => DAY_NAMES[d]).join(", ") || "None";
+
       return {
-        scheduleDays: days.length ? [...new Set(days)] : [1, 2, 3, 4, 5, 6],
-        morningStart,
-        morningHours,
-        afternoonStart,
-        afternoonHours
+        isScheduled: isWorkDay && Boolean(shiftName),
+        isWorkDay,
+        shiftName,
+        dayName,
+        summaryText: `Days: ${daysLabel} | Morning: ${mRange} | Afternoon: ${aRange}`
       };
     }
 
-    function getScheduleForEntity(personOrUser) {
-      if (personOrUser && (Array.isArray(personOrUser.scheduleDays) || personOrUser.morningStart || personOrUser.afternoonStart)) {
-        return normalizeSchedule(personOrUser);
-      }
-      const matchedUser = latestUsers.find(u => u.username === personOrUser?.username);
-      return normalizeSchedule(matchedUser || personOrUser || {});
-    }
+    function updateScheduleBanner() {
+      const status = getActiveShiftStatus(new Date());
+      const profileSummary = document.getElementById("profileScheduleSummary");
+      if (profileSummary) profileSummary.textContent = status.summaryText;
 
-    function getZoneConfigForUser(user, floorName) {
-      const targetFloor = FLOORS.includes(floorName)
-        ? floorName
-        : (FLOORS.includes(user?.floor) ? user.floor : "Ground Floor");
-      const floorCfg = FLOOR_ANCHORS[targetFloor] || { lat: 11.5328552, lng: 104.8254015, radiusMeters: 5 };
+      const banner = document.getElementById("myScheduleBanner");
+      if (!banner) return;
+      const stateTag = status.isScheduled
+        ? `Active Shift: ${status.shiftName} (${status.dayName})`
+        : !status.isWorkDay
+          ? `Non-Scheduled Day (${status.dayName}) — Alerts Paused`
+          : `Outside Shift Hours (${status.dayName}) — Alerts Paused`;
 
-      const customLat = typeof user?.zoneAnchorLat === "number" && !Number.isNaN(user.zoneAnchorLat)
-        ? user.zoneAnchorLat
-        : null;
-      const customLng = typeof user?.zoneAnchorLng === "number" && !Number.isNaN(user.zoneAnchorLng)
-        ? user.zoneAnchorLng
-        : null;
-      const customRadius = typeof user?.zoneRadiusMeters === "number" && !Number.isNaN(user.zoneRadiusMeters) && user.zoneRadiusMeters > 0
-        ? user.zoneRadiusMeters
-        : null;
-
-      return {
-        lat: customLat !== null ? customLat : floorCfg.lat,
-        lng: customLng !== null ? customLng : floorCfg.lng,
-        radiusMeters: customRadius !== null ? customRadius : floorCfg.radiusMeters,
-        hasCustomZone: customLat !== null && customLng !== null,
-        hasCustomRadius: customRadius !== null
-      };
-    }
-
-    function timeStrToMins(hhmm) {
-      const [h, m] = String(hhmm || "00:00").split(":").map(Number);
-      return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
-    }
-
-    function minsToTimeStr(totalMins) {
-      const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
-      const h = Math.floor(wrapped / 60);
-      const m = wrapped % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-    }
-
-    function formatScheduleSummary(sched) {
-      const s = normalizeSchedule(sched);
-      const dayLabels = s.scheduleDays.map(d => DAY_NAMES[d]).join(", ");
-      const mStart = timeStrToMins(s.morningStart);
-      const mEnd = mStart + s.morningHours * 60;
-      const aStart = timeStrToMins(s.afternoonStart);
-      const aEnd = aStart + s.afternoonHours * 60;
-      const mPart = s.morningHours > 0 ? `AM ${s.morningStart}–${minsToTimeStr(mEnd)} (${s.morningHours}h)` : "AM Off";
-      const aPart = s.afternoonHours > 0 ? `PM ${s.afternoonStart}–${minsToTimeStr(aEnd)} (${s.afternoonHours}h)` : "PM Off";
-      return `${dayLabels} • ${mPart} • ${aPart}`;
-    }
-
-    function isWithinWorkSchedule(personOrUser, nowMs = Date.now()) {
-      const s = getScheduleForEntity(personOrUser);
-      const d = new Date(nowMs);
-      const dayOfWeek = d.getDay();
-      if (!s.scheduleDays.includes(dayOfWeek)) return false;
-
-      const curMins = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
-      const mStart = timeStrToMins(s.morningStart);
-      const mEnd = mStart + s.morningHours * 60;
-      const aStart = timeStrToMins(s.afternoonStart);
-      const aEnd = aStart + s.afternoonHours * 60;
-
-      const inMorning = s.morningHours > 0 && curMins >= mStart && curMins < mEnd;
-      const inAfternoon = s.afternoonHours > 0 && curMins >= aStart && curMins < aEnd;
-      return inMorning || inAfternoon;
-    }
-
-    function readDaysFromContainer(containerId) {
-      const boxes = [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)];
-      const days = boxes.map(b => parseInt(b.value, 10)).filter(n => !Number.isNaN(n));
-      return days.length ? days : [1, 2, 3, 4, 5, 6];
-    }
-
-    function setDaysInContainer(containerId, days) {
-      const set = new Set(days || []);
-      document.querySelectorAll(`#${containerId} input[type="checkbox"]`).forEach(b => {
-        b.checked = set.has(parseInt(b.value, 10));
-      });
-    }
-
-    function normalizeNumericId(rawVal, fallbackNum) {
-      const digitsOnly = String(rawVal || "").replace(/\D+/g, "");
-      if (digitsOnly) return digitsOnly;
-      return String(fallbackNum);
-    }
-
-    function getBossCode(dept) {
-      if (dept === "GEP") return "GEP SC";
-      if (dept === "KGE") return "KGE SC";
-      return "OSC";
-    }
-
-    function isMainUser(user) {
-      return Boolean(user && (user.role === "main" || user.username === "pheaktra" || user.username === "admin" || String(user.staffId || "").trim() === "168"));
-    }
-
-    function requireAdmin(actionLabel = "change settings") {
-      if (!isMainUser(currentUser)) {
-        alert(`Permission denied: Only Admin can ${actionLabel}.`);
-        return false;
-      }
-      return true;
-    }
-
-    function applyEditPermissions() {
-      const isAdmin = isMainUser(currentUser);
-      const lockedFieldIds = [
-        "profileFullName",
-        "profilePosition",
-        "profilePassword",
-        "profileMorningStart",
-        "profileMorningHours",
-        "profileAfternoonStart",
-        "profileAfternoonHours",
-        "positionInput",
-        "deptSelect",
-        "floorSelect",
-        "zoneRadiusMeters",
-        "zoneAnchorLat",
-        "zoneAnchorLng",
-        "intervalMins",
-        "tabAwayMode"
-      ];
-
-      lockedFieldIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = !isAdmin;
-      });
-
-      document.querySelectorAll('#profileDaysBox input[type="checkbox"]').forEach(cb => {
-        cb.disabled = !isAdmin;
-      });
-
-      const saveProfileBtn = document.getElementById("saveProfileBtn");
-      if (saveProfileBtn) {
-        saveProfileBtn.disabled = !isAdmin;
-        saveProfileBtn.classList.toggle("hidden", !isAdmin);
-      }
-
-      const setAnchorBtn = document.getElementById("setAnchorBtn");
-      if (setAnchorBtn) {
-        setAnchorBtn.disabled = !isAdmin;
-        setAnchorBtn.classList.toggle("hidden", !isAdmin);
-      }
-
-      document.querySelectorAll("#checkinSection .preset-btn").forEach(btn => {
-        btn.disabled = !isAdmin;
-      });
-
-      const profileNote = document.getElementById("profilePermissionNote");
-      if (profileNote) {
-        profileNote.textContent = isAdmin
-          ? "Admin mode: You can edit profile details, work days, and morning/afternoon shift hours."
-          : "Read-only: Only Admin can change your profile details, work days, or shift schedule.";
-      }
-
-      const checkinNote = document.getElementById("checkinPermissionNote");
-      if (checkinNote) {
-        checkinNote.textContent = isAdmin
-          ? "Admin mode: You can configure zone radius, floor anchors, timers, and start standby."
-          : "Read-only zone settings: Only Admin can change zone, floor, radius, timer, or schedule settings. Tap Start Auto-Catch Standby to begin your shift.";
-      }
-    }
-
-    function isDeptBoss(user) {
-      return Boolean(user && user.role === "boss" && !isMainUser(user));
-    }
-
-    function canManageBoard(user) {
-      return isMainUser(user) || isDeptBoss(user);
-    }
-
-    function getScopedStandbyRecords(records) {
-      if (!currentUser) return [];
-      if (isMainUser(currentUser)) return records;
-      const myDept = currentUser.department || "Operation";
-      return records.filter(r => (r.department || "Operation") === myDept);
-    }
-
-    function getEffectiveMentor(personOrUser) {
-      const direct = (personOrUser?.mentor || "").trim();
-      if (direct) return direct;
-      const matchedUser = latestUsers.find(u => u.username === personOrUser?.username);
-      const fromUser = (matchedUser?.mentor || "").trim();
-      return fromUser || "Unassigned";
-    }
-
-    function getStaleThresholdMs() {
-      const mins = parseInt(document.getElementById("staleWindowMins")?.value || "5", 10) || 5;
-      return mins * 60 * 1000;
+      banner.innerHTML = `<div><strong>${stateTag}</strong></div><div class="small" style="margin-top:4px;">${status.summaryText}</div>`;
     }
 
     function haversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
-      const toRad = d => (d * Math.PI) / 180;
+      const toRad = (deg) => (deg * Math.PI) / 180;
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
+      const rLat1 = toRad(lat1);
+      const rLat2 = toRad(lat2);
+
       const a =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        Math.cos(rLat1) * Math.cos(rLat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       return R * c;
     }
 
-    function getCurrentPositionPromise() {
-      return new Promise((resolve, reject) => {
-        if (!("geolocation" in navigator)) {
-          reject(new Error("Geolocation not supported on this device/browser."));
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 5000
+    function renderBoardAndQr() {
+      const floor = document.getElementById("floorSelect")?.value || "Ground Floor";
+      const dept = document.getElementById("deptSelect")?.value || "Operation";
+      const user = (document.getElementById("welcomeUser")?.textContent || "pheaktra").trim();
+
+      const kpiStandby = document.getElementById("kpiStandby");
+      const kpiLeft = document.getElementById("kpiLeft");
+      const kpiMissed = document.getElementById("kpiMissed");
+      const kpiFloors = document.getElementById("kpiFloors");
+
+      const isStandby = zoneState.lastStatus === "STANDBY";
+      const isLeft = zoneState.lastStatus === "LEFT_ZONE";
+      const isErr = zoneState.lastStatus === "ERROR";
+
+      if (kpiStandby) kpiStandby.textContent = isStandby ? "1" : "0";
+      if (kpiLeft) kpiLeft.textContent = isLeft ? "1" : "0";
+      if (kpiMissed) kpiMissed.textContent = isErr ? "1" : "0";
+      if (kpiFloors) kpiFloors.textContent = `${isStandby || isLeft ? "1" : "0"} / ${FLOORS.length}`;
+
+      const grid = document.getElementById("floorBoardGrid");
+      if (grid) {
+        const distText =
+          typeof zoneState.lastDistanceMeters === "number"
+            ? `${zoneState.lastDistanceMeters.toFixed(1)}m / ${zoneState.radiusMeters}m`
+            : `Radius ${zoneState.radiusMeters}m`;
+
+        grid.innerHTML = FLOORS.map((f) => {
+          const activeHere = f === floor;
+          const badge = activeHere
+            ? isLeft
+              ? `<span class="badge-alert">LEFT ZONE (${distText})</span>`
+              : isStandby
+                ? `<span class="badge-ok">STANDBY (${distText})</span>`
+                : `<span class="badge-off">${zoneState.lastStatus || "IDLE"}</span>`
+            : `<span class="badge-off">No active check-in</span>`;
+
+          return `
+            <div class="floor-box">
+              <div class="floor-title">
+                <span>${f}</span>
+                <span class="dept-badge">${dept}</span>
+              </div>
+              <div class="staff-line">
+                <span>${activeHere ? user : "—"}</span>
+                ${badge}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const qrBox = document.getElementById("qrGeneratedLink");
+      if (qrBox) {
+        const baseUrl = `${window.location.origin}${window.location.pathname}`;
+        const params = new URLSearchParams({
+          floor,
+          dept,
+          lat: zoneState.anchorLat ?? "",
+          lng: zoneState.anchorLng ?? "",
+          radius: String(zoneState.radiusMeters)
         });
+        qrBox.textContent = `${baseUrl}?${params.toString()}`;
+      }
+    }
+
+    function syncInputsFromState() {
+      const latEl = document.getElementById("zoneAnchorLat");
+      const lngEl = document.getElementById("zoneAnchorLng");
+      const radEl = document.getElementById("zoneRadiusMeters");
+
+      if (latEl && zoneState.anchorLat !== null && latEl.value === "") {
+        latEl.value = zoneState.anchorLat;
+      }
+      if (lngEl && zoneState.anchorLng !== null && lngEl.value === "") {
+        lngEl.value = zoneState.anchorLng;
+      }
+      if (radEl) {
+        radEl.value = String(zoneState.radiusMeters);
+        highlightRadiusPreset(zoneState.radiusMeters);
+      }
+      updateScheduleBanner();
+      renderBoardAndQr();
+    }
+
+    function readZoneConfigFromInputs() {
+      const latEl = document.getElementById("zoneAnchorLat");
+      const lngEl = document.getElementById("zoneAnchorLng");
+      const radEl = document.getElementById("zoneRadiusMeters");
+
+      const latVal = latEl && latEl.value !== "" ? Number(latEl.value) : zoneState.anchorLat;
+      const lngVal = lngEl && lngEl.value !== "" ? Number(lngEl.value) : zoneState.anchorLng;
+      const radVal = radEl && radEl.value !== "" ? Number(radEl.value) : zoneState.radiusMeters;
+
+      if (Number.isFinite(latVal) && Number.isFinite(lngVal)) {
+        zoneState.anchorLat = latVal;
+        zoneState.anchorLng = lngVal;
+      }
+      if (Number.isFinite(radVal) && radVal > 0) {
+        zoneState.radiusMeters = radVal;
+      }
+      savePersistedZoneConfig();
+    }
+
+    function highlightRadiusPreset(radius) {
+      const num = Number(radius);
+      [1, 2, 5, 20].forEach((preset) => {
+        const btn = document.getElementById(`rad${preset}`);
+        if (!btn) return;
+        btn.classList.toggle("active", preset === num);
       });
     }
 
-    window.highlightRadiusPreset = function (meters) {
-      const n = parseInt(meters, 10);
-      [1, 2, 5, 20].forEach(r => {
-        const btn = document.getElementById(`rad${r}`);
-        if (btn) btn.classList.toggle("active", n === r);
-      });
-    };
+    function setRadiusPreset(meters) {
+      zoneState.radiusMeters = Number(meters);
+      const select = document.getElementById("zoneRadiusMeters");
+      if (select) select.value = String(meters);
+      highlightRadiusPreset(meters);
+      savePersistedZoneConfig();
+      evaluateZoneNow();
+    }
 
-    window.setRadiusPreset = function (meters) {
-      if (!requireAdmin("change zone radius")) return;
-      document.getElementById("zoneRadiusMeters").value = String(meters);
-      window.highlightRadiusPreset(meters);
-    };
-
-    window.applyFloorAnchorDefault = function (floorName) {
-      const cfg = FLOOR_ANCHORS[floorName];
-      if (!cfg) return;
-      if (typeof cfg.lat === "number" && typeof cfg.lng === "number") {
-        document.getElementById("zoneAnchorLat").value = cfg.lat;
-        document.getElementById("zoneAnchorLng").value = cfg.lng;
+    function captureCurrentAnchor() {
+      if (!navigator.geolocation) {
+        showAlertBanner("Geolocation is not supported on this browser/device.", "ERROR");
+        return;
       }
-      if (typeof cfg.radiusMeters === "number") {
-        document.getElementById("zoneRadiusMeters").value = String(cfg.radiusMeters);
-        window.highlightRadiusPreset(cfg.radiusMeters);
-      }
-    };
 
-    window.captureCurrentAnchor = async function () {
-      if (!requireAdmin("change zone anchor coordinates")) return;
-      const geoStatus = document.getElementById("geoStatusText");
-      geoStatus.textContent = "Reading current GPS coordinates for zone anchor...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(7));
+          const lng = Number(pos.coords.longitude.toFixed(7));
+          zoneState.anchorLat = lat;
+          zoneState.anchorLng = lng;
+
+          const latEl = document.getElementById("zoneAnchorLat");
+          const lngEl = document.getElementById("zoneAnchorLng");
+          if (latEl) latEl.value = String(lat);
+          if (lngEl) lngEl.value = String(lng);
+
+          savePersistedZoneConfig();
+          evaluateZoneNow();
+        },
+        (err) => handleGeoError(err),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function applyFloorAnchorDefault(floorName) {
+      void floorName;
+      renderBoardAndQr();
+    }
+
+    function playAlertBeep() {
+      if (!zoneState.alertsEnabled) return;
       try {
-        const pos = await getCurrentPositionPromise();
-        const lat = Number(pos.coords.latitude.toFixed(6));
-        const lng = Number(pos.coords.longitude.toFixed(6));
-        const acc = Math.round(pos.coords.accuracy || 0);
-        document.getElementById("zoneAnchorLat").value = lat;
-        document.getElementById("zoneAnchorLng").value = lng;
-        geoStatus.textContent = `Anchor set: ${lat}, ${lng} (±${acc}m accuracy)`;
-      } catch (e) {
-        geoStatus.textContent = `Could not read location: ${e.message || "Permission denied or unavailable"}`;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!zoneState.audioCtx) zoneState.audioCtx = new AudioCtx();
+        if (zoneState.audioCtx.state === "suspended") zoneState.audioCtx.resume();
+
+        const osc = zoneState.audioCtx.createOscillator();
+        const gain = zoneState.audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, zoneState.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, zoneState.audioCtx.currentTime);
+
+        osc.connect(gain);
+        gain.connect(zoneState.audioCtx.destination);
+        osc.start();
+        osc.stop(zoneState.audioCtx.currentTime + 0.35);
+      } catch (err) {
+        console.warn("Unable to play alert sound:", err);
       }
-    };
-
-    window.captureEditorAnchor = async function () {
-      if (!requireAdmin("set user zone anchor coordinates")) return;
-      const statusEl = document.getElementById("editorGeoStatusText");
-      if (statusEl) statusEl.textContent = "Reading current GPS coordinates for selected user...";
-      try {
-        const pos = await getCurrentPositionPromise();
-        const lat = Number(pos.coords.latitude.toFixed(6));
-        const lng = Number(pos.coords.longitude.toFixed(6));
-        const acc = Math.round(pos.coords.accuracy || 0);
-        document.getElementById("editTargetAnchorLat").value = lat;
-        document.getElementById("editTargetAnchorLng").value = lng;
-        if (statusEl) {
-          statusEl.textContent = `Captured for editor: ${lat}, ${lng} (±${acc}m accuracy) — click Save User & Schedule to save`;
-        }
-      } catch (e) {
-        if (statusEl) {
-          statusEl.textContent = `Could not read location: ${e.message || "Permission denied or unavailable"}`;
-        }
-      }
-    };
-
-    window.reportBeaconZoneEvent = async function ({ floor, status = "STANDBY", beaconId = null }) {
-      if (!currentUser) return;
-      const now = Date.now();
-      if (!isWithinWorkSchedule(currentUser, now)) return;
-      const validFloor = FLOORS.includes(floor) ? floor : (currentUser.floor || "Ground Floor");
-      const sched = getScheduleForEntity(currentUser);
-      await setDoc(doc(db, "standby_records", currentUser.username), {
-        username: currentUser.username,
-        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
-        name: currentUser.fullName || currentUser.username,
-        position: currentUser.position || "Staff",
-        mentor: currentUser.mentor || "Unassigned",
-        department: currentUser.department || "Operation",
-        floor: validFloor,
-        ...sched,
-        zoneSource: "ble_beacon",
-        beaconId,
-        status,
-        lastHeartbeatAt: now,
-        updatedAt: new Date(now).toISOString()
-      }, { merge: true });
-    };
-
-    function evaluateRecordStatus(person, nowMs = Date.now()) {
-      if (!isWithinWorkSchedule(person, nowMs)) {
-        return "OFF_SCHEDULE";
-      }
-
-      const baseStatus = person.status || "STANDBY";
-      if (baseStatus !== "STANDBY") return baseStatus;
-
-      if (typeof person.deadline === "number" && person.deadline > 0 && nowMs >= person.deadline) {
-        return "MISSED_CHECKIN";
-      }
-
-      const hbMs = typeof person.lastHeartbeatAt === "number"
-        ? person.lastHeartbeatAt
-        : Date.parse(person.lastHeartbeatAt || person.updatedAt || 0);
-
-      if (hbMs && (nowMs - hbMs) > getStaleThresholdMs()) {
-        return "STALE_HEARTBEAT";
-      }
-
-      return "STANDBY";
     }
 
-    function findUserByAnyId(idOrStaffId) {
-      const q = (idOrStaffId || "").trim().toLowerCase();
-      if (!q) return null;
-      return latestUsers.find(
-        u => (u.username || "").toLowerCase() === q || String(u.staffId || "").toLowerCase() === q
-      ) || null;
+    function enableAlerts() {
+      zoneState.alertsEnabled = true;
+      savePersistedZoneConfig();
+      playAlertBeep();
+
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+
+      const banner = document.getElementById("alertBanner");
+      if (banner && zoneState.lastStatus !== "LEFT_ZONE") {
+        banner.style.display = "block";
+        banner.style.background = "#dcfce7";
+        banner.style.borderColor = "#16a34a";
+        banner.style.color = "#14532d";
+        banner.textContent = "Sound & alerts enabled. Checking schedule and zone every 1 minute.";
+        setTimeout(() => {
+          if (zoneState.lastStatus !== "LEFT_ZONE") {
+            banner.style.display = "none";
+          }
+        }, 3000);
+      }
     }
 
-    window.highlightTimerPreset = function (mins) {
-      const n = parseInt(mins, 10);
-      [5, 10, 20].forEach(p => {
-        const btn = document.getElementById(`preset${p}`);
-        if (btn) btn.classList.toggle("active", n === p);
-      });
-    };
-
-    window.setTimerPreset = function (mins) {
-      if (!requireAdmin("change check-in timer")) return;
-      document.getElementById("intervalMins").value = mins;
-      window.highlightTimerPreset(mins);
-    };
-
-    async function ensureDefaultMainUser() {
-      const mainRef = doc(db, "app_users", "pheaktra");
-      const snap = await getDoc(mainRef);
-      if (!snap.exists()) {
-        await setDoc(mainRef, {
-          username: "pheaktra",
-          staffId: "168",
-          password: "tra@142434",
-          fullName: "Pheaktra",
-          position: "Main Controller",
-          mentor: "Admin",
-          role: "main",
-          department: "Operation",
-          floor: "Ground Floor",
-          zoneAnchorLat: null,
-          zoneAnchorLng: null,
-          zoneRadiusMeters: null,
-          ...normalizeSchedule({})
-        });
+    function showAlertBanner(message, mode = "LEFT_ZONE") {
+      const banner = document.getElementById("alertBanner");
+      if (!banner) return;
+      banner.style.display = "block";
+      if (mode === "LEFT_ZONE") {
+        banner.style.background = "#fee2e2";
+        banner.style.borderColor = "#dc2626";
+        banner.style.color = "#991b1b";
       } else {
-        const updates = {};
-        if (!/^\d+$/.test(String(snap.data().staffId || ""))) updates.staffId = "168";
-        if (!snap.data().mentor) updates.mentor = "Admin";
-        if (!Array.isArray(snap.data().scheduleDays)) {
-          Object.assign(updates, normalizeSchedule(snap.data()));
-        }
-        if (Object.keys(updates).length) await updateDoc(mainRef, updates);
+        banner.style.background = "#fef3c7";
+        banner.style.borderColor = "#d97706";
+        banner.style.color = "#92400e";
       }
+      banner.textContent = message;
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const qrFloor = params.get("floor");
+    function hideAlertBanner() {
+      const banner = document.getElementById("alertBanner");
+      if (!banner) return;
+      banner.style.display = "none";
+      banner.textContent = "";
+    }
 
-    window.login = async function () {
-      const identifier = document.getElementById("loginUsername").value.trim().toLowerCase();
-      const password = document.getElementById("loginPassword").value.trim();
-      const remember = document.getElementById("rememberMe").checked;
-      const err = document.getElementById("loginError");
-      err.textContent = "";
-
-      if (!identifier || !password) {
-        err.textContent = "Please enter User ID / Staff ID and password.";
+    async function sendZoneAlertToBackend(payload = {}) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) {
+        console.warn("APPS_SCRIPT_URL is not configured yet.");
         return;
       }
 
       try {
-        await ensureDefaultMainUser();
-        let matchedDoc = null;
-        let matchedId = identifier;
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            status: payload.status || "ALERT",
+            user:
+              payload.user ||
+              (document.getElementById("welcomeUser")?.textContent || "").trim() ||
+              "Unknown Staff",
+            staffId:
+              payload.staffId ||
+              (document.getElementById("headerStaffId")?.textContent || "").trim() ||
+              "N/A",
+            department:
+              payload.department ||
+              document.getElementById("deptSelect")?.value ||
+              (document.getElementById("headerDeptBadge")?.textContent || "").trim() ||
+              "N/A",
+            floor: payload.floor || document.getElementById("floorSelect")?.value || "N/A",
+            distanceMeters: payload.distanceMeters,
+            radiusMeters: payload.radiusMeters,
+            accuracyMeters: payload.accuracyMeters,
+            note: payload.note || ""
+          })
+        });
 
-        const directSnap = await getDoc(doc(db, "app_users", identifier));
-        if (directSnap.exists()) {
-          matchedDoc = directSnap.data();
-          matchedId = identifier;
-        } else {
-          const allSnap = await getDocs(collection(db, "app_users"));
-          allSnap.forEach(d => {
-            const data = d.data();
-            if (!matchedDoc && String(data.staffId || "").trim().toLowerCase() === identifier) {
-              matchedDoc = data;
-              matchedId = data.username || d.id;
+        const result = await res.json();
+        if (!result.ok) {
+          console.warn("Apps Script returned error:", result.error);
+        }
+      } catch (err) {
+        console.error("Failed to send zone alert to Apps Script:", err);
+      }
+    }
+
+    function triggerLeftZoneAlert(distanceMeters, accuracyMeters, shiftName) {
+      const userLabel =
+        (document.getElementById("welcomeUser")?.textContent || "").trim() || "Staff member";
+      const floorLabel =
+        document.getElementById("floorSelect")?.value ||
+        document.getElementById("profileFloorText")?.textContent ||
+        "Assigned Floor";
+
+      const msg =
+        `ALERT (${shiftName} Shift): ${userLabel} left standby zone (${floorLabel}) — ` +
+        `Distance: ${distanceMeters.toFixed(1)}m (Radius: ${zoneState.radiusMeters}m, ` +
+        `GPS ±${Math.round(accuracyMeters)}m).`;
+
+      showAlertBanner(msg, "LEFT_ZONE");
+
+      if (zoneState.lastStatus !== "LEFT_ZONE") {
+        playAlertBeep();
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("SPSCPV1 Left Zone Alert", { body: msg });
+        }
+        sendZoneAlertToBackend({
+          status: "LEFT_ZONE",
+          user: userLabel,
+          floor: floorLabel,
+          distanceMeters,
+          radiusMeters: zoneState.radiusMeters,
+          accuracyMeters,
+          note: `${shiftName} shift — outside standby radius`
+        });
+      }
+    }
+
+    function handleGeoError(err) {
+      zoneState.lastCheckedAt = new Date();
+      zoneState.lastError = err && err.message ? err.message : "Location lookup failed";
+
+      let friendly = `Location check warning: ${zoneState.lastError}`;
+      if (err && err.code === 1) {
+        friendly = "Location permission denied. Allow GPS/Location access in browser settings to detect leaving the zone.";
+      } else if (err && err.code === 2) {
+        friendly = "Location unavailable (GPS/network signal weak). Retrying in 1 minute.";
+      } else if (err && err.code === 3) {
+        friendly = "Location request timed out. Retrying in 1 minute.";
+      }
+
+      zoneState.lastStatus = "ERROR";
+      showAlertBanner(friendly, "ERROR");
+      renderBoardAndQr();
+    }
+
+    function evaluateZoneNow() {
+      readZoneConfigFromInputs();
+      updateScheduleBanner();
+
+      const now = new Date();
+      const shiftStatus = getActiveShiftStatus(now);
+
+      if (!shiftStatus.isScheduled) {
+        zoneState.lastCheckedAt = now;
+        if (zoneState.lastStatus === "LEFT_ZONE") {
+          hideAlertBanner();
+        }
+        zoneState.lastStatus = "OFF_SHIFT";
+        renderBoardAndQr();
+        return;
+      }
+
+      if (
+        typeof zoneState.anchorLat !== "number" ||
+        typeof zoneState.anchorLng !== "number" ||
+        !Number.isFinite(zoneState.anchorLat) ||
+        !Number.isFinite(zoneState.anchorLng)
+      ) {
+        renderBoardAndQr();
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        handleGeoError({ code: 2, message: "Geolocation unsupported" });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const recheckShift = getActiveShiftStatus(new Date());
+          if (!recheckShift.isScheduled) {
+            if (zoneState.lastStatus === "LEFT_ZONE") hideAlertBanner();
+            zoneState.lastStatus = "OFF_SHIFT";
+            renderBoardAndQr();
+            return;
+          }
+
+          const currentLat = pos.coords.latitude;
+          const currentLng = pos.coords.longitude;
+          const accuracy = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : 0;
+          const distance = haversineMeters(
+            zoneState.anchorLat,
+            zoneState.anchorLng,
+            currentLat,
+            currentLng
+          );
+
+          zoneState.lastDistanceMeters = distance;
+          zoneState.lastAccuracyMeters = accuracy;
+          zoneState.lastCheckedAt = new Date();
+          zoneState.lastError = "";
+
+          if (distance > zoneState.radiusMeters) {
+            triggerLeftZoneAlert(distance, accuracy, recheckShift.shiftName);
+            zoneState.lastStatus = "LEFT_ZONE";
+          } else {
+            if (zoneState.lastStatus === "LEFT_ZONE" || zoneState.lastStatus === "ERROR") {
+              hideAlertBanner();
             }
-          });
-        }
+            zoneState.lastStatus = "STANDBY";
+          }
+          renderBoardAndQr();
+        },
+        (err) => handleGeoError(err),
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+      );
+    }
 
-        if (!matchedDoc || matchedDoc.password !== password) {
-          err.textContent = "Invalid ID or password.";
-          return;
-        }
+    function startZoneMonitor() {
+      stopZoneMonitor();
+      loadPersistedZoneConfig();
+      syncInputsFromState();
+      evaluateZoneNow();
+      zoneState.timerId = window.setInterval(evaluateZoneNow, CHECK_INTERVAL_MS);
+    }
 
-        currentUser = { ...matchedDoc, username: matchedId };
-        if (remember) {
-          localStorage.setItem("standby_user", JSON.stringify(currentUser));
-        } else {
-          localStorage.removeItem("standby_user");
-        }
-        openApp();
-      } catch (e) {
-        err.textContent = "Connection error: Check your Firebase config & Firestore rules.";
+    function stopZoneMonitor() {
+      if (zoneState.timerId !== null) {
+        window.clearInterval(zoneState.timerId);
+        zoneState.timerId = null;
       }
-    };
+    }
 
-    window.logout = function () {
-      localStorage.removeItem("standby_user");
-      currentUser = null;
-      activeStandbySession = null;
-      outOfZoneStrikes = 0;
-      if (countdownInterval) clearInterval(countdownInterval);
-      if (heartbeatInterval) clearInterval(heartbeatInterval);
-      if (geoCheckInterval) clearInterval(geoCheckInterval);
-      if (staleEvalInterval) clearInterval(staleEvalInterval);
-      if (awayTimeout) clearTimeout(awayTimeout);
-      if (unsubStandby) unsubStandby();
-      if (unsubUsers) unsubUsers();
-      if (unsubCurrentUser) unsubCurrentUser();
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
-    };
+    function login() {
+      const userInput = (document.getElementById("loginUsername")?.value || "").trim() || "pheaktra";
+      const errEl = document.getElementById("loginError");
+      if (errEl) errEl.textContent = "";
 
-    window.syncDefaultBossPosition = function () {
-      const roleVal = document.getElementById("newRole").value;
-      const deptVal = document.getElementById("newDept").value;
-      const posInput = document.getElementById("newPosition");
-      if (roleVal === "boss" && (!posInput.value.trim() || posInput.value.trim().endsWith("SC"))) {
-        posInput.value = getBossCode(deptVal);
-      } else if (roleVal === "main" && !posInput.value.trim()) {
-        posInput.value = "Main Controller";
-      }
-    };
+      const fullName = document.getElementById("profileFullName")?.value.trim() || "Say Sopheaktra";
+      const dept = document.getElementById("deptSelect")?.value || "Operation";
+      const pos = document.getElementById("positionInput")?.value.trim() || "ICT & Standby Coordinator";
 
-    function renderHeaderAndProfile() {
-      if (!currentUser) return;
-      const userId = currentUser.username;
-      const staffId = normalizeNumericId(currentUser.staffId, userId === "pheaktra" ? 168 : 100);
-      const dept = currentUser.department || "Operation";
-      const bossCode = getBossCode(dept);
-      const pos = currentUser.position || (isMainUser(currentUser) ? "Main Controller" : isDeptBoss(currentUser) ? bossCode : "Staff");
-      const mentor = currentUser.mentor || "Unassigned";
-      const displayName = currentUser.fullName || userId;
-      const sched = getScheduleForEntity(currentUser);
-      const schedSummary = formatScheduleSummary(sched);
-      const onShiftNow = isWithinWorkSchedule(currentUser);
-
-      document.getElementById("welcomeUser").textContent = displayName;
-      document.getElementById("headerUserId").textContent = `User ID: ${userId}`;
-      document.getElementById("headerStaffId").textContent = `Staff ID: ${staffId}`;
-
-      const badge = document.getElementById("roleBadge");
-      if (isMainUser(currentUser)) {
-        badge.textContent = "MAIN / ADMIN";
-        badge.className = "role-badge role-main";
-      } else if (isDeptBoss(currentUser)) {
-        badge.textContent = bossCode;
-        badge.className = "role-badge role-boss";
-      } else {
-        badge.textContent = "EMPLOYEE";
-        badge.className = "role-badge role-employee";
-      }
-
+      document.getElementById("welcomeUser").textContent = fullName;
+      document.getElementById("headerUserId").textContent = userInput;
+      document.getElementById("headerStaffId").textContent = "ID: 168";
+      document.getElementById("roleBadge").textContent = "MAIN ADMIN";
+      document.getElementById("roleBadge").className = "role-badge role-main";
       document.getElementById("headerDeptBadge").textContent = dept;
       document.getElementById("headerPosBadge").textContent = pos;
-      document.getElementById("headerMentorBadge").textContent = `Mentor: ${mentor}`;
-      document.getElementById("scopeLabel").textContent = isMainUser(currentUser)
-        ? "• Control All Departments (Ground Floor – Floor 5)"
-        : isDeptBoss(currentUser)
-          ? `• Control ${dept} (${bossCode}) Only (Ground Floor – Floor 5)`
-          : `• ${dept} Zone Check-In`;
+      document.getElementById("headerMentorBadge").textContent = "Mentor: Supervisor";
 
-      document.getElementById("profileUserId").textContent = userId;
-      document.getElementById("profileStaffId").textContent = staffId;
-      document.getElementById("profileRoleText").textContent = isMainUser(currentUser)
-        ? "Main User / Admin"
-        : isDeptBoss(currentUser)
-          ? `Department Boss (${bossCode})`
-          : "Employee";
-      document.getElementById("profileDeptText").textContent = dept;
-      document.getElementById("profileFloorText").textContent = currentUser.floor || "Ground Floor";
-      document.getElementById("profileMentorText").textContent = mentor;
-      document.getElementById("profileScheduleSummary").textContent = `${schedSummary} (${onShiftNow ? "On Shift Now" : "Off Schedule — No Alerts"})`;
-
-      document.getElementById("myScheduleBanner").innerHTML =
-        `<strong>Your Work Schedule:</strong> ${schedSummary}<br>` +
-        `<span class="small" style="margin-top:4px; display:inline-block;">Current window: <strong class="${onShiftNow ? "badge-ok" : "badge-off"}">${onShiftNow ? "IN SHIFT (Standby & Alerts Active)" : "OFF SCHEDULE (No Alerts Fired)"}</strong></span>`;
-
-      if (document.activeElement !== document.getElementById("profileFullName")) {
-        document.getElementById("profileFullName").value = currentUser.fullName || "";
-      }
-      if (document.activeElement !== document.getElementById("profilePosition")) {
-        document.getElementById("profilePosition").value = pos;
-      }
-      if (document.activeElement !== document.getElementById("positionInput")) {
-        document.getElementById("positionInput").value = pos;
-      }
-      if (!document.getElementById("profileSection").classList.contains("hidden") && !document.getElementById("profileSection").contains(document.activeElement)) {
-        setDaysInContainer("profileDaysBox", sched.scheduleDays);
-        document.getElementById("profileMorningStart").value = sched.morningStart;
-        document.getElementById("profileMorningHours").value = sched.morningHours;
-        document.getElementById("profileAfternoonStart").value = sched.afternoonStart;
-        document.getElementById("profileAfternoonHours").value = sched.afternoonHours;
-      }
-
-      if (!isMainUser(currentUser)) {
-        const assignedFloor = (currentUser.floor && FLOORS.includes(currentUser.floor)) ? currentUser.floor : "Ground Floor";
-        const zCfg = getZoneConfigForUser(currentUser, assignedFloor);
-        document.getElementById("floorSelect").value = assignedFloor;
-        document.getElementById("zoneRadiusMeters").value = String(zCfg.radiusMeters);
-        document.getElementById("zoneAnchorLat").value = zCfg.lat;
-        document.getElementById("zoneAnchorLng").value = zCfg.lng;
-        window.highlightRadiusPreset(zCfg.radiusMeters);
-      }
-
-      applyEditPermissions();
-    }
-
-    function openApp() {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
+      startZoneMonitor();
+    }
 
-      const dept = currentUser.department || "Operation";
-      const bossCode = getBossCode(dept);
-      const initSched = getScheduleForEntity(currentUser);
-      setDaysInContainer("profileDaysBox", initSched.scheduleDays);
-      document.getElementById("profileMorningStart").value = initSched.morningStart;
-      document.getElementById("profileMorningHours").value = initSched.morningHours;
-      document.getElementById("profileAfternoonStart").value = initSched.afternoonStart;
-      document.getElementById("profileAfternoonHours").value = initSched.afternoonHours;
+    function logout() {
+      stopZoneMonitor();
+      hideAlertBanner();
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
 
-      const deptSelect = document.getElementById("deptSelect");
-      if ([...deptSelect.options].some(o => o.value === dept)) {
-        deptSelect.value = dept;
-      }
-
-      const floorSelect = document.getElementById("floorSelect");
-      const initialFloor = (isMainUser(currentUser) && qrFloor && FLOORS.includes(qrFloor))
-        ? qrFloor
-        : (currentUser.floor && FLOORS.includes(currentUser.floor))
-          ? currentUser.floor
-          : "Ground Floor";
-      floorSelect.value = initialFloor;
-      const initZone = getZoneConfigForUser(currentUser, initialFloor);
-      document.getElementById("zoneAnchorLat").value = initZone.lat;
-      document.getElementById("zoneAnchorLng").value = initZone.lng;
-      document.getElementById("zoneRadiusMeters").value = String(initZone.radiusMeters);
-      window.highlightRadiusPreset(initZone.radiusMeters);
-
-      renderHeaderAndProfile();
-
-      if (unsubCurrentUser) unsubCurrentUser();
-      unsubCurrentUser = onSnapshot(doc(db, "app_users", currentUser.username), (snap) => {
-        if (!snap.exists()) {
-          alert("Your account was removed by Main/Admin.");
-          window.logout();
-          return;
-        }
-        currentUser = { ...snap.data(), username: currentUser.username };
-        if (localStorage.getItem("standby_user")) {
-          localStorage.setItem("standby_user", JSON.stringify(currentUser));
-        }
-        renderHeaderAndProfile();
+    function switchTab(tabName) {
+      const map = {
+        monitor: "monitorSection",
+        users: "usersSection",
+        qr: "qrSection",
+        checkin: "checkinSection",
+        profile: "profileSection"
+      };
+      Object.values(map).forEach((id) => {
+        document.getElementById(id)?.classList.add("hidden");
+      });
+      document.querySelectorAll("#appTabs .tab-btn").forEach((btn) => {
+        btn.classList.remove("active");
       });
 
-      if (canManageBoard(currentUser)) {
-        document.getElementById("tabMonitor").classList.remove("hidden");
-        document.getElementById("tabUsers").classList.remove("hidden");
-        document.getElementById("tabQr").classList.remove("hidden");
-        document.getElementById("tabCheckin").classList.remove("hidden");
-        document.getElementById("deptBreakdownBar").classList.toggle("hidden", !isMainUser(currentUser));
-        document.getElementById("deptFilterWrap").classList.toggle("hidden", !isMainUser(currentUser));
-        document.getElementById("adminMentorBox").classList.toggle("hidden", !isMainUser(currentUser));
-        document.getElementById("mainUserControlBox").classList.toggle("hidden", !isMainUser(currentUser));
-        document.getElementById("monitorTitle").innerHTML = isMainUser(currentUser)
-          ? `<svg class="ico ico-lg"><use href="#i-board"></use></svg><span>Live Floor Standby Overview (All Departments • Ground Floor – Floor 5)</span>`
-          : `<svg class="ico ico-lg"><use href="#i-board"></use></svg><span>Live Floor Standby Overview (${dept} • ${bossCode})</span>`;
-
-        const newRoleSelect = document.getElementById("newRole");
-        const newDeptSelect = document.getElementById("newDept");
-        newRoleSelect.onchange = syncDefaultBossPosition;
-
-        if (isMainUser(currentUser)) {
-          newRoleSelect.innerHTML = `
-            <option value="employee">Employee (Own Check-In Only)</option>
-            <option value="boss">Department Boss (GEP SC / KGE SC / OSC)</option>
-            <option value="main">Main User (Control All Departments)</option>
-          `;
-          newDeptSelect.disabled = false;
-          document.getElementById("usersListTitle").textContent = "All Accounts (All Departments)";
-        } else {
-          newRoleSelect.innerHTML = `<option value="employee">${dept} Employee (Own Check-In Only)</option>`;
-          newDeptSelect.value = dept;
-          newDeptSelect.disabled = true;
-          document.getElementById("usersListTitle").textContent = `${dept} (${bossCode}) Accounts`;
-        }
-
-        updateQrLink();
-        populateMentorFilter();
-        switchTab("monitor");
-        startManagerListeners();
-      } else {
-        document.getElementById("tabMonitor").classList.add("hidden");
-        document.getElementById("tabUsers").classList.add("hidden");
-        document.getElementById("tabQr").classList.add("hidden");
-        document.getElementById("tabCheckin").classList.remove("hidden");
-        document.getElementById("deptBreakdownBar").classList.add("hidden");
-        document.getElementById("adminMentorBox").classList.add("hidden");
-        document.getElementById("mainUserControlBox").classList.add("hidden");
-        switchTab("checkin");
-        startPersonalStandbyListener();
-      }
-
-      applyEditPermissions();
+      const targetId = map[tabName] || "monitorSection";
+      document.getElementById(targetId)?.classList.remove("hidden");
+      const activeBtn = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
+      if (activeBtn) activeBtn.classList.add("active");
+      renderBoardAndQr();
     }
 
-    window.switchTab = function (tab) {
-      if (!canManageBoard(currentUser) && (tab === "monitor" || tab === "users" || tab === "qr")) {
-        tab = "checkin";
+    function saveMyProfile() {
+      const name = (document.getElementById("profileFullName")?.value || "").trim();
+      const position = (document.getElementById("profilePosition")?.value || "").trim();
+      if (name) {
+        document.getElementById("welcomeUser").textContent = name;
       }
-
-      document.getElementById("monitorSection").classList.toggle("hidden", tab !== "monitor");
-      document.getElementById("usersSection").classList.toggle("hidden", tab !== "users");
-      document.getElementById("qrSection").classList.toggle("hidden", tab !== "qr");
-      document.getElementById("checkinSection").classList.toggle("hidden", tab !== "checkin");
-      document.getElementById("profileSection").classList.toggle("hidden", tab !== "profile");
-
-      document.getElementById("tabMonitor").classList.toggle("active", tab === "monitor");
-      document.getElementById("tabUsers").classList.toggle("active", tab === "users");
-      document.getElementById("tabQr").classList.toggle("active", tab === "qr");
-      document.getElementById("tabCheckin").classList.toggle("active", tab === "checkin");
-      document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
-
-      if (tab === "profile" && currentUser) {
-        const s = getScheduleForEntity(currentUser);
-        setDaysInContainer("profileDaysBox", s.scheduleDays);
-        document.getElementById("profileMorningStart").value = s.morningStart;
-        document.getElementById("profileMorningHours").value = s.morningHours;
-        document.getElementById("profileAfternoonStart").value = s.afternoonStart;
-        document.getElementById("profileAfternoonHours").value = s.afternoonHours;
+      if (position) {
+        document.getElementById("headerPosBadge").textContent = position;
+        const posInput = document.getElementById("positionInput");
+        if (posInput) posInput.value = position;
       }
-
-      applyEditPermissions();
-    };
-
-    window.saveMyProfile = async function () {
-      if (!currentUser) return;
-      if (!requireAdmin("change profile or schedule settings")) return;
-      const fullName = document.getElementById("profileFullName").value.trim();
-      const position = document.getElementById("profilePosition").value.trim();
-      const newPass = document.getElementById("profilePassword").value.trim();
-      const sched = normalizeSchedule({
-        scheduleDays: readDaysFromContainer("profileDaysBox"),
-        morningStart: document.getElementById("profileMorningStart").value,
-        morningHours: document.getElementById("profileMorningHours").value,
-        afternoonStart: document.getElementById("profileAfternoonStart").value,
-        afternoonHours: document.getElementById("profileAfternoonHours").value
-      });
-
-      if (!fullName) {
-        alert("Full name cannot be empty.");
-        return;
-      }
-
-      const updates = { fullName, ...sched };
-      if (position) updates.position = position;
-      if (newPass) updates.password = newPass;
-
-      await updateDoc(doc(db, "app_users", currentUser.username), updates);
-      const recSnap = await getDoc(doc(db, "standby_records", currentUser.username));
-      if (recSnap.exists()) {
-        await updateDoc(doc(db, "standby_records", currentUser.username), {
-          name: fullName,
-          ...(position ? { position } : {}),
-          ...sched
-        });
-      }
-      document.getElementById("profilePassword").value = "";
-      alert("Your profile and shift schedule have been saved!");
-    };
-
-    function getFloorUrl(floorVal) {
-      const base = window.location.origin + window.location.pathname;
-      return `${base}?floor=${encodeURIComponent(floorVal)}`;
+      updateScheduleBanner();
+      evaluateZoneNow();
     }
 
-    window.updateQrLink = function () {
-      const floorVal = document.getElementById("qrFloorSelect").value;
-      document.getElementById("qrLinkOutput").textContent = getFloorUrl(floorVal);
-    };
+    window.login = login;
+    window.logout = logout;
+    window.switchTab = switchTab;
+    window.saveMyProfile = saveMyProfile;
+    window.setRadiusPreset = setRadiusPreset;
+    window.highlightRadiusPreset = highlightRadiusPreset;
+    window.captureCurrentAnchor = captureCurrentAnchor;
+    window.applyFloorAnchorDefault = applyFloorAnchorDefault;
+    window.enableAlerts = enableAlerts;
+    window.evaluateZoneNow = evaluateZoneNow;
+    window.startZoneMonitor = startZoneMonitor;
+    window.stopZoneMonitor = stopZoneMonitor;
+    window.sendZoneAlertToBackend = sendZoneAlertToBackend;
+    window.getActiveShiftStatus = getActiveShiftStatus;
 
-    window.copyQrLink = async function () {
-      const floorVal = document.getElementById("qrFloorSelect").value;
-      const url = getFloorUrl(floorVal);
-      try {
-        await navigator.clipboard.writeText(url);
-        alert(`Copied link for ${floorVal}!`);
-      } catch (e) {
-        prompt("Copy this link:", url);
-      }
-    };
-
-    window.createUser = async function () {
-      if (!requireAdmin("create staff accounts")) return;
-      const fullName = document.getElementById("newFullName").value.trim();
-      const username = document.getElementById("newUsername").value.trim().toLowerCase().replace(/\s+/g, "");
-      const rawStaffId = document.getElementById("newStaffId").value.trim();
-      const staffId = normalizeNumericId(rawStaffId, 169 + latestUsers.length);
-      const password = document.getElementById("newPassword").value.trim();
-      const mentor = document.getElementById("newMentor").value.trim() || "Unassigned";
-      const role = document.getElementById("newRole").value;
-      const department = document.getElementById("newDept").value;
-      const defaultPos = role === "boss" ? getBossCode(department) : role === "main" ? "Main Controller" : "Staff";
-      const position = document.getElementById("newPosition").value.trim() || defaultPos;
-      const floor = document.getElementById("newFloor").value;
-      const rawNewLat = parseFloat(document.getElementById("newZoneLat").value);
-      const rawNewLng = parseFloat(document.getElementById("newZoneLng").value);
-      const rawNewRad = parseFloat(document.getElementById("newZoneRadius").value);
-      const zoneAnchorLat = !Number.isNaN(rawNewLat) ? rawNewLat : null;
-      const zoneAnchorLng = !Number.isNaN(rawNewLng) ? rawNewLng : null;
-      const zoneRadiusMeters = !Number.isNaN(rawNewRad) && rawNewRad > 0 ? rawNewRad : null;
-
-      const sched = normalizeSchedule({
-        scheduleDays: readDaysFromContainer("newDaysBox"),
-        morningStart: document.getElementById("newMorningStart").value,
-        morningHours: document.getElementById("newMorningHours").value,
-        afternoonStart: document.getElementById("newAfternoonStart").value,
-        afternoonHours: document.getElementById("newAfternoonHours").value
-      });
-
-      if (!fullName || !username || !password) {
-        alert("Please fill in Full Name, User ID, and Password.");
-        return;
-      }
-
-      await setDoc(doc(db, "app_users", username), {
-        username,
-        staffId,
-        password,
-        fullName,
-        position,
-        mentor,
-        role,
-        department,
-        floor,
-        zoneAnchorLat,
-        zoneAnchorLng,
-        zoneRadiusMeters,
-        ...sched
-      });
-
-      document.getElementById("newFullName").value = "";
-      document.getElementById("newUsername").value = "";
-      document.getElementById("newStaffId").value = "";
-      document.getElementById("newPassword").value = "";
-      document.getElementById("newPosition").value = "";
-      document.getElementById("newMentor").value = "";
-      document.getElementById("newZoneLat").value = "";
-      document.getElementById("newZoneLng").value = "";
-      document.getElementById("newZoneRadius").value = "";
-      alert(`Account created for ${fullName} (User ID: ${username} | ${formatScheduleSummary(sched)})!`);
-    };
-
-    async function syncMentorToStandbyRecord(username, mentorName) {
-      const recRef = doc(db, "standby_records", username);
-      const recSnap = await getDoc(recRef);
-      if (recSnap.exists()) {
-        await updateDoc(recRef, { mentor: mentorName });
-      }
-    }
-
-    function populateMentorFilter() {
-      const select = document.getElementById("mentorFilter");
-      if (!select) return;
-      const previousVal = select.value || "ALL";
-      const scopedRecords = getScopedStandbyRecords(latestStandbyRecords);
-      const scopedUsers = isMainUser(currentUser)
-        ? latestUsers
-        : latestUsers.filter(u => (u.department || "Operation") === (currentUser?.department || "Operation"));
-
-      const mentorsSet = new Set();
-      scopedUsers.forEach(u => {
-        const m = (u.mentor || "").trim();
-        if (m) mentorsSet.add(m);
-      });
-      scopedRecords.forEach(r => {
-        const m = getEffectiveMentor(r);
-        if (m) mentorsSet.add(m);
-      });
-
-      const sortedMentors = [...mentorsSet].sort((a, b) => a.localeCompare(b));
-      select.innerHTML = `<option value="ALL">All Mentors</option>`;
-      sortedMentors.forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = m;
-        select.appendChild(opt);
-      });
-
-      if ([...select.options].some(o => o.value === previousVal)) {
-        select.value = previousVal;
-      } else {
-        select.value = "ALL";
-      }
-    }
-
-    function populateMentorBox() {
-      if (!isMainUser(currentUser)) return;
-      const sel = document.getElementById("mentorTargetSelect");
-      const currentVal = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || sel.value;
-
-      sel.innerHTML = "";
-      latestUsers.forEach(u => {
-        const opt = document.createElement("option");
-        opt.value = u.username;
-        const sId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
-        opt.textContent = `ID #${sId} (${u.username}) — ${u.fullName || u.username} [Mentor: ${u.mentor || "Unassigned"}]`;
-        sel.appendChild(opt);
-      });
-
-      const matched = findUserByAnyId(currentVal);
-      if (matched) {
-        sel.value = matched.username;
-        document.getElementById("mentorTargetIdInput").value = matched.username;
-        if (document.activeElement !== document.getElementById("mentorNameInput")) {
-          document.getElementById("mentorNameInput").value = matched.mentor || "";
-        }
-      } else if (sel.value) {
-        const first = findUserByAnyId(sel.value);
-        if (first) {
-          document.getElementById("mentorTargetIdInput").value = first.username;
-          if (document.activeElement !== document.getElementById("mentorNameInput")) {
-            document.getElementById("mentorNameInput").value = first.mentor || "";
-          }
-        }
-      }
-    }
-
-    window.onMentorTargetChange = function () {
-      const selected = document.getElementById("mentorTargetSelect").value;
-      const matched = findUserByAnyId(selected);
-      document.getElementById("mentorTargetIdInput").value = matched ? matched.username : selected;
-      document.getElementById("mentorNameInput").value = matched?.mentor || "";
-    };
-
-    window.adminSetMentor = async function () {
-      if (!requireAdmin("set mentors")) return;
-      const rawId = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || document.getElementById("mentorTargetSelect").value;
-      const matched = findUserByAnyId(rawId);
-      const targetId = matched ? matched.username : rawId;
-      const mentorName = document.getElementById("mentorNameInput").value.trim();
-
-      if (!targetId) {
-        alert("Please select or enter a User ID or Numeric Staff ID.");
-        return;
-      }
-      if (!mentorName) {
-        alert("Please enter a mentor name.");
-        return;
-      }
-
-      const snap = await getDoc(doc(db, "app_users", targetId));
-      if (!snap.exists()) {
-        alert(`No account found for "${rawId}".`);
-        return;
-      }
-
-      await updateDoc(doc(db, "app_users", targetId), { mentor: mentorName });
-      await syncMentorToStandbyRecord(targetId, mentorName);
-      alert(`Mentor "${mentorName}" assigned to ${snap.data().fullName || targetId}!`);
-    };
-
-    window.adminClearMentor = async function () {
-      if (!requireAdmin("clear mentors")) return;
-      const rawId = document.getElementById("mentorTargetIdInput").value.trim().toLowerCase() || document.getElementById("mentorTargetSelect").value;
-      const matched = findUserByAnyId(rawId);
-      const targetId = matched ? matched.username : rawId;
-
-      if (!targetId) {
-        alert("Please select or enter a User ID or Numeric Staff ID.");
-        return;
-      }
-      const snap = await getDoc(doc(db, "app_users", targetId));
-      if (!snap.exists()) {
-        alert(`No account found for "${rawId}".`);
-        return;
-      }
-
-      await updateDoc(doc(db, "app_users", targetId), { mentor: "Unassigned" });
-      await syncMentorToStandbyRecord(targetId, "Unassigned");
-      document.getElementById("mentorNameInput").value = "";
-      alert(`Cleared mentor for ${snap.data().fullName || targetId}.`);
-    };
-
-    function populateMainUserSelector() {
-      if (!isMainUser(currentUser)) return;
-      const dropdown = document.getElementById("selectUserIdDropdown");
-      const currentSelected = document.getElementById("editTargetUserId").value.trim().toLowerCase() || dropdown.value;
-
-      dropdown.innerHTML = "";
-      latestUsers.forEach(u => {
-        const opt = document.createElement("option");
-        opt.value = u.username;
-        const sId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
-        opt.textContent = `ID #${sId} (${u.username}) — ${u.fullName || u.username} [${u.department || "Operation"}]`;
-        dropdown.appendChild(opt);
-      });
-
-      const matched = findUserByAnyId(currentSelected);
-      if (matched) {
-        dropdown.value = matched.username;
-        fillMainUserEditorFromId(matched.username);
-      } else if (dropdown.value) {
-        fillMainUserEditorFromId(dropdown.value);
-      }
-
-      populateMentorBox();
-    }
-
-    function fillMainUserEditorFromId(userId) {
-      const matched = findUserByAnyId(userId);
-      if (!matched) {
-        document.getElementById("editTargetUserId").value = (userId || "").trim().toLowerCase();
-        return;
-      }
-
-      const sched = normalizeSchedule(matched);
-      document.getElementById("editTargetUserId").value = matched.username;
-      document.getElementById("editTargetStaffId").value = normalizeNumericId(matched.staffId, matched.username === "pheaktra" ? 168 : 100);
-      document.getElementById("editTargetFullName").value = matched.fullName || "";
-      document.getElementById("editTargetPassword").value = "";
-      document.getElementById("editTargetPosition").value = matched.position || "";
-      document.getElementById("editTargetMentor").value = matched.mentor || "Unassigned";
-      setDaysInContainer("editDaysBox", sched.scheduleDays);
-      document.getElementById("editMorningStart").value = sched.morningStart;
-      document.getElementById("editMorningHours").value = sched.morningHours;
-      document.getElementById("editAfternoonStart").value = sched.afternoonStart;
-      document.getElementById("editAfternoonHours").value = sched.afternoonHours;
-      document.getElementById("editTargetRole").value = isMainUser(matched) ? "main" : (matched.role || "employee");
-      document.getElementById("editTargetDept").value = matched.department || "Operation";
-      document.getElementById("editTargetFloor").value = FLOORS.includes(matched.floor) ? matched.floor : "Ground Floor";
-      document.getElementById("editTargetZoneRadius").value = matched.zoneRadiusMeters ?? "";
-      document.getElementById("editTargetAnchorLat").value = matched.zoneAnchorLat ?? "";
-      document.getElementById("editTargetAnchorLng").value = matched.zoneAnchorLng ?? "";
-      const editorStatus = document.getElementById("editorGeoStatusText");
-      if (editorStatus) {
-        editorStatus.textContent = (typeof matched.zoneAnchorLat === "number" && typeof matched.zoneAnchorLng === "number")
-          ? `Saved custom anchor: ${matched.zoneAnchorLat}, ${matched.zoneAnchorLng}`
-          : "Editor anchor: Using floor default unless set";
-      }
-    }
-
-    window.onSelectUserByIdChange = function () {
-      const selectedId = document.getElementById("selectUserIdDropdown").value;
-      fillMainUserEditorFromId(selectedId);
-    };
-
-    window.mainUpdateSelectedUser = async function () {
-      if (!requireAdmin("edit users, schedules, or zones by ID")) return;
-      const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
-      const matched = findUserByAnyId(rawInput);
-      const targetId = matched ? matched.username : rawInput;
-
-      if (!targetId) {
-        alert("Please select or enter a User ID or Numeric Staff ID.");
-        return;
-      }
-      const snap = await getDoc(doc(db, "app_users", targetId));
-      if (!snap.exists()) {
-        alert(`No user found with ID "${rawInput}".`);
-        return;
-      }
-
-      const existing = snap.data();
-      const rawNewStaffId = document.getElementById("editTargetStaffId").value.trim();
-      const staffId = targetId === "pheaktra" ? "168" : normalizeNumericId(rawNewStaffId || existing.staffId, 100);
-      const fullName = document.getElementById("editTargetFullName").value.trim() || existing.fullName;
-      const newPass = document.getElementById("editTargetPassword").value.trim();
-      const position = document.getElementById("editTargetPosition").value.trim() || existing.position || "Staff";
-      const mentor = document.getElementById("editTargetMentor").value.trim() || existing.mentor || "Unassigned";
-      const role = targetId === "pheaktra" ? "main" : document.getElementById("editTargetRole").value;
-      const department = document.getElementById("editTargetDept").value;
-      const floor = document.getElementById("editTargetFloor").value;
-      const rawLat = parseFloat(document.getElementById("editTargetAnchorLat").value);
-      const rawLng = parseFloat(document.getElementById("editTargetAnchorLng").value);
-      const rawRad = parseFloat(document.getElementById("editTargetZoneRadius").value);
-      const zoneAnchorLat = !Number.isNaN(rawLat) ? rawLat : null;
-      const zoneAnchorLng = !Number.isNaN(rawLng) ? rawLng : null;
-      const zoneRadiusMeters = !Number.isNaN(rawRad) && rawRad > 0 ? rawRad : null;
-
-      const sched = normalizeSchedule({
-        scheduleDays: readDaysFromContainer("editDaysBox"),
-        morningStart: document.getElementById("editMorningStart").value,
-        morningHours: document.getElementById("editMorningHours").value,
-        afternoonStart: document.getElementById("editAfternoonStart").value,
-        afternoonHours: document.getElementById("editAfternoonHours").value
-      });
-
-      await setDoc(doc(db, "app_users", targetId), {
-        ...existing,
-        username: targetId,
-        staffId,
-        fullName,
-        position,
-        mentor,
-        role,
-        department,
-        floor,
-        zoneAnchorLat,
-        zoneAnchorLng,
-        zoneRadiusMeters,
-        ...sched,
-        password: newPass || existing.password
-      });
-      const recSnap = await getDoc(doc(db, "standby_records", targetId));
-      if (recSnap.exists()) {
-        await updateDoc(doc(db, "standby_records", targetId), {
-          name: fullName,
-          position,
-          mentor,
-          department,
-          floor,
-          zoneAnchorLat,
-          zoneAnchorLng,
-          zoneRadiusMeters,
-          ...sched
-        });
-      }
-      document.getElementById("editTargetPassword").value = "";
-      alert(`Updated user "${targetId}" (${formatScheduleSummary(sched)})!`);
-    };
-
-    window.mainResetSelectedPassword = async function () {
-      if (!requireAdmin("reset passwords by ID")) return;
-      const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
-      const matched = findUserByAnyId(rawInput);
-      const targetId = matched ? matched.username : rawInput;
-      const newPass = document.getElementById("editTargetPassword").value.trim();
-
-      if (!targetId || !newPass) {
-        alert("Enter the User ID / Numeric Staff ID and the new password first.");
-        return;
-      }
-      const snap = await getDoc(doc(db, "app_users", targetId));
-      if (!snap.exists()) {
-        alert(`No user found with ID "${rawInput}".`);
-        return;
-      }
-      await updateDoc(doc(db, "app_users", targetId), { password: newPass });
-      document.getElementById("editTargetPassword").value = "";
-      alert(`Password reset for User ID "${targetId}".`);
-    };
-
-    window.mainRemoveSelectedUser = async function () {
-      if (!requireAdmin("remove users by ID")) return;
-      const rawInput = document.getElementById("editTargetUserId").value.trim().toLowerCase();
-      const matched = findUserByAnyId(rawInput);
-      const targetId = matched ? matched.username : rawInput;
-
-      if (!targetId) {
-        alert("Please select or enter a User ID or Numeric Staff ID to remove.");
-        return;
-      }
-      if (targetId === "pheaktra" || targetId === "admin") {
-        alert("Cannot remove the main controller account.");
-        return;
-      }
-      if (confirm(`Remove user with ID "${targetId}" permanently?`)) {
-        await deleteDoc(doc(db, "app_users", targetId));
-        try { await deleteDoc(doc(db, "standby_records", targetId)); } catch (e) {}
-        document.getElementById("editTargetUserId").value = "";
-        document.getElementById("editTargetStaffId").value = "";
-        document.getElementById("editTargetFullName").value = "";
-        document.getElementById("editTargetPassword").value = "";
-        alert(`Removed user "${targetId}".`);
-      }
-    };
-
-    window.pickUserForMainControl = function (username) {
-      if (!isMainUser(currentUser)) return;
-      fillMainUserEditorFromId(username);
-      document.getElementById("selectUserIdDropdown").value = username;
-      document.getElementById("mentorTargetSelect").value = username;
-      document.getElementById("mentorTargetIdInput").value = username;
-      const matched = findUserByAnyId(username);
-      document.getElementById("mentorNameInput").value = matched?.mentor || "";
-      document.getElementById("mainUserControlBox").scrollIntoView({ behavior: "smooth" });
-    };
-
-    window.deleteUser = async function (username) {
-      if (!requireAdmin("remove accounts")) return;
-      if (username === "pheaktra" || username === "admin") {
-        alert("Cannot delete the main controller account.");
-        return;
-      }
-      if (confirm(`Delete account ID "${username}"?`)) {
-        await deleteDoc(doc(db, "app_users", username));
-        try { await deleteDoc(doc(db, "standby_records", username)); } catch (e) {}
-      }
-    };
-
-    window.resetAlertStatus = async function (username) {
-      const person = latestStandbyRecords.find(r => r.username === username);
-      if (!person) return;
-      if (!isMainUser(currentUser) && (person.department || "Operation") !== currentUser.department) {
-        alert("You can only reset alerts for your own department.");
-        return;
-      }
-      const mins = person.intervalMins || 10;
-      const now = Date.now();
-      await setDoc(doc(db, "standby_records", username), {
-        ...person,
-        status: "STANDBY",
-        intervalMins: mins,
-        deadline: now + mins * 60 * 1000,
-        lastHeartbeatAt: now,
-        updatedAt: new Date(now).toISOString()
-      });
-      document.getElementById("alertBanner").style.display = "none";
-    };
-
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.25;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 350);
-      } catch (e) {}
-    }
-
-    function triggerAppAlert(title, message) {
-      const banner = document.getElementById("alertBanner");
-      banner.style.display = "block";
-      banner.style.animation = "none";
-      void banner.offsetWidth;
-      banner.style.animation = "alertShake 0.45s var(--ease-out)";
-      banner.textContent = `${title}: ${message}`;
-
-      const log = document.getElementById("alertLog");
-      if (log) {
-        const time = new Date().toLocaleTimeString();
-        if (log.textContent === "No alerts yet.") log.innerHTML = "";
-        log.innerHTML = `<div><strong>[${time}]</strong> ${title} — ${message}</div>` + log.innerHTML;
-      }
-
-      playBeep();
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(title, { body: message });
-      }
-    }
-
-    window.enableAlerts = async function () {
-      playBeep();
-      if ("Notification" in window) {
-        const res = await Notification.requestPermission();
-        alert(res === "granted" ? "App sound & phone alerts enabled!" : "Sound enabled (browser notifications blocked).");
-      } else {
-        alert("Sound alerts enabled!");
-      }
-    };
-
-    async function writeAutoCatchStatus(statusCode, deadline, extraFields = {}) {
-      if (!currentUser || !activeStandbySession) return;
-      const now = Date.now();
-      if (!isWithinWorkSchedule(currentUser, now)) return;
-      const sched = getScheduleForEntity(currentUser);
-      await setDoc(doc(db, "standby_records", currentUser.username), {
-        username: currentUser.username,
-        staffId: normalizeNumericId(currentUser.staffId, currentUser.username === "pheaktra" ? 168 : 100),
-        name: currentUser.fullName || currentUser.username,
-        position: activeStandbySession.position,
-        mentor: currentUser.mentor || "Unassigned",
-        department: activeStandbySession.department,
-        floor: activeStandbySession.floor,
-        ...sched,
-        zoneSource: activeStandbySession.zoneSource || "gps_heartbeat",
-        intervalMins: activeStandbySession.mins,
-        zoneRadiusMeters: activeStandbySession.radiusMeters,
-        anchorLat: activeStandbySession.anchorLat ?? null,
-        anchorLng: activeStandbySession.anchorLng ?? null,
-        distanceMeters: activeStandbySession.lastDistanceMeters ?? null,
-        gpsAccuracyMeters: activeStandbySession.lastAccuracyMeters ?? null,
-        status: statusCode,
-        deadline: deadline ?? null,
-        lastHeartbeatAt: now,
-        updatedAt: new Date(now).toISOString(),
-        ...extraFields
-      });
-    }
-
-    async function runOneMinuteZoneCheck() {
-      if (!currentUser || !activeStandbySession || alertSentForCycle) return;
-      if (!isWithinWorkSchedule(currentUser, Date.now())) {
-        outOfZoneStrikes = 0;
-        document.getElementById("geoStatusText").textContent = "Off work schedule — zone check & alerts paused";
-        return;
-      }
-      const { anchorLat, anchorLng, radiusMeters } = activeStandbySession;
-      if (typeof anchorLat !== "number" || typeof anchorLng !== "number" || Number.isNaN(anchorLat) || Number.isNaN(anchorLng)) {
-        document.getElementById("geoStatusText").textContent = "Zone distance check: No anchor coordinates set";
-        return;
-      }
-
-      const geoStatus = document.getElementById("geoStatusText");
-      try {
-        const pos = await getCurrentPositionPromise();
-        const curLat = pos.coords.latitude;
-        const curLng = pos.coords.longitude;
-        const acc = Math.round(pos.coords.accuracy || 0);
-        const dist = Number(haversineMeters(anchorLat, anchorLng, curLat, curLng).toFixed(1));
-        activeStandbySession.lastDistanceMeters = dist;
-        activeStandbySession.lastAccuracyMeters = acc;
-
-        // Testing mode: allow up to 100m accuracy indoors; restore Math.max(radiusMeters * 1.5, 4) for production
-        const maxAllowedAccuracy = Math.max(radiusMeters * 10, 100);
-        if (acc > maxAllowedAccuracy) {
-          geoStatus.textContent = `1m Check ignored (${dist}m, low GPS accuracy ±${acc}m > ±${maxAllowedAccuracy}m)`;
-          return;
-        }
-
-        if (dist > radiusMeters) {
-          outOfZoneStrikes += 1;
-          geoStatus.textContent = `Outside ${radiusMeters}m (${dist}m, ±${acc}m) — strike ${outOfZoneStrikes}/${REQUIRED_OUT_OF_ZONE_STRIKES}`;
-          if (outOfZoneStrikes >= REQUIRED_OUT_OF_ZONE_STRIKES) {
-            outOfZoneStrikes = 0;
-            alertSentForCycle = true;
-            clearInterval(countdownInterval);
-            clearInterval(heartbeatInterval);
-            clearInterval(geoCheckInterval);
-            document.getElementById("timerDisplay").textContent = `Auto-Caught: Left ${radiusMeters}m zone (${dist}m away)`;
-            await writeAutoCatchStatus("LEFT_ZONE", activeStandbySession.deadline, {
-              distanceMeters: dist,
-              gpsAccuracyMeters: acc
-            });
-          }
-        } else {
-          outOfZoneStrikes = 0;
-          geoStatus.textContent = `1m Check: ${dist}m from anchor (limit ${radiusMeters}m, ±${acc}m accuracy)`;
-          await updateDoc(doc(db, "standby_records", currentUser.username), {
-            distanceMeters: dist,
-            gpsAccuracyMeters: acc,
-            lastHeartbeatAt: Date.now(),
-            updatedAt: new Date(now).toISOString()
-          });
-        }
-      } catch (e) {
-        geoStatus.textContent = `1m Check skipped: ${e.message || "Location unavailable"}`;
-      }
-    }
-
-    function startOneMinuteZoneLoop() {
-      if (geoCheckInterval) clearInterval(geoCheckInterval);
-      runOneMinuteZoneCheck();
-      geoCheckInterval = setInterval(runOneMinuteZoneCheck, GEO_CHECK_INTERVAL_MS);
-    }
-
-    async function sendHeartbeatPing() {
-      if (!currentUser || !activeStandbySession || alertSentForCycle || document.hidden) return;
-      const now = Date.now();
-      if (!isWithinWorkSchedule(currentUser, now)) return;
-      if (now >= activeStandbySession.deadline) return;
-      try {
-        await updateDoc(doc(db, "standby_records", currentUser.username), {
-          lastHeartbeatAt: now,
-          updatedAt: new Date(now).toISOString()
-        });
-      } catch (e) {}
-    }
-
-    function startHeartbeatLoop() {
-      if (heartbeatInterval) clearInterval(heartbeatInterval);
-      heartbeatInterval = setInterval(sendHeartbeatPing, HEARTBEAT_PING_MS);
-    }
-
-    function scheduleAwayCatch() {
-      if (awayTimeout) clearTimeout(awayTimeout);
-      if (!currentUser || !activeStandbySession || alertSentForCycle) return;
-      if (!isWithinWorkSchedule(currentUser, Date.now())) return;
-      const mode = document.getElementById("tabAwayMode").value;
-      if (mode === "off") return;
-
-      const delayMs = mode === "immediate" ? 0 : 60 * 1000;
-      awayTimeout = setTimeout(async () => {
-        if (document.hidden && activeStandbySession && !alertSentForCycle && isWithinWorkSchedule(currentUser, Date.now())) {
-          alertSentForCycle = true;
-          clearInterval(countdownInterval);
-          clearInterval(heartbeatInterval);
-          clearInterval(geoCheckInterval);
-          document.getElementById("timerDisplay").textContent = "Auto-Caught: Left/backgrounded check-in tab";
-          await writeAutoCatchStatus("AUTO_LEFT_ZONE", activeStandbySession.deadline);
-        }
-      }, delayMs);
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!currentUser || !activeStandbySession || alertSentForCycle) return;
-      if (document.hidden) {
-        scheduleAwayCatch();
-      } else {
-        if (awayTimeout) {
-          clearTimeout(awayTimeout);
-          awayTimeout = null;
-        }
-        sendHeartbeatPing();
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPersistedZoneConfig();
+      syncInputsFromState();
+      const appView = document.getElementById("appView");
+      if (appView && !appView.classList.contains("hidden")) {
+        startZoneMonitor();
       }
     });
-
-    window.confirmStandby = async function () {
-      const isAdmin = isMainUser(currentUser);
-      const position = isAdmin
-        ? (document.getElementById("positionInput").value.trim() || currentUser.position || "Staff")
-        : (currentUser.position || "Staff");
-      const department = isAdmin
-        ? document.getElementById("deptSelect").value
-        : (currentUser.department || "Operation");
-      const floor = isAdmin
-        ? document.getElementById("floorSelect").value
-        : (FLOORS.includes(currentUser.floor) ? currentUser.floor : "Ground Floor");
-      const mins = isAdmin
-        ? (parseInt(document.getElementById("intervalMins").value, 10) || 20)
-        : 20;
-
-      const zCfg = getZoneConfigForUser(currentUser, floor);
-      const radiusMeters = isAdmin
-        ? (parseFloat(document.getElementById("zoneRadiusMeters").value) || zCfg.radiusMeters)
-        : zCfg.radiusMeters;
-
-      let anchorLat = isAdmin ? parseFloat(document.getElementById("zoneAnchorLat").value) : zCfg.lat;
-      let anchorLng = isAdmin ? parseFloat(document.getElementById("zoneAnchorLng").value) : zCfg.lng;
-      let lastAccuracyMeters = null;
-
-      if (Number.isNaN(anchorLat) || Number.isNaN(anchorLng)) {
-        if (isAdmin) {
-          try {
-            const pos = await getCurrentPositionPromise();
-            anchorLat = Number(pos.coords.latitude.toFixed(6));
-            anchorLng = Number(pos.coords.longitude.toFixed(6));
-            lastAccuracyMeters = Math.round(pos.coords.accuracy || 0);
-            document.getElementById("zoneAnchorLat").value = anchorLat;
-            document.getElementById("zoneAnchorLng").value = anchorLng;
-            document.getElementById("geoStatusText").textContent = `Anchor auto-set: ${anchorLat}, ${anchorLng} (±${lastAccuracyMeters}m)`;
-          } catch (e) {
-            anchorLat = zCfg.lat;
-            anchorLng = zCfg.lng;
-          }
-        } else {
-          anchorLat = zCfg.lat;
-          anchorLng = zCfg.lng;
-        }
-      }
-
-      document.getElementById("floorSelect").value = floor;
-      document.getElementById("zoneRadiusMeters").value = String(radiusMeters);
-      document.getElementById("zoneAnchorLat").value = anchorLat;
-      document.getElementById("zoneAnchorLng").value = anchorLng;
-      document.getElementById("intervalMins").value = mins;
-      window.highlightTimerPreset(mins);
-      window.highlightRadiusPreset(radiusMeters);
-
-      const now = Date.now();
-      const deadline = now + mins * 60 * 1000;
-      outOfZoneStrikes = 0;
-      alertSentForCycle = false;
-      activeStandbySession = {
-        position,
-        department,
-        floor,
-        zoneSource: qrFloor ? "qr_floor" : "gps_heartbeat",
-        mins,
-        deadline,
-        radiusMeters,
-        anchorLat,
-        anchorLng,
-        lastDistanceMeters: anchorLat !== null ? 0 : null,
-        lastAccuracyMeters
-      };
-
-      await writeAutoCatchStatus("STANDBY", deadline, {
-        distanceMeters: anchorLat !== null ? 0 : null
-      });
-      document.getElementById("alertBanner").style.display = "none";
-      startCountdown(deadline);
-      startHeartbeatLoop();
-      startOneMinuteZoneLoop();
-    };
-
-    function startCountdown(deadline) {
-      clearInterval(countdownInterval);
-      countdownInterval = setInterval(async () => {
-        if (!isWithinWorkSchedule(currentUser, Date.now())) {
-          document.getElementById("timerDisplay").textContent =
-            `Off Work Schedule (${formatScheduleSummary(currentUser)}) • Alerts Paused`;
-          return;
-        }
-        const remainingMs = deadline - Date.now();
-        if (remainingMs <= 0) {
-          clearInterval(countdownInterval);
-          clearInterval(heartbeatInterval);
-          clearInterval(geoCheckInterval);
-          document.getElementById("timerDisplay").textContent = "Auto-Caught: Check-in window expired!";
-          if (!alertSentForCycle && activeStandbySession) {
-            alertSentForCycle = true;
-            await writeAutoCatchStatus("MISSED_CHECKIN", deadline);
-          }
-          return;
-        }
-        const totalSecs = Math.floor(remainingMs / 1000);
-        const m = Math.floor(totalSecs / 60);
-        const s = totalSecs % 60;
-        document.getElementById("timerDisplay").textContent =
-          `Timer: ${m}m ${s < 10 ? "0" : ""}${s}s • Radius: ${activeStandbySession.radiusMeters}m (1m check) • ${activeStandbySession.department} • ${activeStandbySession.floor}`;
-      }, 1000);
-    }
-
-    function updateDashboardKpis(allRecords) {
-      const nowMs = Date.now();
-      const scoped = getScopedStandbyRecords(allRecords).map(r => ({
-        ...r,
-        effectiveStatus: evaluateRecordStatus(r, nowMs)
-      }));
-      const standbyCount = scoped.filter(r => r.effectiveStatus === "STANDBY").length;
-      const leftCount = scoped.filter(r => r.effectiveStatus === "LEFT_ZONE" || r.effectiveStatus === "AUTO_LEFT_ZONE").length;
-      const missedCount = scoped.filter(r => r.effectiveStatus === "MISSED_CHECKIN" || r.effectiveStatus === "STALE_HEARTBEAT").length;
-      const activeFloorSet = new Set(scoped.filter(r => r.effectiveStatus === "STANDBY").map(r => r.floor).filter(Boolean));
-
-      const kgeCount = allRecords.filter(r => r.department === "KGE").length;
-      const gepCount = allRecords.filter(r => r.department === "GEP").length;
-      const opCount = allRecords.filter(r => (r.department || "Operation") === "Operation").length;
-
-      document.getElementById("kpiStandby").textContent = standbyCount;
-      document.getElementById("kpiLeft").textContent = leftCount;
-      document.getElementById("kpiMissed").textContent = missedCount;
-      document.getElementById("kpiFloors").textContent = `${activeFloorSet.size} / ${FLOORS.length}`;
-
-      document.getElementById("deptCountKGE").textContent = `KGE: ${kgeCount}`;
-      document.getElementById("deptCountGEP").textContent = `GEP: ${gepCount}`;
-      document.getElementById("deptCountOperation").textContent = `Operation: ${opCount}`;
-    }
-
-    function processBoardUpdates() {
-      if (!currentUser || !canManageBoard(currentUser)) return;
-      const nowMs = Date.now();
-      updateDashboardKpis(latestStandbyRecords);
-
-      const scopedForAlerts = getScopedStandbyRecords(latestStandbyRecords);
-      scopedForAlerts.forEach(person => {
-        const effStatus = evaluateRecordStatus(person, nowMs);
-        if (effStatus === "OFF_SCHEDULE") return;
-        const hbMarker = person.lastHeartbeatAt || person.updatedAt || "";
-        const distMarker = person.distanceMeters ?? "";
-        const key = `${person.username}_${effStatus}_${hbMarker}_${distMarker}`;
-        if (ALERT_STATUSES.has(effStatus) && lastAlertedMap[person.username] !== key) {
-          lastAlertedMap[person.username] = key;
-          const pDept = person.department || "Operation";
-          const pPos = person.position ? ` (${person.position})` : "";
-          const effectiveMentor = getEffectiveMentor(person);
-          const pMentor = effectiveMentor !== "Unassigned" ? ` • Mentor: ${effectiveMentor}` : "";
-          const pStaffId = person.staffId ? ` [#${person.staffId}]` : "";
-          const distText = typeof person.distanceMeters === "number"
-            ? ` • ${person.distanceMeters}m / ${person.zoneRadiusMeters || "?"}m`
-            : "";
-          const alertTitle = effStatus === "AUTO_LEFT_ZONE"
-            ? "AUTO-CAUGHT ZONE LEAVE"
-            : effStatus === "LEFT_ZONE"
-              ? `ZONE LEAVE ALERT${distText}`
-              : effStatus === "STALE_HEARTBEAT"
-                ? "STALE HEARTBEAT (ZONE UNVERIFIED)"
-                : "MISSED CHECK-IN";
-          triggerAppAlert(
-            alertTitle,
-            `${person.name}${pStaffId}${pPos}${pMentor} [${pDept}] on ${person.floor}`
-          );
-        }
-      });
-
-      renderFloorsBoard();
-    }
-
-    window.renderFloorsBoard = function () {
-      const nowMs = Date.now();
-      const scoped = getScopedStandbyRecords(latestStandbyRecords);
-      const selectedDept = isMainUser(currentUser) ? document.getElementById("deptFilter").value : currentUser.department;
-      const selectedMentor = document.getElementById("mentorFilter")?.value || "ALL";
-
-      const filtered = scoped.filter(r => {
-        const deptMatch = selectedDept === "ALL" || (r.department || "Operation") === selectedDept;
-        const mentorMatch = selectedMentor === "ALL" || getEffectiveMentor(r) === selectedMentor;
-        return deptMatch && mentorMatch;
-      });
-
-      const grid = document.getElementById("floorsGrid");
-      grid.innerHTML = "";
-
-      FLOORS.forEach(floorName => {
-        const floorStaff = filtered.filter(r => r.floor === floorName);
-        const box = document.createElement("div");
-        box.className = "floor-box";
-
-        let rowsHtml = `
-          <div class="floor-title">
-            <span>${floorName}</span>
-            <span class="pos-badge">${floorStaff.length} staff</span>
-          </div>`;
-        if (floorStaff.length === 0) {
-          rowsHtml += `<div class="small">No active check-ins</div>`;
-        } else {
-          floorStaff.forEach(person => {
-            const effStatus = evaluateRecordStatus(person, nowMs);
-            const isOffSchedule = effStatus === "OFF_SCHEDULE";
-            const isAlert = !isOffSchedule && effStatus !== "STANDBY";
-            const badgeClass = isAlert ? "badge-alert" : isOffSchedule ? "badge-off" : "badge-ok";
-            const pDept = person.department || "Operation";
-            const pPos = person.position ? ` • ${person.position}` : "";
-            const pMentor = ` • Mentor: ${getEffectiveMentor(person)}`;
-            const pStaffId = person.staffId ? ` (#${person.staffId})` : "";
-            const distInfo = !isOffSchedule && typeof person.distanceMeters === "number"
-              ? ` • ${person.distanceMeters}m/${person.zoneRadiusMeters || "?"}m`
-              : "";
-            const hbMs = typeof person.lastHeartbeatAt === "number"
-              ? person.lastHeartbeatAt
-              : Date.parse(person.lastHeartbeatAt || person.updatedAt || 0);
-            const hbAgeSecs = hbMs ? Math.max(0, Math.floor((nowMs - hbMs) / 1000)) : null;
-            const hbText = !isOffSchedule && hbAgeSecs !== null ? ` • HB ${hbAgeSecs}s ago` : "";
-            const resetBtn = isAlert
-              ? `<button class="btn-reset" onclick="resetAlertStatus('${person.username}')">Reset Alert</button>`
-              : "";
-            rowsHtml += `
-              <div class="staff-line">
-                <div><span class="${badgeClass}">${person.name}${pStaffId}</span> [${pDept}${pPos}${pMentor}] — <strong>${effStatus}</strong>${distInfo}${hbText}</div>
-                ${resetBtn}
-              </div>`;
-          });
-        }
-        box.innerHTML = rowsHtml;
-        grid.appendChild(box);
-      });
-    };
-
-    function renderUsersList() {
-      const list = document.getElementById("usersList");
-      list.innerHTML = "";
-      const visibleUsers = isMainUser(currentUser)
-        ? latestUsers
-        : latestUsers.filter(u => (u.department || "Operation") === currentUser.department);
-
-      visibleUsers.forEach(u => {
-        const row = document.createElement("div");
-        row.className = "user-row";
-        const uDept = u.department || "Operation";
-        const uPos = u.position || "Staff";
-        const uMentor = u.mentor || "Unassigned";
-        const uSched = formatScheduleSummary(u);
-        const zCfg = getZoneConfigForUser(u, u.floor || "Ground Floor");
-        const zoneLabel = zCfg.hasCustomZone || zCfg.hasCustomRadius
-          ? `Custom Zone: ${zCfg.lat}, ${zCfg.lng} • Radius: ${zCfg.radiusMeters}m`
-          : `Floor Default Zone: ${zCfg.lat}, ${zCfg.lng} • Radius: ${zCfg.radiusMeters}m`;
-        const numId = normalizeNumericId(u.staffId, u.username === "pheaktra" ? 168 : 100);
-        const roleLabel = isMainUser(u) ? "MAIN / ADMIN" : u.role === "boss" ? getBossCode(uDept) : "EMPLOYEE";
-        const roleClass = isMainUser(u) ? "role-main" : u.role === "boss" ? "role-boss" : "role-employee";
-
-        let actionButtons = `<span class="small">Managed by Admin</span>`;
-        if (isMainUser(currentUser)) {
-          const delBtn = !isMainUser(u)
-            ? `<button class="btn-leave btn-sm" onclick="deleteUser('${u.username}')">Remove</button>`
-            : `<span class="small">Protected</span>`;
-          actionButtons = `
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button class="btn-primary btn-sm" onclick="pickUserForMainControl('${u.username}')">Select ID</button>
-              ${delBtn}
-            </div>`;
-        }
-
-        row.innerHTML = `
-          <div>
-            <strong>${u.fullName}</strong> <span class="id-chip">ID #${numId}</span> <span class="id-chip">User: ${u.username}</span>
-            <span class="role-badge ${roleClass}">${roleLabel}</span>
-            <span class="dept-badge">${uDept}</span>
-            <span class="pos-badge">${uPos}</span>
-            <span class="mentor-badge">Mentor: ${uMentor}</span>
-            <div class="small" style="margin-top:2px;">Floor: ${u.floor || "Ground Floor"} • Schedule: ${uSched}</div>
-            <div class="small" style="margin-top:2px;">${zoneLabel}</div>
-          </div>
-          ${actionButtons}`;
-        list.appendChild(row);
-      });
-
-      populateMainUserSelector();
-      populateMentorFilter();
-    }
-
-    function startPersonalStandbyListener() {
-      if (unsubStandby) unsubStandby();
-      unsubStandby = onSnapshot(doc(db, "standby_records", currentUser.username), (snap) => {
-        const mine = snap.exists() ? [snap.data()] : [];
-        updateDashboardKpis(mine);
-      });
-    }
-
-    function startManagerListeners() {
-      if (unsubStandby) unsubStandby();
-      if (unsubUsers) unsubUsers();
-      if (staleEvalInterval) clearInterval(staleEvalInterval);
-
-      unsubStandby = onSnapshot(collection(db, "standby_records"), (snapshot) => {
-        const records = [];
-        snapshot.forEach(d => records.push(d.data()));
-        latestStandbyRecords = records;
-        populateMentorFilter();
-        processBoardUpdates();
-      });
-
-      unsubUsers = onSnapshot(collection(db, "app_users"), (snapshot) => {
-        const users = [];
-        snapshot.forEach(d => users.push(d.data()));
-        latestUsers = users;
-        renderUsersList();
-        processBoardUpdates();
-      });
-
-      staleEvalInterval = setInterval(processBoardUpdates, 10 * 1000);
-    }
-
-    const saved = localStorage.getItem("standby_user");
-    if (saved) {
-      currentUser = JSON.parse(saved);
-      openApp();
-    }
+  })();
   </script>
 </body>
 </html>
