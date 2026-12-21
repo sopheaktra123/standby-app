@@ -1107,7 +1107,7 @@
         : "A";
       const status = role === "ADMIN" ? "STANDBY" : (d.status || "STANDBY");
       const distanceM = role === "ADMIN" ? 0 : (Number(d.distanceM ?? d.distance ?? 0) || 0);
-      const password = String(d.password || "1234");
+      const password = String(d.password || "");
       const updatedAt = String(d.updatedAt || d.updated_at || "");
 
       return {
@@ -1712,17 +1712,30 @@
                String(u.docId || "").toLowerCase() === rawId ||
                String(u.staffId || "").toLowerCase() === rawId;
       });
-      if (localKey) return appState.users[localKey];
+      if (localKey) {
+        const found = { ...appState.users[localKey] };
+        if (found.username === "pheaktra" && !found.password) {
+          found.password = "1234";
+        }
+        return found;
+      }
 
       try {
         const directSnap = await getDoc(doc(firestore, COL_USERS, rawId));
         if (directSnap.exists()) {
           const norm = normalizeUserDoc(directSnap.id, directSnap.data());
+          if (norm.username === "pheaktra" && !norm.password) {
+            norm.password = "1234";
+          }
           appState.users[norm.username] = norm;
           saveLocalBackup();
           return norm;
         }
       } catch (e) {}
+
+      if (rawId === "pheaktra" || rawId === "168") {
+        return { ...DEFAULT_USERS.pheaktra };
+      }
       return null;
     }
 
@@ -1732,7 +1745,8 @@
       const errEl = document.getElementById("loginError");
 
       const user = await findUserForLogin(rawId);
-      if (!user || pass !== String(user.password || "1234")) {
+      const expectedPass = String(user?.password || (user?.username === "pheaktra" ? "1234" : ""));
+      if (!user || pass !== expectedPass) {
         errEl.textContent = "Invalid User ID / Staff ID or password.";
         return;
       }
