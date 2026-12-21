@@ -181,6 +181,24 @@
     .btn-login-pill:active { transform: translateY(0) scale(0.985); }
     .dev-credit { text-align: center; font-size: 12px; font-weight: 500; color: #ffffff; margin-top: 14px; text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45); }
 
+    /* LOGIN-MATCHED HOME SCREEN PROFILE CARD */
+    .staff-home-shell {
+      max-width: 440px;
+      margin: 38px auto 0;
+      position: relative;
+      padding-top: 50px;
+      animation: fadeSlideUp 0.38s var(--ease-out) both;
+    }
+    .staff-glass-profile {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 24px;
+      padding: 60px 22px 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+
     .card {
       background: var(--surface);
       backdrop-filter: blur(12px);
@@ -214,7 +232,6 @@
     .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
     .dept-pill:hover { transform: translateY(-1px); background: #e2e8f0; }
 
-    /* 3 DEPARTMENT FOLDERS */
     .folder-tabs {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -236,31 +253,11 @@
       gap: 4px;
       transition: transform 0.16s var(--ease-out), border-color 0.16s ease, background-color 0.16s ease;
     }
-    .folder-card:hover {
-      transform: translateY(-1px);
-      border-color: var(--navy-800);
-      background: #eff6ff;
-    }
-    .folder-card.active {
-      background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
-      border-color: var(--navy-900);
-      color: #ffffff;
-    }
-    .folder-card-top {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .folder-card-sub {
-      font-size: 11px;
-      opacity: 0.82;
-      font-weight: 600;
-    }
+    .folder-card:hover { transform: translateY(-1px); border-color: var(--navy-800); background: #eff6ff; }
+    .folder-card.active { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); border-color: var(--navy-900); color: #ffffff; }
+    .folder-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; }
+    .folder-card-sub { font-size: 11px; opacity: 0.82; font-weight: 600; }
 
-    /* SEARCH BAR */
     .search-box-row {
       display: flex;
       gap: 8px;
@@ -272,14 +269,8 @@
       padding: 10px 12px;
       margin-top: 12px;
     }
-    .search-box-row input {
-      flex: 1;
-      min-width: 190px;
-      margin-top: 0;
-    }
-    .search-box-row button {
-      margin-top: 0;
-    }
+    .search-box-row input { flex: 1; min-width: 190px; margin-top: 0; }
+    .search-box-row button { margin-top: 0; }
 
     .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
     .filter-bar {
@@ -317,8 +308,8 @@
     }
 
     input:disabled, select:disabled {
-      background: #f1f5f9;
-      color: #64748b;
+      background: #e2e8f0;
+      color: #475569;
       cursor: not-allowed;
     }
 
@@ -351,18 +342,8 @@
     button:not(:disabled):active { transform: translateY(0) scale(0.98); box-shadow: none; }
 
     .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .preset-btn {
-      margin-top: 0;
-      padding: 6px 12px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-    .preset-btn.active {
-      background: var(--navy-900);
-      color: #ffffff;
-    }
+    .preset-btn { margin-top: 0; padding: 6px 12px; font-size: 12px; border-radius: 999px; background: #e2e8f0; color: #0f172a; }
+    .preset-btn.active { background: var(--navy-900); color: #ffffff; }
 
     .btn-standby { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-leave { background: linear-gradient(135deg, #ef4444, #b91c1c); }
@@ -407,7 +388,7 @@
     .qr-point-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; }
     .qr-point-title { font-size: 12px; font-weight: 800; color: var(--navy-900); margin-bottom: 6px; }
     .qr-img { width: 124px; height: 124px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; image-rendering: pixelated; }
-    .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+    .profile-box { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(203, 213, 225, 0.9); border-radius: 14px; padding: 13px; margin-bottom: 12px; }
 
     @media print {
       body { background: #ffffff !important; padding: 0 !important; animation: none !important; }
@@ -452,7 +433,7 @@
 
       <div class="glass-card">
         <h1 class="login-title">WELCOME TO SPSCPV1</h1>
-        <div class="login-sub">ADMIN • BOSS (Department Control) • STAFF (View Only)</div>
+        <div class="login-sub">ADMIN • BOSS (Department Control) • STAFF (Profile View Only)</div>
 
         <div class="input-group">
           <div class="input-icon" aria-hidden="true">
@@ -491,7 +472,7 @@
 
     <!-- MAIN APP SCREEN -->
     <div id="appView" class="hidden">
-      <div class="card anim-enter">
+      <div id="dashboardHeaderCard" class="card anim-enter">
         <div class="topbar">
           <div class="brand-left">
             <img id="headerLogoImg" src="./logo.png" alt="Logo" class="mini-logo" onerror="this.style.display='none';" />
@@ -510,7 +491,7 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <button class="btn-primary btn-sm" onclick="enableAlerts()">
+            <button id="soundAlertsBtn" class="btn-primary btn-sm" onclick="enableAlerts()">
               <svg class="ico"><use href="#i-bell"></use></svg>
               <span>Sound &amp; Alerts</span>
             </button>
@@ -521,7 +502,7 @@
           </div>
         </div>
 
-        <div class="kpi-grid">
+        <div id="dashboardKpiGrid" class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-head">
               <span class="kpi-label">On Standby</span>
@@ -603,7 +584,7 @@
           <span>Manage Staff &amp; Accounts</span>
         </h2>
         <div id="rolePermissionBanner" class="small" style="margin-top:0; margin-bottom:10px; font-weight:700;">
-          ADMIN: Full control • BOSS: Control own department only • STAFF: View only.
+          ADMIN: Full control • BOSS: Control own department only • STAFF: Profile view only.
         </div>
 
         <!-- 3 DEPARTMENT FOLDERS FOR EASY CONTROL -->
@@ -641,7 +622,7 @@
           </button>
         </div>
 
-        <!-- ADMIN ONLY: ADD NEW USER (NO SHIFT TIME / NO WORKING DATE) -->
+        <!-- ADMIN ONLY: ADD NEW USER & CHOOSE WORKING DAYS -->
         <form id="createStaffForm" onsubmit="createStaffAccount(event)">
           <div class="coord-row">
             <div>
@@ -669,7 +650,7 @@
             <div>
               <label for="newRole">Access Level</label>
               <select id="newRole">
-                <option value="STAFF" selected>STAFF (View Only)</option>
+                <option value="STAFF" selected>STAFF (Profile View Only)</option>
                 <option value="BOSS">BOSS (Control Own Department Only)</option>
                 <option value="MAIN_ADMIN">ADMIN (Full Control)</option>
               </select>
@@ -702,6 +683,17 @@
             </div>
           </div>
 
+          <label>Working Days (Choose Days for This Staff)</label>
+          <div id="newUserDaysBox" class="days-row">
+            <label class="day-chip"><input type="checkbox" value="1" checked /> Mon</label>
+            <label class="day-chip"><input type="checkbox" value="2" checked /> Tue</label>
+            <label class="day-chip"><input type="checkbox" value="3" checked /> Wed</label>
+            <label class="day-chip"><input type="checkbox" value="4" checked /> Thu</label>
+            <label class="day-chip"><input type="checkbox" value="5" checked /> Fri</label>
+            <label class="day-chip"><input type="checkbox" value="6" checked /> Sat</label>
+            <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+          </div>
+
           <button type="submit" id="createStaffBtn" class="btn-primary">
             <svg class="ico"><use href="#i-check"></use></svg>
             <span>Add New User</span>
@@ -710,7 +702,7 @@
 
         <div id="createStaffFeedback" class="small" style="font-weight:700;"></div>
 
-        <!-- EDIT PANEL: ADMIN CAN EDIT ALL; BOSS CAN EDIT OWN-DEPT STAFF POSITION/FLOOR/STATUS -->
+        <!-- EDIT PANEL: ADMIN CAN EDIT ALL; BOSS CAN EDIT OWN-DEPT STAFF POSITION/FLOOR/STATUS/DAYS -->
         <div id="editStaffPanel" class="profile-box hidden" style="margin-top:14px;">
           <h3 style="font-size:15px; margin-bottom:8px;">Edit Staff Account (<span id="editStaffTargetId"></span>)</h3>
           <input id="editOriginalUserId" type="hidden" />
@@ -730,7 +722,7 @@
             <div>
               <label for="editRole">Access Level</label>
               <select id="editRole">
-                <option value="STAFF">STAFF (View Only)</option>
+                <option value="STAFF">STAFF (Profile View Only)</option>
                 <option value="BOSS">BOSS (Control Own Department Only)</option>
                 <option value="MAIN_ADMIN">ADMIN (Full Control)</option>
               </select>
@@ -766,6 +758,17 @@
             </div>
           </div>
 
+          <label>Working Days</label>
+          <div id="editUserDaysBox" class="days-row">
+            <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
+            <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
+            <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
+            <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
+            <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
+            <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
+            <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+          </div>
+
           <div class="btn-row">
             <button type="button" class="btn-standby btn-sm" onclick="saveEditedStaffAccount()">
               <span>Save Changes</span>
@@ -781,7 +784,7 @@
           <input
             id="staffSearchInput"
             type="text"
-            placeholder="Search User ID or Staff ID (e.g. pheaktra, 168, kalyan)..."
+            placeholder="Search User ID or Staff ID (e.g. pheaktra, 168, borey)..."
             onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchStaffById(); }"
           />
           <button type="button" id="staffSearchBtn" class="btn-primary btn-sm" onclick="searchStaffById()">
@@ -847,14 +850,19 @@
         <div id="allFloorsQrGrid" class="qr-floor-grid"></div>
       </div>
 
-      <!-- PERSONAL PROFILE VIEW -->
+      <!-- PERSONAL PROFILE VIEW (LOGIN-MATCHED HOME SCREEN STYLE FOR STAFF) -->
       <div id="profileSection" class="card hidden anim-enter">
-        <h2>
+        <div id="profileLogoBadge" class="logo-circle hidden" title="SPSCPV1 Profile">
+          <img src="./logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('profileLogoFallback').style.display='block';" />
+          <span id="profileLogoFallback" class="logo-fallback" style="display:none;">SPSCPV1</span>
+        </div>
+
+        <h2 id="profileHeading">
           <svg class="ico ico-lg"><use href="#i-user"></use></svg>
-          <span>My Profile &amp; Shift Schedule</span>
+          <span>My Profile &amp; Working Days</span>
         </h2>
         <div id="profilePermissionNote" class="small" style="margin-top:0; margin-bottom:12px;">
-          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours.
+          Choose working days (Mon–Sun) and view account details.
         </div>
 
         <div class="profile-box">
@@ -864,7 +872,7 @@
           <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText">Operation</span></div>
           <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText">Ground Floor</span></div>
           <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge">Supervisor</span></div>
-          <div style="margin-top:6px;"><strong>Work Schedule:</strong> <span id="profileScheduleSummary"></span></div>
+          <div style="margin-top:6px;"><strong>Working Days &amp; Schedule:</strong> <span id="profileScheduleSummary"></span></div>
         </div>
 
         <label for="profileFullName">Full Name</label>
@@ -873,7 +881,7 @@
         <label for="profilePosition">Position / Role Title</label>
         <input id="profilePosition" type="text" placeholder="Your position" value="ICT & Standby Coordinator" />
 
-        <label>Scheduled Days (Any Day Mon–Sun)</label>
+        <label>Working Days (Choose Days Mon–Sun)</label>
         <div id="profileDaysBox" class="days-row">
           <label class="day-chip"><input type="checkbox" value="1" checked /> Mon</label>
           <label class="day-chip"><input type="checkbox" value="2" checked /> Tue</label>
@@ -884,7 +892,7 @@
           <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
         </div>
 
-        <div class="sched-grid">
+        <div id="adminScheduleHoursBlock" class="sched-grid">
           <div>
             <label for="profileMorningStart">Morning Start</label>
             <input id="profileMorningStart" type="time" value="07:30" />
@@ -903,13 +911,24 @@
           </div>
         </div>
 
-        <label for="profilePassword">New Password</label>
-        <input id="profilePassword" type="password" placeholder="Enter new password" />
+        <div id="profilePasswordBlock">
+          <label for="profilePassword">New Password</label>
+          <input id="profilePassword" type="password" placeholder="Enter new password" />
+        </div>
 
-        <button id="saveProfileBtn" class="btn-primary" onclick="saveMyProfile()">
-          <svg class="ico"><use href="#i-check"></use></svg>
-          <span>Save My Profile &amp; Schedule</span>
-        </button>
+        <div id="saveProfileBtnWrap">
+          <button id="saveProfileBtn" class="btn-primary" onclick="saveMyProfile()">
+            <svg class="ico"><use href="#i-check"></use></svg>
+            <span>Save My Profile &amp; Working Days</span>
+          </button>
+        </div>
+
+        <div id="staffHomeFooterActions" class="pill-btn-wrap hidden">
+          <button type="button" class="btn-login-pill" onclick="logout()">
+            <svg class="ico ico-lg"><use href="#i-logout"></use></svg>
+            <span>LOGOUT</span>
+          </button>
+        </div>
       </div>
 
       <!-- EMPLOYEE / PERSONAL CHECK-IN VIEW -->
@@ -1330,6 +1349,10 @@
       return Boolean(currentUser && normalizeRole(currentUser.role) === "BOSS");
     }
 
+    function isStaffOnly() {
+      return Boolean(currentUser && normalizeRole(currentUser.role) === "STAFF");
+    }
+
     function canControlUser(target) {
       if (!currentUser || !target) return false;
       if (isMainAdmin()) return true;
@@ -1345,7 +1368,147 @@
     function getVisibleAccounts(allAccounts) {
       if (!currentUser) return allAccounts;
       if (isMainAdmin()) return allAccounts;
+      if (isStaffOnly()) {
+        return allAccounts.filter((a) => String(a.userId) === String(currentUser.userId));
+      }
       return allAccounts.filter((a) => String(a.department) === String(currentUser.department));
+    }
+
+    function readCheckedDaysFromContainer(containerId) {
+      return Array.from(
+        document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)
+      ).map((cb) => Number(cb.value));
+    }
+
+    function setCheckedDaysInContainer(containerId, daysArr) {
+      const set = new Set(Array.isArray(daysArr) ? daysArr.map(Number) : [1, 2, 3, 4, 5, 6]);
+      document.querySelectorAll(`#${containerId} input[type="checkbox"]`).forEach((cb) => {
+        cb.checked = set.has(Number(cb.value));
+      });
+    }
+
+    function applyStaffHomeScreenStyle(staffMode) {
+      const headerCard = document.getElementById("dashboardHeaderCard");
+      const kpiGrid = document.getElementById("dashboardKpiGrid");
+      const deptBar = document.getElementById("deptBreakdownBar");
+      const soundBtn = document.getElementById("soundAlertsBtn");
+      const tabsEl = document.getElementById("appTabs");
+      const profileSec = document.getElementById("profileSection");
+      const logoBadge = document.getElementById("profileLogoBadge");
+      const footerActions = document.getElementById("staffHomeFooterActions");
+      const hoursBlock = document.getElementById("adminScheduleHoursBlock");
+      const pwBlock = document.getElementById("profilePasswordBlock");
+      const saveBtnWrap = document.getElementById("saveProfileBtnWrap");
+
+      if (tabsEl) tabsEl.classList.toggle("hidden", staffMode);
+      if (kpiGrid) kpiGrid.classList.toggle("hidden", staffMode);
+      if (deptBar) deptBar.classList.toggle("hidden", staffMode);
+      if (soundBtn) soundBtn.classList.toggle("hidden", staffMode);
+      if (hoursBlock) hoursBlock.classList.toggle("hidden", staffMode);
+      if (pwBlock) pwBlock.classList.toggle("hidden", staffMode);
+      if (saveBtnWrap) saveBtnWrap.classList.toggle("hidden", staffMode);
+      if (footerActions) footerActions.classList.toggle("hidden", !staffMode);
+
+      if (headerCard) {
+        headerCard.classList.toggle("glass-card", staffMode);
+        headerCard.style.paddingTop = staffMode ? "20px" : "18px";
+      }
+
+      if (profileSec) {
+        profileSec.classList.toggle("card", !staffMode);
+        profileSec.classList.toggle("staff-home-shell", staffMode);
+        profileSec.classList.toggle("staff-glass-profile", staffMode);
+      }
+      if (logoBadge) {
+        logoBadge.classList.toggle("hidden", !staffMode);
+      }
+    }
+
+    function applyRolePermissions() {
+      const admin = isMainAdmin();
+      const boss = isBoss();
+      const staffOnly = isStaffOnly();
+      const createForm = document.getElementById("createStaffForm");
+      const editPanel = document.getElementById("editStaffPanel");
+      const banner = document.getElementById("rolePermissionBanner");
+      const scopeLabel = document.getElementById("scopeLabel");
+
+      applyStaffHomeScreenStyle(staffOnly);
+
+      if (createForm) createForm.classList.toggle("hidden", !admin);
+      if (!admin && !boss && editPanel) editPanel.classList.add("hidden");
+
+      if (banner) {
+        if (admin) {
+          banner.textContent = "ADMIN Access: Full control across KGE, GEP, and Operation folders — create users, choose working days, set positions, edit all accounts, or search by ID.";
+        } else if (boss) {
+          banner.textContent = `BOSS Access (${currentUser.department}): Control staff positions, floors, working days, and statuses inside your ${currentUser.department} folder only.`;
+        } else if (currentUser) {
+          banner.textContent = `STAFF Access: View-only profile.`;
+        }
+      }
+
+      if (scopeLabel && currentUser) {
+        if (admin) {
+          scopeLabel.textContent = "• Full Control (Ground Floor – Floor 5)";
+        } else if (boss) {
+          scopeLabel.textContent = `• Department Control (${currentUser.department})`;
+        } else {
+          scopeLabel.textContent = "• My Profile (Read Only)";
+        }
+      }
+
+      const canEditProfile = admin || boss;
+      const profileEditableInputs = [
+        document.getElementById("profileFullName"),
+        document.getElementById("profilePosition"),
+        document.getElementById("profilePassword"),
+        ...Array.from(document.querySelectorAll('#profileDaysBox input[type="checkbox"]'))
+      ];
+      profileEditableInputs.forEach((el) => {
+        if (el) el.disabled = !canEditProfile;
+      });
+
+      const lockedAdminInputs = [
+        document.getElementById("zoneAnchorLat"),
+        document.getElementById("zoneAnchorLng"),
+        document.getElementById("zoneRadiusMeters"),
+        document.getElementById("setAnchorBtn"),
+        document.getElementById("rad1"),
+        document.getElementById("rad2"),
+        document.getElementById("rad5"),
+        document.getElementById("rad7"),
+        document.getElementById("rad20"),
+        document.getElementById("profileMorningStart"),
+        document.getElementById("profileMorningHours"),
+        document.getElementById("profileAfternoonStart"),
+        document.getElementById("profileAfternoonHours")
+      ];
+
+      lockedAdminInputs.forEach((el) => {
+        if (el) el.disabled = !admin;
+      });
+
+      const saveProfileBtn = document.getElementById("saveProfileBtn");
+      if (saveProfileBtn) saveProfileBtn.disabled = !canEditProfile;
+
+      const profileNote = document.getElementById("profilePermissionNote");
+      if (profileNote) {
+        if (staffOnly) {
+          profileNote.textContent = "Read-only profile: you can view your details and working days but cannot change anything.";
+        } else if (admin) {
+          profileNote.textContent = "ADMIN access: choose working days (Mon–Sun), shift hours, and profile details.";
+        } else {
+          profileNote.textContent = "BOSS access: update working days and profile details.";
+        }
+      }
+
+      const checkinNote = document.getElementById("checkinPermissionNote");
+      if (checkinNote) {
+        checkinNote.textContent = admin
+          ? "ADMIN access: Configure QR anchor points (QR-1 / QR-2) and radius (e.g. 7m per QR for 14m span)."
+          : "Zone anchor coordinates and radius are locked to ADMIN; scanning a QR selects that point and 1-minute check-in stays active.";
+      }
     }
 
     function selectDepartmentFolder(deptName) {
@@ -1469,80 +1632,17 @@
       }
     }
 
-    function applyRolePermissions() {
-      const admin = isMainAdmin();
-      const boss = isBoss();
-      const createForm = document.getElementById("createStaffForm");
-      const editPanel = document.getElementById("editStaffPanel");
-      const banner = document.getElementById("rolePermissionBanner");
-      const scopeLabel = document.getElementById("scopeLabel");
-
-      if (createForm) createForm.classList.toggle("hidden", !admin);
-      if (!admin && !boss && editPanel) editPanel.classList.add("hidden");
-
-      if (banner) {
-        if (admin) {
-          banner.textContent = "ADMIN Access: Full control across KGE, GEP, and Operation folders — create users, set positions, edit all accounts, or search by ID.";
-        } else if (boss) {
-          banner.textContent = `BOSS Access (${currentUser.department}): Control staff positions, floors, and statuses inside your ${currentUser.department} folder only.`;
-        } else if (currentUser) {
-          banner.textContent = `STAFF Access (${currentUser.department}): View-only mode.`;
-        }
-      }
-
-      if (scopeLabel && currentUser) {
-        if (admin) {
-          scopeLabel.textContent = "• Full Control (Ground Floor – Floor 5)";
-        } else if (boss) {
-          scopeLabel.textContent = `• Department Control (${currentUser.department})`;
-        } else {
-          scopeLabel.textContent = `• View Only (${currentUser.department})`;
-        }
-      }
-
-      const lockedInputs = [
-        document.getElementById("zoneAnchorLat"),
-        document.getElementById("zoneAnchorLng"),
-        document.getElementById("zoneRadiusMeters"),
-        document.getElementById("setAnchorBtn"),
-        document.getElementById("rad1"),
-        document.getElementById("rad2"),
-        document.getElementById("rad5"),
-        document.getElementById("rad7"),
-        document.getElementById("rad20"),
-        document.getElementById("profileMorningStart"),
-        document.getElementById("profileMorningHours"),
-        document.getElementById("profileAfternoonStart"),
-        document.getElementById("profileAfternoonHours"),
-        ...Array.from(document.querySelectorAll('#profileDaysBox input[type="checkbox"]'))
-      ];
-
-      lockedInputs.forEach((el) => {
-        if (el) el.disabled = !admin;
-      });
-
-      const profileNote = document.getElementById("profilePermissionNote");
-      if (profileNote) {
-        profileNote.textContent = admin
-          ? "ADMIN access: You can edit work days, morning/afternoon shift hours, and profile details."
-          : "Shift schedule & zone settings are locked to ADMIN.";
-      }
-
-      const checkinNote = document.getElementById("checkinPermissionNote");
-      if (checkinNote) {
-        checkinNote.textContent = admin
-          ? "ADMIN access: Configure QR anchor points (QR-1 / QR-2) and radius (e.g. 7m per QR for 14m span)."
-          : "Zone anchor coordinates and radius are locked to ADMIN; scanning a QR selects that point and 1-minute check-in stays active.";
-      }
-    }
-
     function loadStaffAccounts() {
       try {
         const raw = localStorage.getItem(STAFF_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map((a) => ({ ...a, role: normalizeRole(a.role) }));
+            return parsed.map((a) => ({
+              ...a,
+              role: normalizeRole(a.role),
+              workingDays: Array.isArray(a.workingDays) ? a.workingDays : [1, 2, 3, 4, 5, 6]
+            }));
           }
         }
       } catch (err) {
@@ -1558,7 +1658,8 @@
           department: "Operation",
           floor: "Ground Floor",
           password: "",
-          status: "STANDBY"
+          status: "STANDBY",
+          workingDays: [1, 2, 3, 4, 5, 6]
         },
         {
           userId: "boss_op",
@@ -1569,7 +1670,8 @@
           department: "Operation",
           floor: "Ground Floor",
           password: "",
-          status: "STANDBY"
+          status: "STANDBY",
+          workingDays: [1, 2, 3, 4, 5, 6]
         },
         {
           userId: "staff_op",
@@ -1580,7 +1682,8 @@
           department: "Operation",
           floor: "Floor 1",
           password: "",
-          status: "STANDBY"
+          status: "STANDBY",
+          workingDays: [1, 2, 3, 4, 5, 6]
         }
       ];
     }
@@ -1591,6 +1694,11 @@
       } catch (err) {
         console.warn("Could not save staff accounts:", err);
       }
+    }
+
+    function formatDaysLabel(daysArr) {
+      const arr = Array.isArray(daysArr) && daysArr.length > 0 ? daysArr : [1, 2, 3, 4, 5, 6];
+      return arr.map((d) => DAY_NAMES[Number(d)]).filter(Boolean).join(", ");
     }
 
     function renderStaffList() {
@@ -1669,6 +1777,7 @@
                 <span class="id-chip">ID: ${acc.staffId}</span>
                 <span class="dept-badge">${acc.department}</span>
                 <span class="pos-badge">${acc.floor} • ${acc.position}</span>
+                <span class="pos-badge">Days: ${formatDaysLabel(acc.workingDays)}</span>
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span class="role-badge ${roleClass}">${roleLabel}</span>
@@ -1697,6 +1806,8 @@
       const department = document.getElementById("newDept")?.value || "Operation";
       const floor = document.getElementById("newFloor")?.value || "Ground Floor";
       const password = (document.getElementById("newPassword")?.value || "").trim();
+      const pickedDays = readCheckedDaysFromContainer("newUserDaysBox");
+      const workingDays = pickedDays.length > 0 ? pickedDays : [1, 2, 3, 4, 5, 6];
 
       if (!userId || !staffId || !fullName) {
         if (feedback) {
@@ -1727,13 +1838,15 @@
         department,
         floor,
         password,
-        status: "STANDBY"
+        status: "STANDBY",
+        workingDays
       });
       saveStaffAccounts(accounts);
       renderStaffList();
       renderBoardAndQr();
 
       document.getElementById("createStaffForm")?.reset();
+      setCheckedDaysInContainer("newUserDaysBox", [1, 2, 3, 4, 5, 6]);
       const newDeptEl = document.getElementById("newDept");
       if (newDeptEl && ["KGE", "GEP", "Operation"].includes(selectedDeptFolder)) {
         newDeptEl.value = selectedDeptFolder;
@@ -1741,7 +1854,7 @@
 
       if (feedback) {
         feedback.style.color = "#15803d";
-        feedback.textContent = `Added ${fullName} (@${userId}) to ${department} — Role: ${role === "MAIN_ADMIN" ? "ADMIN" : role}, Position: ${position || "Staff"}.`;
+        feedback.textContent = `Added ${fullName} (@${userId}) to ${department} — Role: ${role === "MAIN_ADMIN" ? "ADMIN" : role}, Days: ${formatDaysLabel(workingDays)}.`;
       }
     }
 
@@ -1764,6 +1877,7 @@
       document.getElementById("editDept").value = target.department || "Operation";
       document.getElementById("editFloor").value = target.floor || "Ground Floor";
       document.getElementById("editStatus").value = target.status || "STANDBY";
+      setCheckedDaysInContainer("editUserDaysBox", target.workingDays || [1, 2, 3, 4, 5, 6]);
 
       const bossLock = isBoss();
       document.getElementById("editRole").disabled = bossLock;
@@ -1792,6 +1906,8 @@
       const department = isMainAdmin() ? (document.getElementById("editDept")?.value || currentTarget.department) : currentTarget.department;
       const floor = document.getElementById("editFloor")?.value || currentTarget.floor;
       const status = document.getElementById("editStatus")?.value || currentTarget.status || "STANDBY";
+      const pickedDays = readCheckedDaysFromContainer("editUserDaysBox");
+      const workingDays = pickedDays.length > 0 ? pickedDays : (currentTarget.workingDays || [1, 2, 3, 4, 5, 6]);
       const feedback = document.getElementById("createStaffFeedback");
 
       accounts[idx] = {
@@ -1801,7 +1917,8 @@
         role,
         department,
         floor,
-        status
+        status,
+        workingDays
       };
 
       saveStaffAccounts(accounts);
@@ -1811,7 +1928,7 @@
 
       if (feedback) {
         feedback.style.color = "#15803d";
-        feedback.textContent = `Updated ${fullName} (@${origUserId}) — Position: ${position}.`;
+        feedback.textContent = `Updated ${fullName} (@${origUserId}) — Position: ${position}, Days: ${formatDaysLabel(workingDays)}.`;
       }
     }
 
@@ -1888,9 +2005,7 @@
     function applyScheduleOverrideToInputs(ov) {
       if (!ov || typeof ov !== "object") return;
       if (Array.isArray(ov.days)) {
-        document.querySelectorAll('#profileDaysBox input[type="checkbox"]').forEach((cb) => {
-          cb.checked = ov.days.includes(Number(cb.value));
-        });
+        setCheckedDaysInContainer("profileDaysBox", ov.days);
       }
       const mStartEl = document.getElementById("profileMorningStart");
       const mHoursEl = document.getElementById("profileMorningHours");
@@ -1927,17 +2042,6 @@
                 }
                 return { lat: null, lng: null };
               });
-            } else if (
-              item &&
-              typeof item.lat === "number" &&
-              typeof item.lng === "number" &&
-              Number.isFinite(item.lat) &&
-              Number.isFinite(item.lng)
-            ) {
-              zoneState.floorAnchors[floorName] = [
-                { lat: item.lat, lng: item.lng },
-                { lat: null, lng: null }
-              ];
             }
           });
         }
@@ -2027,21 +2131,21 @@
 
     function getScheduleConfig() {
       const ov = zoneState.scheduleOverride || {};
-      const checkedBoxes = Array.from(
-        document.querySelectorAll('#profileDaysBox input[type="checkbox"]:checked')
-      );
-      const domDays = checkedBoxes
-        .map((el) => Number(el.value))
-        .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+      const profileDays = readCheckedDaysFromContainer("profileDaysBox");
+      const userDays = currentUser && Array.isArray(currentUser.workingDays) && currentUser.workingDays.length > 0
+        ? currentUser.workingDays
+        : null;
 
       const mStartEl = document.getElementById("profileMorningStart");
       const mHoursEl = document.getElementById("profileMorningHours");
       const aStartEl = document.getElementById("profileAfternoonStart");
       const aHoursEl = document.getElementById("profileAfternoonHours");
 
-      const days = isMainAdmin()
-        ? (domDays.length > 0 ? domDays : [1, 2, 3, 4, 5, 6])
-        : (Array.isArray(ov.days) ? ov.days : (domDays.length > 0 ? domDays : [1, 2, 3, 4, 5, 6]));
+      const days = isStaffOnly() && userDays
+        ? userDays
+        : (isMainAdmin()
+          ? (profileDays.length > 0 ? profileDays : [1, 2, 3, 4, 5, 6])
+          : (Array.isArray(ov.days) ? ov.days : (profileDays.length > 0 ? profileDays : [1, 2, 3, 4, 5, 6])));
 
       const morningStart = isMainAdmin() && mStartEl && mStartEl.value
         ? mStartEl.value
@@ -2094,7 +2198,10 @@
         isWorkDay,
         shiftName,
         dayName,
-        summaryText: `Days: ${daysLabel} | Morning: ${mRange} | Afternoon: ${aRange}`
+        daysLabel,
+        summaryText: isStaffOnly()
+          ? `Working Days: ${daysLabel}`
+          : `Working Days: ${daysLabel} | Morning: ${mRange} | Afternoon: ${aRange}`
       };
     }
 
@@ -2814,8 +2921,12 @@
       applyQrParamsFromUrl();
       syncInputsFromState();
       applyRolePermissions();
-      evaluateZoneNow();
-      zoneState.timerId = window.setInterval(evaluateZoneNow, CHECK_INTERVAL_MS);
+      if (!isStaffOnly()) {
+        evaluateZoneNow();
+        zoneState.timerId = window.setInterval(evaluateZoneNow, CHECK_INTERVAL_MS);
+      } else {
+        updateScheduleBanner();
+      }
     }
 
     function stopZoneMonitor() {
@@ -2852,7 +2963,13 @@
         return;
       }
 
-      currentUser = { ...matched, role: normalizeRole(matched.role) };
+      currentUser = {
+        ...matched,
+        role: normalizeRole(matched.role),
+        workingDays: Array.isArray(matched.workingDays) && matched.workingDays.length > 0
+          ? matched.workingDays
+          : [1, 2, 3, 4, 5, 6]
+      };
       selectedDeptFolder = currentUser.role === "MAIN_ADMIN" ? "ALL" : currentUser.department;
 
       const floorEl = document.getElementById("floorSelect");
@@ -2893,6 +3010,7 @@
       document.getElementById("profileFloorText").textContent = currentUser.floor;
       document.getElementById("profileFullName").value = currentUser.fullName;
       document.getElementById("profilePosition").value = currentUser.position;
+      setCheckedDaysInContainer("profileDaysBox", currentUser.workingDays);
 
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
@@ -2900,6 +3018,12 @@
       applyRolePermissions();
       renderStaffList();
       startZoneMonitor();
+
+      if (currentUser.role === "STAFF") {
+        switchTab("profile");
+      } else {
+        switchTab("monitor");
+      }
     }
 
     function logout() {
@@ -2915,6 +3039,10 @@
     }
 
     function switchTab(tabName) {
+      if (isStaffOnly()) {
+        tabName = "profile";
+      }
+
       const map = {
         monitor: "monitorSection",
         users: "usersSection",
@@ -2938,8 +3066,15 @@
     }
 
     function saveMyProfile() {
+      if (isStaffOnly()) {
+        return;
+      }
+
       const name = (document.getElementById("profileFullName")?.value || "").trim();
       const position = (document.getElementById("profilePosition")?.value || "").trim();
+      const checkedDays = readCheckedDaysFromContainer("profileDaysBox");
+      const daysToSave = checkedDays.length > 0 ? checkedDays : [1, 2, 3, 4, 5, 6];
+
       if (name) {
         document.getElementById("welcomeUser").textContent = name;
       }
@@ -2949,17 +3084,29 @@
         if (posInput) posInput.value = position;
       }
 
+      if (currentUser) {
+        const accounts = loadStaffAccounts();
+        const idx = accounts.findIndex((a) => a.userId === currentUser.userId);
+        if (idx !== -1) {
+          accounts[idx] = {
+            ...accounts[idx],
+            fullName: name || accounts[idx].fullName,
+            position: position || accounts[idx].position,
+            workingDays: daysToSave
+          };
+          saveStaffAccounts(accounts);
+          currentUser = { ...accounts[idx] };
+        }
+      }
+
       if (isMainAdmin()) {
-        const checkedDays = Array.from(
-          document.querySelectorAll('#profileDaysBox input[type="checkbox"]:checked')
-        ).map((cb) => Number(cb.value));
         const mStart = document.getElementById("profileMorningStart")?.value || "07:30";
         const mHours = Number(document.getElementById("profileMorningHours")?.value ?? 4);
         const aStart = document.getElementById("profileAfternoonStart")?.value || "13:00";
         const aHours = Number(document.getElementById("profileAfternoonHours")?.value ?? 4);
 
         zoneState.scheduleOverride = {
-          days: checkedDays.length > 0 ? checkedDays : [1, 2, 3, 4, 5, 6],
+          days: daysToSave,
           morningStart: mStart,
           morningHours: Number.isFinite(mHours) ? mHours : 4,
           afternoonStart: aStart,
@@ -2968,6 +3115,7 @@
         savePersistedZoneConfig();
       }
 
+      renderStaffList();
       updateScheduleBanner();
       evaluateZoneNow();
     }
