@@ -533,38 +533,6 @@
 
       <!-- ADMIN & ZONE CONTROL (ADMIN ONLY) -->
       <div id="usersSection" class="card hidden">
-        <h2>Building Standby Zone, Width &amp; Height</h2>
-        <div class="coord-row">
-          <div>
-            <label>Fallback Center Latitude</label>
-            <input id="zoneLat" type="number" step="any" />
-          </div>
-          <div>
-            <label>Fallback Center Longitude</label>
-            <input id="zoneLng" type="number" step="any" />
-          </div>
-          <div>
-            <label>Radius Limit (meters)</label>
-            <input id="zoneRadius" type="number" min="1" max="5000" step="1" />
-          </div>
-        </div>
-        <div class="coord-row">
-          <div>
-            <label>Floor Width (meters)</label>
-            <input id="floorWidth" type="number" min="1" max="500" step="1" />
-          </div>
-          <div>
-            <label>Floor Height (meters)</label>
-            <input id="floorHeight" type="number" min="1" max="100" step="0.5" />
-          </div>
-          <div>
-            <label>QR Zones per Floor</label>
-            <input id="qrPerFloor" type="number" value="2" readonly />
-          </div>
-        </div>
-
-        <hr style="margin:14px 0; border:none; border-top:1px solid var(--slate-200);" />
-
         <h2>Per-Floor QR A &amp; QR B GPS Coordinates</h2>
         <label>Select Floor to Configure QR A &amp; QR B</label>
         <select id="qrConfigFloor" onchange="loadFloorQrInputs()">
@@ -575,6 +543,25 @@
           <option value="4">Floor 4</option>
           <option value="5">Floor 5</option>
         </select>
+
+        <div class="coord-row">
+          <div>
+            <label>Floor Width (meters)</label>
+            <input id="floorWidth" type="number" min="1" max="500" step="1" />
+          </div>
+          <div>
+            <label>Floor Height (meters)</label>
+            <input id="floorHeight" type="number" min="1" max="100" step="0.5" />
+          </div>
+          <div>
+            <label>Radius Limit (meters)</label>
+            <input id="zoneRadius" type="number" min="1" max="5000" step="1" />
+          </div>
+          <div>
+            <label>QR Zones per Floor</label>
+            <input id="qrPerFloor" type="number" value="2" readonly />
+          </div>
+        </div>
 
         <div class="qr-coord-box">
           <h3>QR A Coordinates</h3>
@@ -1466,27 +1453,35 @@
     window.useCurrentGpsAsZone = function () {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(pos => {
-        document.getElementById("zoneLat").value = pos.coords.latitude.toFixed(6);
-        document.getElementById("zoneLng").value = pos.coords.longitude.toFixed(6);
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        appState.zone.lat = lat;
+        appState.zone.lng = lng;
+        const f = document.getElementById("qrConfigFloor").value;
+        document.getElementById("qrALat").value = lat;
+        document.getElementById("qrALng").value = lng;
+        document.getElementById("qrBLat").value = lat;
+        document.getElementById("qrBLng").value = lng;
+        appState.qrPoints[f] = { A: { lat, lng }, B: { lat, lng } };
       });
     };
 
     window.saveZoneAndQrConfig = function () {
       if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
-      appState.zone = {
-        lat: Number(document.getElementById("zoneLat").value),
-        lng: Number(document.getElementById("zoneLng").value),
-        maxMeters: Math.max(1, Number(document.getElementById("zoneRadius").value) || 7),
-        floorWidthM: Math.max(1, Number(document.getElementById("floorWidth").value) || 15),
-        floorHeightM: Math.max(1, Number(document.getElementById("floorHeight").value) || 5),
-        qrCountPerFloor: 2
-      };
-
       const f = document.getElementById("qrConfigFloor").value;
       const aLat = Number(document.getElementById("qrALat").value);
       const aLng = Number(document.getElementById("qrALng").value);
       const bLat = Number(document.getElementById("qrBLat").value);
       const bLng = Number(document.getElementById("qrBLng").value);
+
+      appState.zone = {
+        lat: Number.isFinite(aLat) ? aLat : appState.zone.lat,
+        lng: Number.isFinite(aLng) ? aLng : appState.zone.lng,
+        maxMeters: Math.max(1, Number(document.getElementById("zoneRadius").value) || 7),
+        floorWidthM: Math.max(1, Number(document.getElementById("floorWidth").value) || 15),
+        floorHeightM: Math.max(1, Number(document.getElementById("floorHeight").value) || 5),
+        qrCountPerFloor: 2
+      };
 
       if (Number.isFinite(aLat) && Number.isFinite(aLng) && Number.isFinite(bLat) && Number.isFinite(bLng)) {
         appState.qrPoints[f] = {
@@ -1761,8 +1756,6 @@
 
       document.getElementById("checkinFloor").value = currentUser.floor || "1";
       document.getElementById("checkinQrPoint").value = currentUser.qrPoint || "A";
-      document.getElementById("zoneLat").value = appState.zone.lat;
-      document.getElementById("zoneLng").value = appState.zone.lng;
       document.getElementById("zoneRadius").value = appState.zone.maxMeters;
       document.getElementById("floorWidth").value = appState.zone.floorWidthM;
       document.getElementById("floorHeight").value = appState.zone.floorHeightM;
@@ -1941,7 +1934,7 @@
         return `
           <div class="qr-floor-card">
             <strong>${label}</strong>
-            <div class="small" style="margin-top:2px;">Limit ${appState.zone.maxMeters}m</div>
+            <div class="small" style="margin-top:2px;">Limit ${appState.zone.maxMeters}m • ${appState.zone.floorWidthM}m × ${appState.zone.floorHeightM}m</div>
             <div class="qr-pair">${pairHtml.join("")}</div>
           </div>
         `;
@@ -2095,9 +2088,7 @@
         snap.forEach(docSnap => {
           applyStandbyRecordDoc(docSnap.id, docSnap.data());
         });
-        if (!document.activeElement || !["zoneLat", "zoneLng", "zoneRadius", "floorWidth", "floorHeight"].includes(document.activeElement.id)) {
-          document.getElementById("zoneLat").value = appState.zone.lat;
-          document.getElementById("zoneLng").value = appState.zone.lng;
+        if (!document.activeElement || !["zoneRadius", "floorWidth", "floorHeight"].includes(document.activeElement.id)) {
           document.getElementById("zoneRadius").value = appState.zone.maxMeters;
           document.getElementById("floorWidth").value = appState.zone.floorWidthM;
           document.getElementById("floorHeight").value = appState.zone.floorHeightM;
