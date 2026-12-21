@@ -540,7 +540,7 @@
             <input id="rememberMe" type="checkbox" checked />
             <span>Remember me</span>
           </label>
-          <span class="help-link" onclick="alert('Ask Admin (pheaktra / ID: 168) to reset your password.')">Need help?</span>
+          <span class="help-link" onclick="alert('Ask Admin (pheaktra / ID: 168) to reset your password. Accounts added on one device stay in that browser storage unless created here.')">Need help?</span>
         </div>
 
         <div id="loginError" class="small" style="color:#b91c1c; font-weight:700; text-align:center;"></div>
@@ -972,7 +972,7 @@
           <span>Scan QR &amp; Auto-Set Anchor Point (All Users)</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:10px;">
-          Scan a floor QR code with your camera, upload a QR image, or paste a QR link/payload to automatically set the floor, QR point, and anchor coordinates.
+          Requires HTTPS for live camera access. If your phone browser lacks live QR detection, upload a QR image or paste the scanned QR link/payload below.
         </div>
 
         <div class="scanner-box">
@@ -991,7 +991,6 @@
           </div>
 
           <video id="qrScannerVideo" class="scanner-video hidden" playsinline muted></video>
-          <canvas id="qrScannerCanvas" style="display:none;"></canvas>
 
           <label for="qrManualPayloadInput">Or Paste Scanned QR URL / Data</label>
           <div class="search-box-row" style="margin-top:6px; padding:8px;">
@@ -2668,8 +2667,8 @@
             ? `${pt2.lat.toFixed(5)}, ${pt2.lng.toFixed(5)}`
             : "Unset anchor";
 
-        const safeUrl1 = url1.replace(/'/g, "%27");
-        const safeUrl2 = url2.replace(/'/g, "%27");
+        const encodedUrl1 = encodeURIComponent(url1);
+        const encodedUrl2 = encodeURIComponent(url2);
 
         return `
           <div class="qr-floor-card">
@@ -2682,14 +2681,14 @@
                 <div class="qr-point-title">QR-1 (Point A)</div>
                 <img class="qr-img" src="${qrImg1}" alt="${floor} QR-1 scannable code" />
                 <div class="small" style="margin-top:6px;">${coord1Text}</div>
-                <button type="button" class="btn-dark btn-sm no-print" style="margin-top:6px;" onclick="copyQrUrl(decodeURIComponent('${encodeURIComponent(safeUrl1)}'))">Copy QR-1</button>
+                <button type="button" class="btn-dark btn-sm no-print" style="margin-top:6px;" onclick="copyQrUrl(decodeURIComponent('${encodedUrl1}'))">Copy QR-1</button>
                 <div class="qr-link-box">${url1}</div>
               </div>
               <div class="qr-point-box">
                 <div class="qr-point-title">QR-2 (Point B)</div>
                 <img class="qr-img" src="${qrImg2}" alt="${floor} QR-2 scannable code" />
                 <div class="small" style="margin-top:6px;">${coord2Text}</div>
-                <button type="button" class="btn-dark btn-sm no-print" style="margin-top:6px;" onclick="copyQrUrl(decodeURIComponent('${encodeURIComponent(safeUrl2)}'))">Copy QR-2</button>
+                <button type="button" class="btn-dark btn-sm no-print" style="margin-top:6px;" onclick="copyQrUrl(decodeURIComponent('${encodedUrl2}'))">Copy QR-2</button>
                 <div class="qr-link-box">${url2}</div>
               </div>
             </div>
@@ -3072,8 +3071,8 @@
       }
 
       const targetFloor = getCurrentFloorName();
-      let finalLat = parsed.lat;
-      let finalLng = parsed.lng;
+      const finalLat = parsed.lat;
+      const finalLng = parsed.lng;
 
       const setAnchorWithCoords = (latVal, lngVal, originNote) => {
         setAnchorForFloor(targetFloor, latVal, lngVal, activePointIndex);
@@ -3089,7 +3088,7 @@
           typeof parsed.radius === "number" &&
           Number.isFinite(parsed.radius) &&
           parsed.radius > 0 &&
-          isMainAdmin()
+          (!currentUser || isMainAdmin())
         ) {
           syncRadiusControls(parsed.radius);
         }
@@ -3170,35 +3169,36 @@
     async function startQrCameraScan() {
       const statusEl = document.getElementById("qrScanResultStatus");
       const videoEl = document.getElementById("qrScannerVideo");
-      const canvasEl = document.getElementById("qrScannerCanvas");
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (statusEl) {
           statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Camera access is not supported here. Use Scan QR Image or paste the QR URL.";
+          statusEl.textContent = "Camera unavailable (requires HTTPS and browser camera support). Use Scan QR Image or paste the QR URL.";
         }
         return;
       }
 
-      if (!("BarcodeDetector" in window)) {
-        if (statusEl) {
-          statusEl.style.color = "#92400e";
-          statusEl.textContent = "Live camera QR barcode detector is unavailable on this browser; use Scan QR Image or paste the QR URL.";
-        }
-        return;
-      }
+      const hasNativeDetector = "BarcodeDetector" in window;
 
       try {
         stopQrCameraScan();
-        qrDetectorInstance = new window.BarcodeDetector({ formats: ["qr_code"] });
+        qrDetectorInstance = hasNativeDetector ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
         qrScanStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false
         });
-        if (!videoEl || !canvasEl) return;
+        if (!videoEl) return;
         videoEl.srcObject = qrScanStream;
         videoEl.classList.remove("hidden");
         await videoEl.play();
+
+        if (!hasNativeDetector) {
+          if (statusEl) {
+            statusEl.style.color = "#92400e";
+            statusEl.textContent = "Camera opened, but this phone browser lacks BarcodeDetector. Use Scan QR Image or paste the QR URL below.";
+          }
+          return;
+        }
 
         if (statusEl) {
           statusEl.style.color = "#0d2b4e";
@@ -3206,7 +3206,7 @@
         }
 
         const tick = async () => {
-          if (!qrScanStream || !videoEl || videoEl.readyState < 2) {
+          if (!qrScanStream || !videoEl || videoEl.readyState < 2 || !qrDetectorInstance) {
             qrScanRafId = window.requestAnimationFrame(tick);
             return;
           }
@@ -3229,7 +3229,7 @@
       } catch (err) {
         if (statusEl) {
           statusEl.style.color = "#b91c1c";
-          statusEl.textContent = `Could not start camera: ${err && err.message ? err.message : "Permission denied"}`;
+          statusEl.textContent = `Could not start camera: ${err && err.message ? err.message : "Permission denied or non-HTTPS URL"}`;
         }
       }
     }
@@ -3244,6 +3244,7 @@
           statusEl.style.color = "#92400e";
           statusEl.textContent = "Image QR decoding is not supported on this browser; paste the QR URL below instead.";
         }
+        event.target.value = "";
         return;
       }
 
@@ -3318,7 +3319,7 @@
         if (lngEl) lngEl.value = String(lng);
       }
 
-      if (Number.isFinite(radius) && radius > 0 && isMainAdmin()) {
+      if (Number.isFinite(radius) && radius > 0 && (!currentUser || isMainAdmin())) {
         syncRadiusControls(radius);
       }
 
@@ -3628,16 +3629,16 @@
           String(acc.staffId) === identifier
       );
 
-      if (!matched && (!identifier || identifier === "pheaktra")) {
+      if (!matched && !identifier) {
         matched = accounts[0];
       }
 
       if (!matched) {
-        if (errEl) errEl.textContent = "Account not found. Check User ID or Numeric Staff ID.";
+        if (errEl) errEl.textContent = "Account not found on this device. Check User ID or Numeric Staff ID.";
         return;
       }
 
-      if (matched.password && passwordInput && matched.password !== passwordInput) {
+      if (matched.password && matched.password !== passwordInput) {
         if (errEl) errEl.textContent = "Incorrect password for this account.";
         return;
       }
