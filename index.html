@@ -1,1347 +1,160 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f294a" />
-  <link rel="apple-touch-icon" href="./logo.png" />
-  <link rel="icon" type="image/png" href="./logo.png" />
-  <meta name="apple-mobile-web-app-title" content="SPSCPV1" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>WELCOME TO SPSCPV1 - Standby Control</title>
-  <style>
-    :root {
-      --navy-950: #07192f;
-      --navy-900: #0d2b4e;
-      --navy-800: #163c68;
-      --slate-700: #334155;
-      --slate-500: #64748b;
-      --slate-200: #e2e8f0;
-      --surface: rgba(255, 255, 255, 0.95);
-      --glass: rgba(241, 246, 252, 0.78);
-      --ok: #15803d;
-      --alert: #b91c1c;
-      --blue: #2563eb;
-      --amber: #d97706;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    * { box-sizing: border-box; }
-
-    @keyframes bgShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(12px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes floatSoft {
-      0%, 100% { transform: translateX(-50%) translateY(0px); }
-      50% { transform: translateX(-50%) translateY(-4px); }
-    }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
-      70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
-    }
-
-    @keyframes alertShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-4px); }
-      40% { transform: translateX(4px); }
-      60% { transform: translateX(-3px); }
-      80% { transform: translateX(3px); }
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px 16px 44px;
-      color: #0f172a;
-      background:
-        radial-gradient(circle at 12% 14%, rgba(244, 166, 152, 0.82), transparent 46%),
-        radial-gradient(circle at 86% 18%, rgba(125, 156, 214, 0.85), transparent 50%),
-        radial-gradient(circle at 75% 88%, rgba(23, 56, 112, 0.92), transparent 55%),
-        linear-gradient(135deg, #e8b4b8 0%, #9fb3d9 48%, #1e3f73 100%);
-      background-size: 140% 140%;
-      animation: bgShift 16s ease infinite;
-    }
-
-    .container { max-width: 880px; margin: 0 auto; }
-    .anim-enter { animation: fadeSlideUp 0.36s var(--ease-out) both; }
-
-    .ico { width: 16px; height: 16px; display: inline-block; vertical-align: -2px; flex-shrink: 0; fill: currentColor; }
-    .ico-lg { width: 18px; height: 18px; }
-
-    .login-shell {
-      max-width: 410px;
-      margin: 48px auto 0;
-      position: relative;
-      padding-top: 50px;
-      animation: fadeSlideUp 0.42s var(--ease-out) both;
-    }
-
-    .logo-circle {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, var(--navy-900), var(--navy-950));
-      border: 4px solid rgba(255, 255, 255, 0.78);
-      box-shadow: 0 12px 28px rgba(13, 43, 78, 0.38);
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      z-index: 2;
-      animation: floatSoft 4s ease-in-out infinite;
-    }
-
-    .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
-    .logo-fallback { color: #ffffff; font-weight: 800; font-size: 12px; letter-spacing: 0.6px; text-align: center; padding: 6px; }
-
-    .glass-card {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.68);
-      border-radius: 24px;
-      padding: 60px 24px 24px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
-    }
-
-    .login-title { text-align: center; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.3px; color: var(--navy-900); }
-    .login-sub { text-align: center; font-size: 12px; font-weight: 600; color: var(--slate-700); margin: 5px 0 18px; }
-
-    .input-group {
-      display: flex;
-      align-items: center;
-      background: #28486b;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: transform 0.18s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease;
-    }
-
-    .input-group:focus-within {
-      transform: translateY(-1px);
-      border-color: rgba(255, 255, 255, 0.65);
-      box-shadow: 0 8px 18px rgba(13, 43, 78, 0.28);
-    }
-
-    .input-icon { width: 46px; height: 46px; background: var(--navy-900); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .input-group input { width: 100%; border: none; background: transparent; color: #ffffff; padding: 11px 14px; margin: 0; font-size: 14px; outline: none; }
-    .input-group input::placeholder { color: #cbd5e1; }
-
-    .login-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--navy-900); margin: 8px 0 12px; }
-    .remember-wrap { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; font-weight: 600; }
-    .remember-wrap input { width: auto; margin: 0; accent-color: var(--navy-900); }
-    .help-link { cursor: pointer; font-weight: 600; color: var(--navy-800); text-decoration: underline; text-underline-offset: 2px; }
-
-    .pill-btn-wrap {
-      margin-top: 12px;
-      background: rgba(241, 246, 252, 0.84);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      border-radius: 18px;
-      padding: 10px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
-    }
-
-    .btn-login-pill {
-      width: 100%;
-      background: linear-gradient(135deg, #2c4c70, var(--navy-900));
-      color: #ffffff;
-      border: none;
-      border-radius: 999px;
-      padding: 12px 16px;
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.18s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.2s ease;
-    }
-
-    .btn-login-pill:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(13, 43, 78, 0.34); filter: brightness(1.06); }
-    .btn-login-pill:active { transform: translateY(0) scale(0.985); }
-    .dev-credit { text-align: center; font-size: 12px; font-weight: 500; color: #ffffff; margin-top: 14px; text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45); }
-
-    .card {
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.13);
-      transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
-    }
-
-    .card:hover { box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16); }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .brand-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .mini-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--navy-900); background: var(--navy-900); box-shadow: 0 4px 10px rgba(13, 43, 78, 0.22); }
-    .dash-banner-title { font-size: 18px; font-weight: 800; color: var(--navy-900); }
-    .dash-banner-sub { font-size: 12px; color: var(--slate-700); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
-    .kpi-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; transition: transform 0.2s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease; }
-    .kpi-card:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
-    .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--slate-500); }
-    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: #0f172a; }
-    .kpi-ok { color: var(--ok); }
-    .kpi-alert { color: var(--alert); }
-
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; animation: pulseRing 2s infinite; }
-
-    .dept-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--slate-200); }
-    .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
-    .dept-pill:hover { transform: translateY(-1px); background: #e2e8f0; }
-
-    .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    .sched-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 6px; }
-    .days-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .day-chip { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 0; }
-    .day-chip input { width: auto; margin: 0; accent-color: var(--navy-900); }
-
-    h1, h2, h3 { margin: 0 0 10px; }
-    h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
-    label { display: block; margin-top: 11px; font-weight: 700; font-size: 13px; color: var(--slate-700); }
-
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      margin-top: 6px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      background: #fff;
-      color: #0f172a;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    input:disabled, select:disabled {
-      background: #f1f5f9;
-      color: #64748b;
-      cursor: not-allowed;
-    }
-
-    input:focus, select:focus { outline: none; border-color: var(--navy-800); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
-
-    button {
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      margin-top: 12px;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.16s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.16s ease;
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      transform: none !important;
-      box-shadow: none !important;
-    }
-
-    button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16); }
-    button:not(:disabled):active { transform: translateY(0) scale(0.98); box-shadow: none; }
-
-    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .preset-btn {
-      margin-top: 0;
-      padding: 6px 12px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-    .preset-btn.active {
-      background: var(--navy-900);
-      color: #ffffff;
-    }
-
-    .btn-standby { background: linear-gradient(135deg, #16a34a, #15803d); }
-    .btn-leave { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .btn-dark { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); }
-    .btn-primary { background: linear-gradient(135deg, #3b82f6, var(--blue)); }
-    .btn-warn { background: linear-gradient(135deg, #f59e0b, var(--amber)); }
-    .btn-reset { background: #0284c7; padding: 4px 9px; font-size: 11px; margin: 0 0 0 6px; border-radius: 7px; }
-    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; margin: 0; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .btn-row button { margin-top: 6px; }
-
-    .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .role-main { background: #fef3c7; color: #92400e; }
-    .role-boss { background: #dbeafe; color: #1d4ed8; }
-    .role-employee { background: #dcfce7; color: #15803d; }
-    .dept-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #1e293b; }
-    .pos-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .mentor-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
-    .id-chip { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-
-    .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 13px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; animation: alertShake 0.45s var(--ease-out); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-    .floor-box { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease; }
-    .floor-box:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
-    .floor-title { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--navy-900); }
-    .staff-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; }
-    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
-    .user-row:last-child { border-bottom: none; }
-    .badge-ok { color: var(--ok); font-weight: 700; }
-    .badge-off { color: #475569; font-weight: 700; }
-    .badge-alert { color: var(--alert); font-weight: 700; }
-    .small { font-size: 12px; color: var(--slate-500); margin-top: 6px; }
-    .hidden { display: none !important; }
-
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn { flex: 1; min-width: 120px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(8px); color: #0f172a; margin-top: 0; padding: 10px 12px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.7); }
-    .tab-btn.active { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(13, 43, 78, 0.25); }
-
-    .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; margin-top: 10px; }
-    .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
-
-    @media (prefers-reduced-motion: reduce) {
-      body, .login-shell, .logo-circle, .live-dot, .alert-banner, .anim-enter {
-        animation: none !important;
-        transition: none !important;
-      }
-    }
-  </style>
-</head>
-<body>
-  <svg style="display:none;" aria-hidden="true">
-    <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.2 0-7.5 2.1-7.5 4.5V21h15v-2.25c0-2.4-3.3-4.5-7.5-4.5Z"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm-6 0V7a2 2 0 1 1 4 0v2h-4Zm2 7.73V18a1 1 0 1 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z"/></symbol>
-    <symbol id="i-login" viewBox="0 0 24 24"><path d="M10 17l1.4-1.4-2.6-2.6H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5Zm-5 3h14v-2H5V6h14V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/></symbol>
-    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 7l-1.4 1.4 2.6 2.6H4v2h11.2l-2.6 2.6L14 17l5-5-5-5ZM5 5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7v-2H5V5Z"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 1 0-14 0v5l-2 2v1h18v-1l-2-2Z"/></symbol>
-    <symbol id="i-board" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2V5Zm2 0v10h14V5H5Z"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3ZM8 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 2c-2.3 0-5 1.1-5 2.7V19h10v-2.3c0-1.6-2.7-2.7-5-2.7ZM8 14c-2.7 0-6 1.3-6 3v2h7v-2.3c0-1 .5-1.9 1.3-2.5A9.6 9.6 0 0 0 8 14Z"/></symbol>
-    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8 0h2v2h-2v-2Zm4 0h4v2h-4v-2Zm-4 4h4v2h-4v-2Zm6-2h2v4h-2v-4Z"/></symbol>
-    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M15 1H9v2h6V1Zm-3 5a8 8 0 1 0 8 8 8 8 0 0 0-8-8Zm1 8.4-2.8-1.7-1 1.7L13 16.5V10h-2v4.4Z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></symbol>
-    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></symbol>
-    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v5h3a1 1 0 0 1 1 1v11h-6v-4h-4v4H4Zm3-11h2V8H7v2Zm4 0h2V8h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm6 0h2v-2h-2v2Z"/></symbol>
-  </svg>
-
-  <div class="container">
-    <!-- LOGIN SCREEN -->
-    <div id="loginView" class="login-shell">
-      <div class="logo-circle" title="SPSCPV1 Logo">
-        <img id="loginLogoImg" src="./logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='block';" />
-        <span id="loginLogoFallback" class="logo-fallback" style="display:none;">STANDBY</span>
-      </div>
-
-      <div class="glass-card">
-        <h1 class="login-title">WELCOME TO SPSCPV1</h1>
-        <div class="login-sub">Departments: KGE • GEP • Operation</div>
-
-        <div class="input-group">
-          <div class="input-icon" aria-hidden="true">
-            <svg class="ico ico-lg"><use href="#i-user"></use></svg>
-          </div>
-          <input id="loginUsername" type="text" placeholder="User ID or Numeric Staff ID (e.g. pheaktra or 168)" autocomplete="username" />
-        </div>
-
-        <div class="input-group">
-          <div class="input-icon" aria-hidden="true">
-            <svg class="ico ico-lg"><use href="#i-lock"></use></svg>
-          </div>
-          <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
-        </div>
-
-        <div class="login-meta">
-          <label class="remember-wrap">
-            <input id="rememberMe" type="checkbox" checked />
-            <span>Remember me</span>
-          </label>
-          <span class="help-link" onclick="alert('Ask Admin / Main User (pheaktra / ID: 168) to reset your password.')">Need help?</span>
-        </div>
-
-        <div id="loginError" class="small" style="color:#b91c1c; font-weight:700; text-align:center;"></div>
-      </div>
-
-      <div class="pill-btn-wrap">
-        <button class="btn-login-pill" onclick="login()">
-          <svg class="ico ico-lg"><use href="#i-login"></use></svg>
-          <span>LOGIN</span>
-        </button>
-      </div>
-
-      <div class="dev-credit">Develop by Say Sopheaktra</div>
-    </div>
-
-    <!-- MAIN APP SCREEN -->
-    <div id="appView" class="hidden">
-      <div class="card anim-enter">
-        <div class="topbar">
-          <div class="brand-left">
-            <img id="headerLogoImg" src="./logo.png" alt="Logo" class="mini-logo" onerror="this.style.display='none';" />
-            <div>
-              <div class="dash-banner-title">Website Employee Standby Control</div>
-              <div class="dash-banner-sub">
-                Signed in as <strong id="welcomeUser"></strong>
-                <span id="headerUserId" class="id-chip"></span>
-                <span id="headerStaffId" class="id-chip"></span>
-                <span id="roleBadge" class="role-badge"></span>
-                <span id="headerDeptBadge" class="dept-badge"></span>
-                <span id="headerPosBadge" class="pos-badge"></span>
-                <span id="headerMentorBadge" class="mentor-badge"></span>
-                <span id="scopeLabel">• All Departments (Ground Floor – Floor 5)</span>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <button class="btn-primary btn-sm" onclick="enableAlerts()">
-              <svg class="ico"><use href="#i-bell"></use></svg>
-              <span>Sound &amp; Alerts</span>
-            </button>
-            <button class="btn-dark btn-sm" onclick="logout()">
-              <svg class="ico"><use href="#i-logout"></use></svg>
-              <span>Logout</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">On Standby</span>
-              <span class="live-dot" title="Live monitoring"></span>
-            </div>
-            <div id="kpiStandby" class="kpi-value kpi-ok">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">Left Zone</span>
-              <svg class="ico" style="color:#dc2626;"><use href="#i-exit"></use></svg>
-            </div>
-            <div id="kpiLeft" class="kpi-value kpi-alert">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">Missed / Stale</span>
-              <svg class="ico" style="color:#d97706;"><use href="#i-timer"></use></svg>
-            </div>
-            <div id="kpiMissed" class="kpi-value kpi-alert">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">Active Floors</span>
-              <svg class="ico" style="color:#0d2b4e;"><use href="#i-building"></use></svg>
-            </div>
-            <div id="kpiFloors" class="kpi-value">0 / 6</div>
-          </div>
-        </div>
-
-        <div id="deptBreakdownBar" class="dept-bar">
-          <span class="dept-pill" id="deptCountKGE">KGE: 0</span>
-          <span class="dept-pill" id="deptCountGEP">GEP: 0</span>
-          <span class="dept-pill" id="deptCountOperation">Operation: 0</span>
-        </div>
-      </div>
-
-      <div id="alertBanner" class="alert-banner"></div>
-
-      <div id="appTabs" class="tabs">
-        <button id="tabMonitor" class="tab-btn active" onclick="switchTab('monitor')">
-          <svg class="ico"><use href="#i-board"></use></svg>
-          <span>Live Floor Board</span>
-        </button>
-        <button id="tabUsers" class="tab-btn" onclick="switchTab('users')">
-          <svg class="ico"><use href="#i-users"></use></svg>
-          <span>Manage Staff</span>
-        </button>
-        <button id="tabQr" class="tab-btn" onclick="switchTab('qr')">
-          <svg class="ico"><use href="#i-qr"></use></svg>
-          <span>QR Floor Links</span>
-        </button>
-        <button id="tabCheckin" class="tab-btn" onclick="switchTab('checkin')">
-          <svg class="ico"><use href="#i-timer"></use></svg>
-          <span>My Check-In</span>
-        </button>
-        <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">
-          <svg class="ico"><use href="#i-user"></use></svg>
-          <span>My Profile</span>
-        </button>
-      </div>
-
-      <!-- LIVE FLOOR BOARD -->
-      <div id="monitorSection" class="card anim-enter">
-        <h2>
-          <svg class="ico ico-lg"><use href="#i-board"></use></svg>
-          <span>Live Floor Standby Board</span>
-        </h2>
-        <div id="monitorStatusSummary" class="small" style="margin-top:0; margin-bottom:12px;">
-          Monitoring active user zone status every 1 minute.
-        </div>
-        <div id="floorBoardGrid" class="grid"></div>
-      </div>
-
-      <!-- MANAGE STAFF -->
-      <div id="usersSection" class="card hidden anim-enter">
-        <h2>
-          <svg class="ico ico-lg"><use href="#i-users"></use></svg>
-          <span>Staff Standby Overview</span>
-        </h2>
-        <div id="staffList"></div>
-      </div>
-
-      <!-- QR FLOOR LINKS -->
-      <div id="qrSection" class="card hidden anim-enter">
-        <h2>
-          <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
-          <span>QR Floor Check-In Link</span>
-        </h2>
-        <div class="small">Copy or scan this URL for your selected floor, anchor coordinates, and radius.</div>
-        <div id="qrGeneratedLink" class="qr-link-box"></div>
-      </div>
-
-      <!-- PERSONAL PROFILE VIEW -->
-      <div id="profileSection" class="card hidden anim-enter">
-        <h2>
-          <svg class="ico ico-lg"><use href="#i-user"></use></svg>
-          <span>My Profile &amp; Shift Schedule</span>
-        </h2>
-        <div id="profilePermissionNote" class="small" style="margin-top:0; margin-bottom:12px;">
-          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours.
-        </div>
-
-        <div class="profile-box">
-          <div><strong>User ID:</strong> <span id="profileUserId" class="id-chip">pheaktra</span></div>
-          <div style="margin-top:6px;"><strong>Numeric Staff ID:</strong> <span id="profileStaffId" class="id-chip">168</span></div>
-          <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText">Main Admin</span></div>
-          <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText">Operation</span></div>
-          <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText">Ground Floor</span></div>
-          <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge">Supervisor</span></div>
-          <div style="margin-top:6px;"><strong>Work Schedule:</strong> <span id="profileScheduleSummary"></span></div>
-        </div>
-
-        <label for="profileFullName">Full Name</label>
-        <input id="profileFullName" type="text" placeholder="Your full name" value="Say Sopheaktra" />
-
-        <label for="profilePosition">Position / Role Title</label>
-        <input id="profilePosition" type="text" placeholder="Your position" value="ICT & Standby Coordinator" />
-
-        <label>Scheduled Days (Any Day Mon–Sun)</label>
-        <div id="profileDaysBox" class="days-row">
-          <label class="day-chip"><input type="checkbox" value="1" checked /> Mon</label>
-          <label class="day-chip"><input type="checkbox" value="2" checked /> Tue</label>
-          <label class="day-chip"><input type="checkbox" value="3" checked /> Wed</label>
-          <label class="day-chip"><input type="checkbox" value="4" checked /> Thu</label>
-          <label class="day-chip"><input type="checkbox" value="5" checked /> Fri</label>
-          <label class="day-chip"><input type="checkbox" value="6" checked /> Sat</label>
-          <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
-        </div>
-
-        <div class="sched-grid">
-          <div>
-            <label for="profileMorningStart">Morning Start</label>
-            <input id="profileMorningStart" type="time" value="07:30" />
-          </div>
-          <div>
-            <label for="profileMorningHours">Morning Hours</label>
-            <input id="profileMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
-          </div>
-          <div>
-            <label for="profileAfternoonStart">Afternoon Start</label>
-            <input id="profileAfternoonStart" type="time" value="13:00" />
-          </div>
-          <div>
-            <label for="profileAfternoonHours">Afternoon Hours</label>
-            <input id="profileAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
-          </div>
-        </div>
-
-        <label for="profilePassword">New Password</label>
-        <input id="profilePassword" type="password" placeholder="Enter new password" />
-
-        <button id="saveProfileBtn" class="btn-primary" onclick="saveMyProfile()">
-          <svg class="ico"><use href="#i-check"></use></svg>
-          <span>Save My Profile &amp; Schedule</span>
-        </button>
-      </div>
-
-      <!-- EMPLOYEE / PERSONAL CHECK-IN VIEW -->
-      <div id="checkinSection" class="card hidden anim-enter">
-        <h2>
-          <svg class="ico ico-lg"><use href="#i-timer"></use></svg>
-          <span>Auto-Catch Standby Zone Check-In</span>
-        </h2>
-        <div id="checkinPermissionNote" class="small" style="margin-top:0; margin-bottom:10px;">
-          Checks zone distance every 1 minute (1m / 2m / 5m / 20m) during scheduled work hours.
-        </div>
-
-        <div id="myScheduleBanner" class="profile-box" style="margin-bottom:12px;"></div>
-
-        <label for="positionInput">Position / Role Title</label>
-        <input id="positionInput" type="text" placeholder="e.g. Floor Staff, Supervisor, Coordinator" value="ICT & Standby Coordinator" />
-
-        <label for="deptSelect">Department</label>
-        <select id="deptSelect">
-          <option value="KGE">KGE</option>
-          <option value="GEP">GEP</option>
-          <option value="Operation" selected>Operation</option>
-        </select>
-
-        <label for="floorSelect">Assigned Floor</label>
-        <select id="floorSelect" onchange="applyFloorAnchorDefault(this.value)">
-          <option value="Ground Floor" selected>Ground Floor</option>
-          <option value="Floor 1">Floor 1</option>
-          <option value="Floor 2">Floor 2</option>
-          <option value="Floor 3">Floor 3</option>
-          <option value="Floor 4">Floor 4</option>
-          <option value="Floor 5">Floor 5</option>
-        </select>
-
-        <label for="zoneRadiusMeters">Zone Radius (Checked Every 1 Minute)</label>
-        <div class="preset-row" role="group" aria-label="Radius presets">
-          <button type="button" id="rad1" class="preset-btn" onclick="setRadiusPreset(1)">1m</button>
-          <button type="button" id="rad2" class="preset-btn" onclick="setRadiusPreset(2)">2m</button>
-          <button type="button" id="rad5" class="preset-btn active" onclick="setRadiusPreset(5)">5m</button>
-          <button type="button" id="rad20" class="preset-btn" onclick="setRadiusPreset(20)">20m</button>
-        </div>
-        <select id="zoneRadiusMeters" onchange="highlightRadiusPreset(this.value)">
-          <option value="1">1 meter (1m — tight test / beacon equivalent)</option>
-          <option value="2">2 meters (2m — tight test / beacon equivalent)</option>
-          <option value="5" selected>5 meters (5m)</option>
-          <option value="20">20 meters (20m — wider zone / GPS friendly)</option>
-        </select>
-
-        <label>Zone Anchor Coordinates (Latitude &amp; Longitude)</label>
-        <div class="coord-row">
-          <div>
-            <input id="zoneAnchorLat" type="number" step="any" placeholder="Anchor Lat (e.g. 11.5328552)" />
-          </div>
-          <div>
-            <input id="zoneAnchorLng" type="number" step="any" placeholder="Anchor Lng (e.g. 104.8254015)" />
-          </div>
-        </div>
-        <div class="btn-row">
-          <button type="button" id="setAnchorBtn" class="btn-primary btn-sm" onclick="captureCurrentAnchor()">
-            <span>Set Anchor from Current Location</span>
-          </button>
-          <button type="button" class="btn-standby btn-sm" onclick="evaluateZoneNow()">
-            <span>Check Zone Now</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-  (() => {
-    const STORAGE_KEY = "spscpv1_zone_state_v1";
-    const CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
-    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
-
-    const zoneState = {
-      timerId: null,
-      audioCtx: null,
-      alertsEnabled: false,
-      lastStatus: null, // "STANDBY" | "LEFT_ZONE" | "OFF_SHIFT" | "ERROR"
-      anchorLat: null,
-      anchorLng: null,
-      radiusMeters: 5,
-      lastDistanceMeters: null,
-      lastAccuracyMeters: null,
-      lastCheckedAt: null,
-      lastError: "",
-      scheduleOverride: null
-    };
-
-    function loadPersistedZoneConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (typeof parsed.anchorLat === "number") zoneState.anchorLat = parsed.anchorLat;
-        if (typeof parsed.anchorLng === "number") zoneState.anchorLng = parsed.anchorLng;
-        if (typeof parsed.radiusMeters === "number" && parsed.radiusMeters > 0) {
-          zoneState.radiusMeters = parsed.radiusMeters;
-        }
-        zoneState.alertsEnabled = Boolean(parsed.alertsEnabled);
-        if (parsed.scheduleOverride && typeof parsed.scheduleOverride === "object") {
-          zoneState.scheduleOverride = parsed.scheduleOverride;
-        }
-      } catch (err) {
-        console.warn("Could not load persisted zone config:", err);
-      }
-    }
-
-    function savePersistedZoneConfig() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            anchorLat: zoneState.anchorLat,
-            anchorLng: zoneState.anchorLng,
-            radiusMeters: zoneState.radiusMeters,
-            alertsEnabled: zoneState.alertsEnabled,
-            scheduleOverride: zoneState.scheduleOverride
-          })
-        );
-      } catch (err) {
-        console.warn("Could not save persisted zone config:", err);
-      }
-    }
-
-    function parseHhMmToMinutes(hhmm) {
-      if (!hhmm || typeof hhmm !== "string") return null;
-      const parts = hhmm.trim().split(":");
-      if (parts.length < 2) return null;
-      const hours = Number(parts[0]);
-      const mins = Number(parts[1]);
-      if (!Number.isInteger(hours) || !Number.isInteger(mins)) return null;
-      if (hours < 0 || hours > 23 || mins < 0 || mins > 59) return null;
-      return hours * 60 + mins;
-    }
-
-    function formatMinutesToHhMm(totalMinutes) {
-      const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
-      const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
-      const m = String(wrapped % 60).padStart(2, "0");
-      return `${h}:${m}`;
-    }
-
-    function isWithinMinutesWindow(nowMins, startMins, durationHours) {
-      if (startMins === null) return false;
-      const durMins = Math.max(0, Number(durationHours || 0) * 60);
-      if (durMins <= 0) return false;
-
-      const endMins = startMins + durMins;
-      if (endMins <= 1440) {
-        return nowMins >= startMins && nowMins < endMins;
-      }
-      return nowMins >= startMins || nowMins < endMins - 1440;
-    }
-
-    function getScheduleConfig() {
-      const checkedBoxes = Array.from(
-        document.querySelectorAll('#profileDaysBox input[type="checkbox"]:checked')
-      );
-      const domDays = checkedBoxes
-        .map((el) => Number(el.value))
-        .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
-
-      const mStartEl = document.getElementById("profileMorningStart");
-      const mHoursEl = document.getElementById("profileMorningHours");
-      const aStartEl = document.getElementById("profileAfternoonStart");
-      const aHoursEl = document.getElementById("profileAfternoonHours");
-
-      const hasDomShiftInputs = Boolean(mStartEl || mHoursEl || aStartEl || aHoursEl);
-      const ov = zoneState.scheduleOverride || {};
-
-      const days = domDays.length > 0 ? domDays : Array.isArray(ov.days) ? ov.days : [1, 2, 3, 4, 5, 6];
-      const morningStart =
-        hasDomShiftInputs && mStartEl && mStartEl.value ? mStartEl.value : ov.morningStart || "07:30";
-      const morningHours =
-        hasDomShiftInputs && mHoursEl && mHoursEl.value !== ""
-          ? Number(mHoursEl.value)
-          : typeof ov.morningHours === "number"
-            ? ov.morningHours
-            : 4;
-      const afternoonStart =
-        hasDomShiftInputs && aStartEl && aStartEl.value
-          ? aStartEl.value
-          : ov.afternoonStart || "13:00";
-      const afternoonHours =
-        hasDomShiftInputs && aHoursEl && aHoursEl.value !== ""
-          ? Number(aHoursEl.value)
-          : typeof ov.afternoonHours === "number"
-            ? ov.afternoonHours
-            : 4;
-
-      return { days, morningStart, morningHours, afternoonStart, afternoonHours };
-    }
-
-    function getActiveShiftStatus(now = new Date()) {
-      const cfg = getScheduleConfig();
-      const dayIndex = now.getDay();
-      const dayName = DAY_NAMES[dayIndex];
-      const isWorkDay = cfg.days.includes(dayIndex);
-
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const mStartMins = parseHhMmToMinutes(cfg.morningStart);
-      const aStartMins = parseHhMmToMinutes(cfg.afternoonStart);
-
-      const inMorning = isWithinMinutesWindow(nowMins, mStartMins, cfg.morningHours);
-      const inAfternoon = isWithinMinutesWindow(nowMins, aStartMins, cfg.afternoonHours);
-
-      let shiftName = null;
-      if (inMorning) shiftName = "Morning";
-      else if (inAfternoon) shiftName = "Afternoon";
-
-      const mRange =
-        mStartMins !== null && cfg.morningHours > 0
-          ? `${cfg.morningStart}-${formatMinutesToHhMm(mStartMins + cfg.morningHours * 60)}`
-          : "Off";
-      const aRange =
-        aStartMins !== null && cfg.afternoonHours > 0
-          ? `${cfg.afternoonStart}-${formatMinutesToHhMm(aStartMins + cfg.afternoonHours * 60)}`
-          : "Off";
-      const daysLabel = cfg.days.map((d) => DAY_NAMES[d]).join(", ") || "None";
-
-      return {
-        isScheduled: isWorkDay && Boolean(shiftName),
-        isWorkDay,
-        shiftName,
-        dayName,
-        summaryText: `Days: ${daysLabel} | Morning: ${mRange} | Afternoon: ${aRange}`
-      };
-    }
-
-    function updateScheduleBanner() {
-      const status = getActiveShiftStatus(new Date());
-      const profileSummary = document.getElementById("profileScheduleSummary");
-      if (profileSummary) profileSummary.textContent = status.summaryText;
-
-      const banner = document.getElementById("myScheduleBanner");
-      if (!banner) return;
-      const stateTag = status.isScheduled
-        ? `Active Shift: ${status.shiftName} (${status.dayName})`
-        : !status.isWorkDay
-          ? `Non-Scheduled Day (${status.dayName}) — Alerts Paused`
-          : `Outside Shift Hours (${status.dayName}) — Alerts Paused`;
-
-      banner.innerHTML = `<div><strong>${stateTag}</strong></div><div class="small" style="margin-top:4px;">${status.summaryText}</div>`;
-    }
-
-    function haversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = (deg) => (deg * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const rLat1 = toRad(lat1);
-      const rLat2 = toRad(lat2);
-
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(rLat1) * Math.cos(rLat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
-
-    function renderBoardAndQr() {
-      const floor = document.getElementById("floorSelect")?.value || "Ground Floor";
-      const dept = document.getElementById("deptSelect")?.value || "Operation";
-      const user = (document.getElementById("welcomeUser")?.textContent || "pheaktra").trim();
-
-      const kpiStandby = document.getElementById("kpiStandby");
-      const kpiLeft = document.getElementById("kpiLeft");
-      const kpiMissed = document.getElementById("kpiMissed");
-      const kpiFloors = document.getElementById("kpiFloors");
-
-      const isStandby = zoneState.lastStatus === "STANDBY";
-      const isLeft = zoneState.lastStatus === "LEFT_ZONE";
-      const isErr = zoneState.lastStatus === "ERROR";
-
-      if (kpiStandby) kpiStandby.textContent = isStandby ? "1" : "0";
-      if (kpiLeft) kpiLeft.textContent = isLeft ? "1" : "0";
-      if (kpiMissed) kpiMissed.textContent = isErr ? "1" : "0";
-      if (kpiFloors) kpiFloors.textContent = `${isStandby || isLeft ? "1" : "0"} / ${FLOORS.length}`;
-
-      const grid = document.getElementById("floorBoardGrid");
-      if (grid) {
-        const distText =
-          typeof zoneState.lastDistanceMeters === "number"
-            ? `${zoneState.lastDistanceMeters.toFixed(1)}m / ${zoneState.radiusMeters}m`
-            : `Radius ${zoneState.radiusMeters}m`;
-
-        grid.innerHTML = FLOORS.map((f) => {
-          const activeHere = f === floor;
-          const badge = activeHere
-            ? isLeft
-              ? `<span class="badge-alert">LEFT ZONE (${distText})</span>`
-              : isStandby
-                ? `<span class="badge-ok">STANDBY (${distText})</span>`
-                : `<span class="badge-off">${zoneState.lastStatus || "IDLE"}</span>`
-            : `<span class="badge-off">No active check-in</span>`;
-
-          return `
-            <div class="floor-box">
-              <div class="floor-title">
-                <span>${f}</span>
-                <span class="dept-badge">${dept}</span>
-              </div>
-              <div class="staff-line">
-                <span>${activeHere ? user : "—"}</span>
-                ${badge}
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const qrBox = document.getElementById("qrGeneratedLink");
-      if (qrBox) {
-        const baseUrl = `${window.location.origin}${window.location.pathname}`;
-        const params = new URLSearchParams({
-          floor,
-          dept,
-          lat: zoneState.anchorLat ?? "",
-          lng: zoneState.anchorLng ?? "",
-          radius: String(zoneState.radiusMeters)
-        });
-        qrBox.textContent = `${baseUrl}?${params.toString()}`;
-      }
-    }
-
-    function syncInputsFromState() {
-      const latEl = document.getElementById("zoneAnchorLat");
-      const lngEl = document.getElementById("zoneAnchorLng");
-      const radEl = document.getElementById("zoneRadiusMeters");
-
-      if (latEl && zoneState.anchorLat !== null && latEl.value === "") {
-        latEl.value = zoneState.anchorLat;
-      }
-      if (lngEl && zoneState.anchorLng !== null && lngEl.value === "") {
-        lngEl.value = zoneState.anchorLng;
-      }
-      if (radEl) {
-        radEl.value = String(zoneState.radiusMeters);
-        highlightRadiusPreset(zoneState.radiusMeters);
-      }
-      updateScheduleBanner();
-      renderBoardAndQr();
-    }
-
-    function readZoneConfigFromInputs() {
-      const latEl = document.getElementById("zoneAnchorLat");
-      const lngEl = document.getElementById("zoneAnchorLng");
-      const radEl = document.getElementById("zoneRadiusMeters");
-
-      const latVal = latEl && latEl.value !== "" ? Number(latEl.value) : zoneState.anchorLat;
-      const lngVal = lngEl && lngEl.value !== "" ? Number(lngEl.value) : zoneState.anchorLng;
-      const radVal = radEl && radEl.value !== "" ? Number(radEl.value) : zoneState.radiusMeters;
-
-      if (Number.isFinite(latVal) && Number.isFinite(lngVal)) {
-        zoneState.anchorLat = latVal;
-        zoneState.anchorLng = lngVal;
-      }
-      if (Number.isFinite(radVal) && radVal > 0) {
-        zoneState.radiusMeters = radVal;
-      }
-      savePersistedZoneConfig();
-    }
-
-    function highlightRadiusPreset(radius) {
-      const num = Number(radius);
-      [1, 2, 5, 20].forEach((preset) => {
-        const btn = document.getElementById(`rad${preset}`);
-        if (!btn) return;
-        btn.classList.toggle("active", preset === num);
-      });
-    }
-
-    function setRadiusPreset(meters) {
-      zoneState.radiusMeters = Number(meters);
-      const select = document.getElementById("zoneRadiusMeters");
-      if (select) select.value = String(meters);
-      highlightRadiusPreset(meters);
-      savePersistedZoneConfig();
-      evaluateZoneNow();
-    }
-
-    function captureCurrentAnchor() {
-      if (!navigator.geolocation) {
-        showAlertBanner("Geolocation is not supported on this browser/device.", "ERROR");
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = Number(pos.coords.latitude.toFixed(7));
-          const lng = Number(pos.coords.longitude.toFixed(7));
-          zoneState.anchorLat = lat;
-          zoneState.anchorLng = lng;
-
-          const latEl = document.getElementById("zoneAnchorLat");
-          const lngEl = document.getElementById("zoneAnchorLng");
-          if (latEl) latEl.value = String(lat);
-          if (lngEl) lngEl.value = String(lng);
-
-          savePersistedZoneConfig();
-          evaluateZoneNow();
-        },
-        (err) => handleGeoError(err),
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    }
-
-    function applyFloorAnchorDefault(floorName) {
-      void floorName;
-      renderBoardAndQr();
-    }
-
-    function playAlertBeep() {
-      if (!zoneState.alertsEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!zoneState.audioCtx) zoneState.audioCtx = new AudioCtx();
-        if (zoneState.audioCtx.state === "suspended") zoneState.audioCtx.resume();
-
-        const osc = zoneState.audioCtx.createOscillator();
-        const gain = zoneState.audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(880, zoneState.audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.18, zoneState.audioCtx.currentTime);
-
-        osc.connect(gain);
-        gain.connect(zoneState.audioCtx.destination);
-        osc.start();
-        osc.stop(zoneState.audioCtx.currentTime + 0.35);
-      } catch (err) {
-        console.warn("Unable to play alert sound:", err);
-      }
-    }
-
-    function enableAlerts() {
-      zoneState.alertsEnabled = true;
-      savePersistedZoneConfig();
-      playAlertBeep();
-
-      if ("Notification" in window && Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
-      }
-
-      const banner = document.getElementById("alertBanner");
-      if (banner && zoneState.lastStatus !== "LEFT_ZONE") {
-        banner.style.display = "block";
-        banner.style.background = "#dcfce7";
-        banner.style.borderColor = "#16a34a";
-        banner.style.color = "#14532d";
-        banner.textContent = "Sound & alerts enabled. Checking schedule and zone every 1 minute.";
-        setTimeout(() => {
-          if (zoneState.lastStatus !== "LEFT_ZONE") {
-            banner.style.display = "none";
-          }
-        }, 3000);
-      }
-    }
-
-    function showAlertBanner(message, mode = "LEFT_ZONE") {
-      const banner = document.getElementById("alertBanner");
-      if (!banner) return;
-      banner.style.display = "block";
-      if (mode === "LEFT_ZONE") {
-        banner.style.background = "#fee2e2";
-        banner.style.borderColor = "#dc2626";
-        banner.style.color = "#991b1b";
-      } else {
-        banner.style.background = "#fef3c7";
-        banner.style.borderColor = "#d97706";
-        banner.style.color = "#92400e";
-      }
-      banner.textContent = message;
-    }
-
-    function hideAlertBanner() {
-      const banner = document.getElementById("alertBanner");
-      if (!banner) return;
-      banner.style.display = "none";
-      banner.textContent = "";
-    }
-
-    async function sendZoneAlertToBackend(payload = {}) {
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) {
-        console.warn("APPS_SCRIPT_URL is not configured yet.");
-        return;
-      }
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            status: payload.status || "ALERT",
-            user:
-              payload.user ||
-              (document.getElementById("welcomeUser")?.textContent || "").trim() ||
-              "Unknown Staff",
-            staffId:
-              payload.staffId ||
-              (document.getElementById("headerStaffId")?.textContent || "").trim() ||
-              "N/A",
-            department:
-              payload.department ||
-              document.getElementById("deptSelect")?.value ||
-              (document.getElementById("headerDeptBadge")?.textContent || "").trim() ||
-              "N/A",
-            floor: payload.floor || document.getElementById("floorSelect")?.value || "N/A",
-            distanceMeters: payload.distanceMeters,
-            radiusMeters: payload.radiusMeters,
-            accuracyMeters: payload.accuracyMeters,
-            note: payload.note || ""
-          })
-        });
-
-        const result = await res.json();
-        if (!result.ok) {
-          console.warn("Apps Script returned error:", result.error);
-        }
-      } catch (err) {
-        console.error("Failed to send zone alert to Apps Script:", err);
-      }
-    }
-
-    function triggerLeftZoneAlert(distanceMeters, accuracyMeters, shiftName) {
-      const userLabel =
-        (document.getElementById("welcomeUser")?.textContent || "").trim() || "Staff member";
-      const floorLabel =
-        document.getElementById("floorSelect")?.value ||
-        document.getElementById("profileFloorText")?.textContent ||
-        "Assigned Floor";
-
-      const msg =
-        `ALERT (${shiftName} Shift): ${userLabel} left standby zone (${floorLabel}) — ` +
-        `Distance: ${distanceMeters.toFixed(1)}m (Radius: ${zoneState.radiusMeters}m, ` +
-        `GPS ±${Math.round(accuracyMeters)}m).`;
-
-      showAlertBanner(msg, "LEFT_ZONE");
-
-      if (zoneState.lastStatus !== "LEFT_ZONE") {
-        playAlertBeep();
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("SPSCPV1 Left Zone Alert", { body: msg });
-        }
-        sendZoneAlertToBackend({
-          status: "LEFT_ZONE",
-          user: userLabel,
-          floor: floorLabel,
-          distanceMeters,
-          radiusMeters: zoneState.radiusMeters,
-          accuracyMeters,
-          note: `${shiftName} shift — outside standby radius`
-        });
-      }
-    }
-
-    function handleGeoError(err) {
-      zoneState.lastCheckedAt = new Date();
-      zoneState.lastError = err && err.message ? err.message : "Location lookup failed";
-
-      let friendly = `Location check warning: ${zoneState.lastError}`;
-      if (err && err.code === 1) {
-        friendly = "Location permission denied. Allow GPS/Location access in browser settings to detect leaving the zone.";
-      } else if (err && err.code === 2) {
-        friendly = "Location unavailable (GPS/network signal weak). Retrying in 1 minute.";
-      } else if (err && err.code === 3) {
-        friendly = "Location request timed out. Retrying in 1 minute.";
-      }
-
-      zoneState.lastStatus = "ERROR";
-      showAlertBanner(friendly, "ERROR");
-      renderBoardAndQr();
-    }
-
-    function evaluateZoneNow() {
-      readZoneConfigFromInputs();
-      updateScheduleBanner();
-
-      const now = new Date();
-      const shiftStatus = getActiveShiftStatus(now);
-
-      if (!shiftStatus.isScheduled) {
-        zoneState.lastCheckedAt = now;
-        if (zoneState.lastStatus === "LEFT_ZONE") {
-          hideAlertBanner();
-        }
-        zoneState.lastStatus = "OFF_SHIFT";
-        renderBoardAndQr();
-        return;
-      }
-
-      if (
-        typeof zoneState.anchorLat !== "number" ||
-        typeof zoneState.anchorLng !== "number" ||
-        !Number.isFinite(zoneState.anchorLat) ||
-        !Number.isFinite(zoneState.anchorLng)
-      ) {
-        renderBoardAndQr();
-        return;
-      }
-
-      if (!navigator.geolocation) {
-        handleGeoError({ code: 2, message: "Geolocation unsupported" });
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const recheckShift = getActiveShiftStatus(new Date());
-          if (!recheckShift.isScheduled) {
-            if (zoneState.lastStatus === "LEFT_ZONE") hideAlertBanner();
-            zoneState.lastStatus = "OFF_SHIFT";
-            renderBoardAndQr();
-            return;
-          }
-
-          const currentLat = pos.coords.latitude;
-          const currentLng = pos.coords.longitude;
-          const accuracy = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : 0;
-          const distance = haversineMeters(
-            zoneState.anchorLat,
-            zoneState.anchorLng,
-            currentLat,
-            currentLng
-          );
-
-          zoneState.lastDistanceMeters = distance;
-          zoneState.lastAccuracyMeters = accuracy;
-          zoneState.lastCheckedAt = new Date();
-          zoneState.lastError = "";
-
-          if (distance > zoneState.radiusMeters) {
-            triggerLeftZoneAlert(distance, accuracy, recheckShift.shiftName);
-            zoneState.lastStatus = "LEFT_ZONE";
-          } else {
-            if (zoneState.lastStatus === "LEFT_ZONE" || zoneState.lastStatus === "ERROR") {
-              hideAlertBanner();
-            }
-            zoneState.lastStatus = "STANDBY";
-          }
-          renderBoardAndQr();
-        },
-        (err) => handleGeoError(err),
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
-      );
-    }
-
-    function startZoneMonitor() {
-      stopZoneMonitor();
-      loadPersistedZoneConfig();
-      syncInputsFromState();
-      evaluateZoneNow();
-      zoneState.timerId = window.setInterval(evaluateZoneNow, CHECK_INTERVAL_MS);
-    }
-
-    function stopZoneMonitor() {
-      if (zoneState.timerId !== null) {
-        window.clearInterval(zoneState.timerId);
-        zoneState.timerId = null;
-      }
-    }
-
-    function login() {
-      const userInput = (document.getElementById("loginUsername")?.value || "").trim() || "pheaktra";
-      const errEl = document.getElementById("loginError");
-      if (errEl) errEl.textContent = "";
-
-      const fullName = document.getElementById("profileFullName")?.value.trim() || "Say Sopheaktra";
-      const dept = document.getElementById("deptSelect")?.value || "Operation";
-      const pos = document.getElementById("positionInput")?.value.trim() || "ICT & Standby Coordinator";
-
-      document.getElementById("welcomeUser").textContent = fullName;
-      document.getElementById("headerUserId").textContent = userInput;
-      document.getElementById("headerStaffId").textContent = "ID: 168";
-      document.getElementById("roleBadge").textContent = "MAIN ADMIN";
-      document.getElementById("roleBadge").className = "role-badge role-main";
-      document.getElementById("headerDeptBadge").textContent = dept;
-      document.getElementById("headerPosBadge").textContent = pos;
-      document.getElementById("headerMentorBadge").textContent = "Mentor: Supervisor";
-
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-      startZoneMonitor();
-    }
-
-    function logout() {
-      stopZoneMonitor();
-      hideAlertBanner();
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
-    }
-
-    function switchTab(tabName) {
-      const map = {
-        monitor: "monitorSection",
-        users: "usersSection",
-        qr: "qrSection",
-        checkin: "checkinSection",
-        profile: "profileSection"
-      };
-      Object.values(map).forEach((id) => {
-        document.getElementById(id)?.classList.add("hidden");
-      });
-      document.querySelectorAll("#appTabs .tab-btn").forEach((btn) => {
-        btn.classList.remove("active");
-      });
-
-      const targetId = map[tabName] || "monitorSection";
-      document.getElementById(targetId)?.classList.remove("hidden");
-      const activeBtn = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
-      if (activeBtn) activeBtn.classList.add("active");
-      renderBoardAndQr();
-    }
-
-    function saveMyProfile() {
-      const name = (document.getElementById("profileFullName")?.value || "").trim();
-      const position = (document.getElementById("profilePosition")?.value || "").trim();
-      if (name) {
-        document.getElementById("welcomeUser").textContent = name;
-      }
-      if (position) {
-        document.getElementById("headerPosBadge").textContent = position;
-        const posInput = document.getElementById("positionInput");
-        if (posInput) posInput.value = position;
-      }
-      updateScheduleBanner();
-      evaluateZoneNow();
-    }
-
-    window.login = login;
-    window.logout = logout;
-    window.switchTab = switchTab;
-    window.saveMyProfile = saveMyProfile;
-    window.setRadiusPreset = setRadiusPreset;
-    window.highlightRadiusPreset = highlightRadiusPreset;
-    window.captureCurrentAnchor = captureCurrentAnchor;
-    window.applyFloorAnchorDefault = applyFloorAnchorDefault;
-    window.enableAlerts = enableAlerts;
-    window.evaluateZoneNow = evaluateZoneNow;
-    window.startZoneMonitor = startZoneMonitor;
-    window.stopZoneMonitor = stopZoneMonitor;
-    window.sendZoneAlertToBackend = sendZoneAlertToBackend;
-    window.getActiveShiftStatus = getActiveShiftStatus;
-
-    document.addEventListener("DOMContentLoaded", () => {
-      loadPersistedZoneConfig();
-      syncInputsFromState();
-      const appView = document.getElementById("appView");
-      if (appView && !appView.classList.contains("hidden")) {
-        startZoneMonitor();
-      }
+const SHEET_NAME = "ZoneAlerts";
+const SPREADSHEET_ID = ""; // Optional: leave blank if bound to a Google Sheet, or set your Sheet ID
+
+function doPost(e) {
+  try {
+    const raw = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
+    const data = JSON.parse(raw);
+
+    const logTime = data.timestamp ? new Date(data.timestamp) : new Date();
+    const status = String(data.status || "ALERT");
+    const user = String(data.user || "Unknown Staff");
+    const userId = String(data.userId || "N/A");
+    const staffId = String(data.staffId || "N/A");
+    const department = String(data.department || "N/A");
+    const floor = String(data.floor || "N/A");
+    const qrPoint = String(data.qrPoint || "N/A");
+    const distanceMeters = data.distanceMeters ?? "";
+    const radiusMeters = data.radiusMeters ?? "";
+    const accuracyMeters = data.accuracyMeters ?? "";
+    const note = String(data.note || "");
+
+    const sheet = getOrCreateAlertsSheet_();
+    sheet.appendRow([
+      logTime,
+      status,
+      user,
+      userId,
+      staffId,
+      department,
+      floor,
+      qrPoint,
+      distanceMeters,
+      radiusMeters,
+      accuracyMeters,
+      note
+    ]);
+
+    const tgResult = sendTelegramAlert_({
+      logTime,
+      status,
+      user,
+      userId,
+      staffId,
+      department,
+      floor,
+      qrPoint,
+      distanceMeters,
+      radiusMeters,
+      accuracyMeters,
+      note
     });
-  })();
-  </script>
-</body>
-</html>
+
+    return jsonResponse_({
+      ok: true,
+      logged: true,
+      telegramSent: tgResult.ok,
+      telegramError: tgResult.error || null
+    });
+  } catch (err) {
+    return jsonResponse_({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    });
+  }
+}
+
+function getOrCreateAlertsSheet_() {
+  const ss = SPREADSHEET_ID
+    ? SpreadsheetApp.openById(SPREADSHEET_ID)
+    : SpreadsheetApp.getActiveSpreadsheet();
+
+  if (!ss) {
+    throw new Error("No spreadsheet found. Set SPREADSHEET_ID or bind this script to a Google Sheet.");
+  }
+
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Timestamp",
+      "Status",
+      "Staff Name",
+      "User ID",
+      "Staff ID",
+      "Department",
+      "Floor",
+      "QR Point",
+      "Distance (m)",
+      "Radius (m)",
+      "GPS Accuracy (m)",
+      "Note"
+    ]);
+    sheet.setFrozenRows(1);
+  }
+
+  return sheet;
+}
+
+function sendTelegramAlert_(info) {
+  const props = PropertiesService.getScriptProperties();
+  const token = (props.getProperty("TELEGRAM_BOT_TOKEN") || "").trim();
+  const chatId = (props.getProperty("TELEGRAM_CHAT_ID") || "").trim();
+
+  if (!token || !chatId) {
+    return { ok: false, error: "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set in Script Properties." };
+  }
+
+  const formattedTime = Utilities.formatDate(
+    info.logTime instanceof Date ? info.logTime : new Date(),
+    Session.getScriptTimeZone() || "Asia/Phnom_Penh",
+    "yyyy-MM-dd HH:mm:ss"
+  );
+
+  const distPart = info.distanceMeters !== "" ? `${info.distanceMeters}m` : "N/A";
+  const radPart = info.radiusMeters !== "" ? `${info.radiusMeters}m` : "N/A";
+  const accPart = info.accuracyMeters !== "" ? `±${info.accuracyMeters}m` : "N/A";
+
+  const message = [
+    `🚨 *SPSCPV1 Standby Alert: ${escapeMarkdown_(info.status)}*`,
+    `• *Staff:* ${escapeMarkdown_(info.user)} (@${escapeMarkdown_(info.userId)} / ID: ${escapeMarkdown_(info.staffId)})`,
+    `• *Dept / Floor:* ${escapeMarkdown_(info.department)} — ${escapeMarkdown_(info.floor)} (${escapeMarkdown_(info.qrPoint)})`,
+    `• *Distance:* ${escapeMarkdown_(distPart)} / Radius ${escapeMarkdown_(radPart)} (GPS ${escapeMarkdown_(accPart)})`,
+    `• *Time:* ${escapeMarkdown_(formattedTime)}`,
+    info.note ? `• *Note:* ${escapeMarkdown_(info.note)}` : ""
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const url = `https://api.telegram.org/bot${token}/sendMessage`;
+  const resp = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    payload: JSON.stringify({
+      chat_id: chatId,
+      text: message,
+      parse_mode: "Markdown"
+    }),
+    muteHttpExceptions: true
+  });
+
+  const code = resp.getResponseCode();
+  const bodyText = resp.getContentText();
+  if (code >= 200 && code < 300) {
+    return { ok: true };
+  }
+  return { ok: false, error: `Telegram HTTP ${code}: ${bodyText}` };
+}
+
+function escapeMarkdown_(str) {
+  return String(str).replace(/([_*`\[])/g, "\\$1");
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
