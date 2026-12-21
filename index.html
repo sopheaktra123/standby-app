@@ -969,10 +969,10 @@
       <div id="allUserQrScannerCard" class="card hidden anim-enter">
         <h2>
           <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
-          <span>Scan QR &amp; Auto-Set Anchor Point (All Users)</span>
+          <span>Scan QR &amp; Auto-Set Anchor Point (ADMIN Sets Anchor)</span>
         </h2>
         <div class="small" style="margin-top:0; margin-bottom:10px;">
-          Requires HTTPS for live camera access. If your phone browser lacks live QR detection, upload a QR image or paste the scanned QR link/payload below.
+          Only ADMIN can set or update QR anchor points. Requires HTTPS for live camera access; you can also scan a QR image or paste a QR link/payload below.
         </div>
 
         <div class="scanner-box">
@@ -997,7 +997,7 @@
             <input
               id="qrManualPayloadInput"
               type="text"
-              placeholder="Paste QR link or payload (e.g. ?floor=Floor%202&qr=1&lat=11.5328552&lng=104.8254015&radius=10)"
+              placeholder="Paste QR link or payload (e.g. ?floor=Floor%202&qr=1&lat=11.5328552&lng=104.8254015&radius=7)"
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyScannedQrPayload(); }"
             />
             <button type="button" class="btn-primary btn-sm" onclick="applyScannedQrPayload()">
@@ -1170,7 +1170,7 @@
           </div>
         </div>
 
-        <label>Selected QR Anchor Coordinates (Latitude &amp; Longitude)</label>
+        <label>Selected QR Anchor Coordinates (Latitude &amp; Longitude — ADMIN Only)</label>
         <div class="coord-row">
           <div>
             <input id="zoneAnchorLat" type="number" step="any" placeholder="Anchor Lat (e.g. 11.5328552)" onchange="readZoneConfigFromInputs(); renderBoardAndQr();" />
@@ -1671,7 +1671,7 @@
         } else if (boss) {
           banner.textContent = `BOSS Access (${currentUser.department}): Control staff positions, floors, working days, and statuses inside your ${currentUser.department} folder only.`;
         } else if (currentUser) {
-          banner.textContent = "STAFF Access: View-only profile + QR Scan & Auto-Set Anchor.";
+          banner.textContent = "STAFF Access: View-only profile + QR Scan (ADMIN sets anchor points).";
         }
       }
 
@@ -1723,11 +1723,11 @@
       const profileNote = document.getElementById("profilePermissionNote");
       if (profileNote) {
         if (staffOnly) {
-          profileNote.textContent = "Read-only profile details; use the QR scanner below to scan a QR code and auto-set your anchor point.";
+          profileNote.textContent = "Read-only profile details; use the QR scanner below to scan a QR code (only ADMIN can set anchor points).";
         } else if (admin) {
           profileNote.textContent = "ADMIN access: choose working days (Mon–Sun), time of work, custom QR catch meters, and profile details.";
         } else {
-          profileNote.textContent = "BOSS access: update working days and profile details (time of work and custom QR catch meters are set by ADMIN only).";
+          profileNote.textContent = "BOSS access: update working days and profile details (time of work, anchor points, and custom QR catch meters are set by ADMIN only).";
         }
       }
 
@@ -1735,7 +1735,7 @@
       if (checkinNote) {
         checkinNote.textContent = admin
           ? "ADMIN access: Configure QR anchor points (QR-1 / QR-2) and set any custom catch radius in meters."
-          : "Custom catch meters and anchor editing are locked to ADMIN; all users can scan a QR code to auto-set the anchor point.";
+          : "Only ADMIN can set or update QR anchor points and custom catch meters.";
       }
       updateScannedAnchorSummary();
     }
@@ -1976,7 +1976,7 @@
         typeof zoneState.lastDistanceMeters === "number"
           ? `${zoneState.lastDistanceMeters.toFixed(1)}m / ${zoneState.radiusMeters}m`
           : `${zoneState.radiusMeters}m/QR`;
-      const isCurrent = currentUser && acc.userId === currentUser.userId && acc.floor === currentFloor;
+      const isCurrent = currentUser && acc.userId === currentUser.userId;
       if (isCurrent && (zoneState.lastStatus === "STANDBY" || zoneState.lastStatus === "LEFT_ZONE")) {
         return `${zoneState.lastStatus} (${distText})`;
       }
@@ -2922,7 +2922,7 @@
 
     function captureCurrentAnchor() {
       if (!isMainAdmin()) {
-        window.alert("Access denied: Only ADMIN can manually set zone anchor coordinates.");
+        window.alert("Access denied: Only ADMIN can set zone anchor coordinates.");
         return;
       }
       if (!navigator.geolocation) {
@@ -3046,6 +3046,14 @@
         if (statusEl) {
           statusEl.style.color = "#b91c1c";
           statusEl.textContent = "Could not read floor/anchor data from QR code.";
+        }
+        return false;
+      }
+
+      if (currentUser && !isMainAdmin()) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Access denied: Only ADMIN can set or update QR anchor points.";
         }
         return false;
       }
@@ -3308,6 +3316,7 @@
         Number.isFinite(lng) &&
         lat !== 0 &&
         lng !== 0 &&
+        (!currentUser || isMainAdmin()) &&
         (existingSlot.lat === null && existingSlot.lng === null || isMainAdmin())
       ) {
         setAnchorForFloor(targetFloor, lat, lng, activePointIndex);
@@ -3591,7 +3600,7 @@
           renderBoardAndQr();
         },
         (err) => handleGeoError(err),
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
     }
 
