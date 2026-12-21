@@ -63,9 +63,15 @@
       100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      overflow-x: hidden;
       font-family: var(--font-khmer);
       background:
         radial-gradient(circle at 12% 8%, rgba(251, 191, 36, 0.12), transparent 34%),
@@ -82,7 +88,6 @@
     .ico { width: 16px; height: 16px; display: inline-block; vertical-align: -2px; fill: currentColor; flex-shrink: 0; }
     .ico-lg { width: 20px; height: 20px; }
 
-    /* Dark-Blue & Gold Top Bar */
     .top-header {
       position: sticky;
       top: 0;
@@ -104,11 +109,12 @@
       flex-wrap: wrap;
     }
 
-    .brand-cluster { display: flex; align-items: center; gap: 12px; }
+    .brand-cluster { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 240px; }
 
     .school-badge {
       width: 44px;
       height: 44px;
+      flex-shrink: 0;
       border-radius: 14px;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(15, 23, 42, 0.8));
       border: 1.5px solid var(--gold-bright);
@@ -127,6 +133,7 @@
     }
     .school-badge img { width: 100%; height: 100%; object-fit: cover; }
 
+    .brand-titles { min-width: 0; }
     .brand-titles .km-name { font-size: 14px; font-weight: 700; color: var(--gold-bright); line-height: 1.3; }
     .brand-titles .en-name { font-size: 11px; color: #cbd5e1; font-weight: 500; }
 
@@ -168,6 +175,7 @@
       top: calc(100% + 8px);
       right: 0;
       width: 265px;
+      max-width: calc(100vw - 24px);
       background: var(--navy-deep);
       border: 1.5px solid var(--gold-border);
       border-radius: 18px;
@@ -289,8 +297,7 @@
       color: #060e20;
     }
 
-    /* Main Layout */
-    .page-shell { max-width: 1260px; margin: 18px auto 0; padding: 0 16px; }
+    .page-shell { max-width: 1260px; margin: 18px auto 0; padding: 0 16px; width: 100%; }
 
     .login-box {
       max-width: 430px;
@@ -317,7 +324,6 @@
       box-shadow: 0 18px 38px rgba(2, 6, 23, 0.6), 0 0 24px rgba(251, 191, 36, 0.08);
     }
 
-    /* Page Switcher Bar inside active page */
     .active-page-header {
       display: flex;
       justify-content: space-between;
@@ -344,7 +350,6 @@
       color: #4ade80;
     }
 
-    /* Top 4 KPI Tiles */
     .top-kpi-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -373,6 +378,7 @@
     .stat-icon-box {
       width: 44px;
       height: 44px;
+      flex-shrink: 0;
       border-radius: 14px;
       background: rgba(251, 191, 36, 0.15);
       border: 1px solid var(--gold-border);
@@ -399,6 +405,7 @@
       padding: 3px;
       border-radius: 12px;
       gap: 3px;
+      flex-wrap: wrap;
     }
     .pill-tab-btn {
       margin: 0;
@@ -436,9 +443,11 @@
       border-radius: 16px;
       padding: 16px 14px 10px;
       background: rgba(6, 14, 32, 0.78);
+      overflow-x: auto;
     }
     .bars-area {
       height: 195px;
+      min-width: 480px;
       display: flex;
       align-items: flex-end;
       justify-content: space-around;
@@ -582,6 +591,7 @@
       border: 1px solid var(--gold-border);
       border-radius: 16px;
       padding: 12px;
+      min-width: 0;
     }
     .floor-band-card {
       background: rgba(16, 32, 66, 0.85);
@@ -628,6 +638,7 @@
       gap: 16px;
       align-items: start;
     }
+    .split-two-col > * { min-width: 0; }
 
     .roster-toolbar {
       display: flex;
@@ -643,8 +654,10 @@
       gap: 14px;
       align-items: start;
     }
+    .roster-grid-shell > * { min-width: 0; }
     .roster-table-wrap {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--gold-border);
       border-radius: 16px;
       background: rgba(7, 16, 36, 0.85);
@@ -866,7 +879,16 @@
       .building-layout, .split-two-col, .roster-grid-shell { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      .top-kpi-row, .mini-metrics-row, .qr-zones-grid { grid-template-columns: 1fr; }
+      .top-header-inner { padding: 10px 12px; gap: 10px; }
+      .page-shell { margin-top: 12px; padding: 0 10px; }
+      .login-box { margin: 20px auto; padding: 20px 16px; border-radius: 20px; }
+      .bento-card { padding: 14px; border-radius: 18px; }
+      .top-kpi-row, .mini-metrics-row, .qr-zones-grid, .zone-slots-grid { grid-template-columns: 1fr; }
+      .stat-tile { padding: 14px; }
+      .stat-tile-val { font-size: 22px; }
+      .brand-titles .km-name { font-size: 13px; }
+      .nav-item-btn, .btn-outline-pill, .btn-dark-pill, .btn-gold-outline { min-height: 36px; }
+      input, select, textarea { font-size: 16px; }
     }
   </style>
 </head>
@@ -882,7 +904,6 @@
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M18 3H6v4H3a2 2 0 0 0-2 2v6h4v6h14v-6h4V9a2 2 0 0 0-2-2h-3V3Zm-2 4H8V5h8v2Zm1 12H7v-5h10v5Z"/></symbol>
   </svg>
 
-  <!-- DARK-BLUE & GOLD HEADER -->
   <header class="top-header">
     <div class="top-header-inner">
       <div class="brand-cluster">
@@ -961,14 +982,13 @@
   </header>
 
   <div class="page-shell">
-    <!-- LOGIN VIEW -->
     <div id="loginView" class="login-box">
       <h2 id="loginHeading" style="text-align:center; font-size:20px; margin:0 0 4px; color:var(--gold-bright);">ចូលប្រព័ន្ធ SPSCPV1 • Sign In</h2>
       <div id="loginSubtext" class="small" style="text-align:center; margin-bottom:14px;">
-        សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១
+        សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១ • Kantumruy Pro
       </div>
 
-      <label id="lblLoginUser" for="loginUsername">User ID ឬ Staff ID </label>
+      <label id="lblLoginUser" for="loginUsername">User ID ឬ Staff ID • User ID or Staff ID</label>
       <input id="loginUsername" type="text" autocomplete="username" />
 
       <label id="lblLoginPass" for="loginPassword">ពាក្យសម្ងាត់ • Password</label>
@@ -978,17 +998,12 @@
 
       <button type="button" id="loginSubmitBtn" class="btn-primary-grad" style="width:100%;" onclick="login()">
         <span id="loginBtnLabel">ចូលប្រើ • LOGIN</span>
-      </div>
-    <div id="loginSubtext" class="small" style="text-align:center; margin-bottom:14px;">
-        Deverlop By Say Sopheaktra
       </button>
     </div>
 
-    <!-- MAIN APP -->
     <div id="appView" class="hidden">
       <div id="liveAlertBanner" class="hidden" style="background:rgba(239,68,68,0.16); border:1.5px solid #ef4444; color:#fecaca; border-radius:16px; padding:12px 16px; margin-bottom:14px; font-weight:700; animation:goldRingPulse 2s infinite;"></div>
 
-      <!-- ADMIN & SUPERVISOR WORKSPACE -->
       <div id="adminBossWorkspace" class="hidden">
         <div class="active-page-header anim-card">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1009,7 +1024,6 @@
           </div>
         </div>
 
-        <!-- PAGE 1: OVERVIEW -->
         <div id="page-overview" class="single-page-panel">
           <div class="top-kpi-row anim-card">
             <div class="stat-tile">
@@ -1101,7 +1115,7 @@
 
             <div class="chart-stage">
               <div id="attendanceBarsArea" class="bars-area"></div>
-              <div style="display:flex; justify-content:center; gap:18px; margin-top:10px; font-size:12px; font-weight:700;">
+              <div style="display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin-top:10px; font-size:12px; font-weight:700;">
                 <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--gold-bright); margin-right:5px;"></span>យឺតយ៉ាវ (Late)</span>
                 <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:#ef4444; margin-right:5px;"></span>អវត្តមាន (No-Show)</span>
               </div>
@@ -1109,7 +1123,6 @@
           </div>
         </div>
 
-        <!-- PAGE 2: CAMPUS MAP -->
         <div id="page-map" class="single-page-panel hidden">
           <div class="bento-card anim-card">
             <div class="section-head-row">
@@ -1139,7 +1152,6 @@
           </div>
         </div>
 
-        <!-- PAGE 3: FLOORS & ZONES -->
         <div id="page-zones" class="single-page-panel hidden">
           <div class="bento-card anim-card">
             <h2 style="margin:0 0 10px; font-size:17px; color:var(--gold-bright);">
@@ -1162,7 +1174,7 @@
                 <div id="floorActionMsg" class="small" style="font-weight:700; margin-top:6px;"></div>
               </form>
 
-              <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
+              <div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
                   <thead>
                     <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
@@ -1197,7 +1209,7 @@
                 <button type="submit" class="btn-primary-grad" style="width:100%;">+ បន្ថែមតំបន់ • Create Zone</button>
               </form>
 
-              <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
+              <div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
                   <thead>
                     <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
@@ -1215,7 +1227,6 @@
           </div>
         </div>
 
-        <!-- PAGE 4: WEEKLY ROSTER -->
         <div id="page-roster" class="single-page-panel hidden">
           <div class="bento-card anim-card">
             <div class="roster-toolbar">
@@ -1263,7 +1274,6 @@
           </div>
         </div>
 
-        <!-- PAGE 5: INCIDENTS -->
         <div id="page-incidents" class="single-page-panel hidden">
           <div class="bento-card anim-card">
             <div class="section-head-row">
@@ -1281,7 +1291,6 @@
           </div>
         </div>
 
-        <!-- PAGE 6: STAFF DIRECTORY & POSITION EDITOR -->
         <div id="page-staff" class="single-page-panel hidden">
           <div class="bento-card anim-card">
             <div class="section-head-row">
@@ -1289,9 +1298,9 @@
                 <svg class="ico ico-lg"><use href="#i-users"></use></svg>
                 <span>គ្រប់គ្រងបញ្ជីបុគ្គលិក &amp; តួនាទី • Staff Directory &amp; Positions</span>
               </h2>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input id="staffTableSearch" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី, ID..." oninput="renderStaffDirectory()" style="width:230px; margin:0;" />
-                <select id="staffDeptFilter" onchange="renderStaffDirectory()" style="width:165px; margin:0;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; width:100%; max-width:420px;">
+                <input id="staffTableSearch" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី, ID..." oninput="renderStaffDirectory()" style="flex:1 1 180px; margin:0;" />
+                <select id="staffDeptFilter" onchange="renderStaffDirectory()" style="flex:1 1 150px; margin:0;">
                   <option value="ALL">គ្រប់ផ្នែក • All Depts</option>
                   <option value="Admin">Admin</option>
                   <option value="KGE">KGE</option>
@@ -1314,7 +1323,6 @@
                   <option value="Graphic Designer & Marketing">Graphic Designer &amp; Marketing</option>
                   <option value="Campus Duty Coordinator">Campus Duty Coordinator</option>
                   <option value="Floor Standby Guard">Floor Standby Guard • អ្នកយាមជាន់</option>
-                  <option value="Floor Standby Guard">Staff • បុគ្គលិក</option>
                   <option value="Department Supervisor">Department Supervisor • ប្រធានផ្នែក</option>
                   <option value="System Administrator">System Administrator • អ្នកគ្រប់គ្រងប្រព័ន្ធ</option>
                 </select>
@@ -1343,8 +1351,8 @@
                 <div id="addStaffMsg" class="small" style="font-weight:700; margin-top:6px;"></div>
               </form>
 
-              <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
-                <table style="width:100%; border-collapse:collapse; font-size:12px;">
+              <div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
+                <table style="width:100%; border-collapse:collapse; min-width:540px; font-size:12px;">
                   <thead>
                     <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
                       <th style="padding:10px;">ល.រ</th>
@@ -1362,7 +1370,6 @@
           </div>
         </div>
 
-        <!-- PAGE 7: QR ZONES & ANCHOR -->
         <div id="page-qr" class="single-page-panel hidden">
           <div class="bento-card anim-card">
             <div class="section-head-row">
@@ -1428,7 +1435,6 @@
         </div>
       </div>
 
-      <!-- STAFF VIEW -->
       <div id="staffWorkspace" class="hidden" style="max-width:620px; margin:0 auto;">
         <div class="staff-hero anim-card">
           <div id="staffHeroDeptBadge" style="display:inline-block; background:rgba(251,191,36,0.2); border:1px solid var(--gold-bright); color:var(--gold-bright); border-radius:999px; padding:3px 12px; font-size:12px; font-weight:700; margin-bottom:8px;">
@@ -1475,7 +1481,6 @@
         </div>
       </div>
 
-      <!-- SHARED QR SCANNER -->
       <div id="sharedQrScannerCard" class="bento-card anim-card hidden" style="max-width:620px; margin:16px auto 0;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <h3 style="margin:0; font-size:15px; color:var(--gold-bright);">
@@ -1492,8 +1497,8 @@
           </div>
         </div>
         <video id="qrCamVideo" class="hidden" playsinline muted style="width:100%; max-height:220px; border-radius:12px; margin-top:10px; background:#020617;"></video>
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <input id="qrPayloadInput" type="text" style="margin:0;" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <input id="qrPayloadInput" type="text" style="flex:1 1 180px; margin:0;" />
           <button type="button" class="btn-primary-grad" style="margin:0;" onclick="applyManualQrInput()">Apply</button>
         </div>
         <div id="qrScannerFeedback" class="small" style="font-weight:700; color:var(--gold-bright); margin-top:8px;"></div>
@@ -1501,7 +1506,6 @@
     </div>
   </div>
 
-  <!-- EDIT STAFF & POSITION MODAL -->
   <div id="editStaffModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditStaffModal()">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1544,7 +1548,7 @@
         <label for="editFloor">ជាន់ប្រចាំការ • Assigned Floor</label>
         <select id="editFloor"></select>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
           <div>
             <label for="editUserId">User ID *</label>
             <input id="editUserId" type="text" required />
@@ -1555,7 +1559,7 @@
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
           <div>
             <label for="editStatus">ស្ថានភាព • Status</label>
             <select id="editStatus">
@@ -1570,7 +1574,7 @@
           </div>
         </div>
 
-        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px;">
           <button type="button" class="btn-outline-pill" onclick="closeEditStaffModal()">Cancel</button>
           <button type="submit" class="btn-primary-grad" style="margin:0;">💾 រក្សាទុក &amp; ធ្វើបច្ចុប្បន្នភាពទាំងអស់</button>
         </div>
@@ -1578,7 +1582,6 @@
     </div>
   </div>
 
-  <!-- BATCH ASSIGN MODAL -->
   <div id="batchAssignModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBatchAssignModal()">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1597,20 +1600,19 @@
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Thu" checked /> Thu</label>
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Fri" checked /> Fri</label>
       </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px;">
         <button type="button" class="btn-outline-pill" onclick="closeBatchAssignModal()">Cancel</button>
         <button type="button" class="btn-primary-grad" style="margin:0;" onclick="applyBatchAssignment()">⚡ Assign Now</button>
       </div>
     </div>
   </div>
 
-  <!-- QR PREVIEW MODAL -->
   <div id="qrPreviewModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQrPreviewModal()">
     <div class="modal-card" style="text-align:center;">
       <h3 id="qrModalTitle" style="margin:0 0 8px; color:var(--gold-bright);">Zone QR</h3>
-      <img id="qrModalImg" src="" alt="QR Code" style="width:210px; height:210px; margin:8px auto; display:block; image-rendering:pixelated; border-radius:12px;" />
+      <img id="qrModalImg" src="" alt="QR Code" style="width:210px; height:210px; max-width:100%; margin:8px auto; display:block; image-rendering:pixelated; border-radius:12px;" />
       <div id="qrModalUrlText" class="small" style="word-break:break-all; background:rgba(6,14,32,0.85); padding:8px; border-radius:10px;"></div>
-      <div style="display:flex; gap:8px; justify-content:center; margin-top:14px;">
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
         <button type="button" class="btn-primary-grad" style="margin:0;" onclick="copyCurrentModalQr()">Copy Link</button>
         <button type="button" class="btn-outline-pill" onclick="closeQrPreviewModal()">Close</button>
       </div>
@@ -1944,7 +1946,6 @@
     const getAnalyticsData = () => loadJson(STORAGE_ANALYTICS_KEY, DEFAULT_ANALYTICS);
     const setAnalyticsData = (v) => saveJson(STORAGE_ANALYTICS_KEY, v);
 
-    /* AUTO-UPDATE / LIVE SYNC ACROSS TABS & UPDATES */
     function computeStateSignature() {
       return [
         localStorage.getItem(STORAGE_FLOORS_KEY) || "",
@@ -1979,7 +1980,6 @@
       }
     });
 
-    /* CLEAR & RESTORE ANALYTICS */
     function clearAnalyticsData() {
       if (!isAdmin()) return;
       setAnalyticsData(EMPTY_ANALYTICS);
@@ -1994,7 +1994,6 @@
       renderAllViews();
     }
 
-    /* ONLY PAGE VIEW SWITCHER */
     function openPage(pageKey) {
       activePageKey = PAGE_LABELS[pageKey] ? pageKey : "overview";
       document.getElementById("manageDropdownMenu")?.classList.add("hidden");
@@ -2206,13 +2205,11 @@
     function applyRoleLockdown() {
       const admin = isAdmin(), boss = isBoss(), staff = isStaff();
 
-      // Admin-only global controls
       document.getElementById("btnClearAnalytics")?.classList.toggle("hidden", !admin);
       document.getElementById("btnRestoreAnalytics")?.classList.toggle("hidden", !admin);
       document.getElementById("addFloorForm")?.classList.toggle("hidden", !admin);
       document.getElementById("createZoneForm")?.classList.toggle("hidden", !admin);
 
-      // Staff add form: Admin can add any role/dept; Supervisor can add STAFF in their own dept only
       document.getElementById("addStaffForm")?.classList.toggle("hidden", !(admin || boss));
       const stRoleSel = document.getElementById("stRole");
       if (stRoleSel) {
@@ -2229,7 +2226,6 @@
         }
       }
 
-      // Anchor & catch radius: Admin only
       ["cfgCatchMeters", "cfgLat", "cfgLng", "btnCaptureGpsAnchor"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.disabled = !admin;
@@ -2401,7 +2397,7 @@
 
       box.innerHTML = shown.map((inc) => `
         <div class="incident-card" style="${inc.resolved ? "opacity:0.62;" : ""}">
-          <div style="flex:1; min-width:240px;">
+          <div style="flex:1; min-width:220px;">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11px; font-weight:700;">
               <span class="small">${inc.id}</span>
               <span style="background:rgba(251,191,36,0.16); color:var(--gold-bright); border:1px solid var(--gold-border); padding:2px 8px; border-radius:999px;">
@@ -2519,7 +2515,7 @@
         const filtered = staff.filter((s) => !q || [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
         rosterBox.innerHTML = filtered.slice(0, 8).map((s) => `
           <div style="background:rgba(16,32,66,0.9); border:1px solid var(--gold-border); border-radius:12px; padding:9px 10px; margin-bottom:7px; display:flex; gap:8px; align-items:center;">
-            <span style="width:28px; height:28px; border-radius:50%; background:var(--gold-soft); border:1px solid var(--gold-border); color:var(--gold-bright); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">
+            <span style="width:28px; height:28px; flex-shrink:0; border-radius:50%; background:var(--gold-soft); border:1px solid var(--gold-border); color:var(--gold-bright); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">
               ${(s.fullName || "ST").slice(0, 2).toUpperCase()}
             </span>
             <div style="min-width:0; flex:1;">
@@ -2536,9 +2532,9 @@
           const bZones = zones.filter((z) => z.band === f.code);
           return `
             <div class="floor-band-card ${idx === 0 ? "active-band" : ""}">
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--gold-bright);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--gold-bright);">
                 <span>${f.name} (${f.code})</span>
-                <span class="small" style="margin:0;">${bZones.length} Zones</span>
+                <span class="small" style="margin:0; flex-shrink:0;">${bZones.length} Zones</span>
               </div>
               <div class="zone-slots-grid">
                 ${bZones.length > 0 ? bZones.map((z) => {
