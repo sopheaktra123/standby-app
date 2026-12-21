@@ -182,7 +182,7 @@
     .dev-credit { text-align: center; font-size: 12px; font-weight: 500; color: #ffffff; margin-top: 14px; text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45); }
 
     .staff-home-shell {
-      max-width: 440px;
+      max-width: 460px;
       margin: 38px auto 0;
       position: relative;
       padding-top: 50px;
@@ -453,9 +453,32 @@
     .qr-img { width: 124px; height: 124px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; image-rendering: pixelated; }
     .profile-box { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(203, 213, 225, 0.9); border-radius: 14px; padding: 13px; margin-bottom: 12px; }
 
+    .scanner-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .scanner-video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background: #0f172a;
+      object-fit: cover;
+      margin-top: 8px;
+      border: 1px solid #cbd5e1;
+    }
+    .scanner-status {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
     @media print {
       body { background: #ffffff !important; padding: 0 !important; animation: none !important; }
-      #loginView, .card:first-child, #alertBanner, #appTabs, #monitorSection, #usersSection, #checkinSection, #profileSection, .no-print { display: none !important; }
+      #loginView, .card:first-child, #alertBanner, #appTabs, #monitorSection, #usersSection, #checkinSection, #profileSection, #allUserQrScannerCard, .no-print { display: none !important; }
       #qrSection { display: block !important; box-shadow: none !important; border: none !important; }
       .qr-floor-card, .qr-point-box { break-inside: avoid; }
     }
@@ -496,7 +519,7 @@
 
       <div class="glass-card">
         <h1 class="login-title">WELCOME TO SPSCPV1</h1>
-        <div class="login-sub">ADMIN • BOSS (Department Control) • STAFF (Profile View Only)</div>
+        <div class="login-sub">ADMIN • BOSS (Department Control) • STAFF (Profile &amp; QR Scan)</div>
 
         <div class="input-group">
           <div class="input-icon" aria-hidden="true">
@@ -680,7 +703,7 @@
           <span>Manage Staff &amp; Accounts</span>
         </h2>
         <div id="rolePermissionBanner" class="small" style="margin-top:0; margin-bottom:10px; font-weight:700;">
-          ADMIN: Full control • BOSS: Control own department only • STAFF: Profile view only.
+          ADMIN: Full control • BOSS: Control own department only • STAFF: Profile &amp; QR Scan.
         </div>
 
         <div class="folder-tabs" role="group" aria-label="Department folders">
@@ -744,7 +767,7 @@
             <div>
               <label for="newRole">Access Level</label>
               <select id="newRole">
-                <option value="STAFF" selected>STAFF (Profile View Only)</option>
+                <option value="STAFF" selected>STAFF (Profile &amp; QR Scan)</option>
                 <option value="BOSS">BOSS (Control Own Department Only)</option>
                 <option value="MAIN_ADMIN">ADMIN (Full Control)</option>
               </select>
@@ -815,7 +838,7 @@
             <div>
               <label for="editRole">Access Level</label>
               <select id="editRole">
-                <option value="STAFF">STAFF (Profile View Only)</option>
+                <option value="STAFF">STAFF (Profile &amp; QR Scan)</option>
                 <option value="BOSS">BOSS (Control Own Department Only)</option>
                 <option value="MAIN_ADMIN">ADMIN (Full Control)</option>
               </select>
@@ -905,7 +928,7 @@
           </div>
         </div>
         <div class="small" style="margin-top:4px;">
-          Scannable QR images for <strong>QR-1 (Point A)</strong> and <strong>QR-2 (Point B)</strong> on every floor (Ground Floor – Floor 5) using each point's saved coordinates and radius.
+          Scannable QR images for <strong>QR-1 (Point A)</strong> and <strong>QR-2 (Point B)</strong> on every floor (Ground Floor – Floor 5) using each point's saved coordinates and catch radius.
         </div>
 
         <div class="filter-bar no-print" role="region" aria-label="QR floor and department filters">
@@ -942,6 +965,53 @@
         <div id="allFloorsQrGrid" class="qr-floor-grid"></div>
       </div>
 
+      <!-- ALL-USER QR SCAN & AUTO-SET ANCHOR TOOL -->
+      <div id="allUserQrScannerCard" class="card hidden anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
+          <span>Scan QR &amp; Auto-Set Anchor Point (All Users)</span>
+        </h2>
+        <div class="small" style="margin-top:0; margin-bottom:10px;">
+          Scan a floor QR code with your camera, upload a QR image, or paste a QR link/payload to automatically set the floor, QR point, and anchor coordinates.
+        </div>
+
+        <div class="scanner-box">
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" id="startCameraScanBtn" class="btn-primary btn-sm" onclick="startQrCameraScan()">
+              <svg class="ico"><use href="#i-qr"></use></svg>
+              <span>Start Camera Scanner</span>
+            </button>
+            <button type="button" id="stopCameraScanBtn" class="btn-dark btn-sm" onclick="stopQrCameraScan()">
+              <span>Stop Camera</span>
+            </button>
+            <label class="btn-standby btn-sm" style="margin-top:6px; cursor:pointer;">
+              <span>Scan QR Image</span>
+              <input id="qrImageFileInput" type="file" accept="image/*" style="display:none;" onchange="scanQrFromImageFile(event)" />
+            </label>
+          </div>
+
+          <video id="qrScannerVideo" class="scanner-video hidden" playsinline muted></video>
+          <canvas id="qrScannerCanvas" style="display:none;"></canvas>
+
+          <label for="qrManualPayloadInput">Or Paste Scanned QR URL / Data</label>
+          <div class="search-box-row" style="margin-top:6px; padding:8px;">
+            <input
+              id="qrManualPayloadInput"
+              type="text"
+              placeholder="Paste QR link or payload (e.g. ?floor=Floor%202&qr=1&lat=11.5328552&lng=104.8254015&radius=10)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyScannedQrPayload(); }"
+            />
+            <button type="button" class="btn-primary btn-sm" onclick="applyScannedQrPayload()">
+              <span>Auto-Set Anchor</span>
+            </button>
+          </div>
+
+          <div id="qrScanResultStatus" class="scanner-status">
+            Current Anchor: <span id="activeScannedAnchorSummary">None set yet</span>
+          </div>
+        </div>
+      </div>
+
       <!-- PERSONAL PROFILE VIEW -->
       <div id="profileSection" class="card hidden anim-enter">
         <div id="profileLogoBadge" class="logo-circle hidden" title="SPSCPV1 Profile">
@@ -964,7 +1034,7 @@
           <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText">Operation</span></div>
           <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText">Ground Floor</span></div>
           <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge">Supervisor</span></div>
-          <div style="margin-top:6px;"><strong>Working Days &amp; Schedule:</strong> <span id="profileScheduleSummary"></span></div>
+          <div style="margin-top:6px;"><strong>Working Days &amp; Time of Work:</strong> <span id="profileScheduleSummary"></span></div>
         </div>
 
         <label for="profileFullName">Full Name</label>
@@ -984,22 +1054,26 @@
           <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
         </div>
 
-        <div id="adminScheduleHoursBlock" class="sched-grid">
-          <div>
-            <label for="profileMorningStart">Morning Start</label>
-            <input id="profileMorningStart" type="time" value="07:30" />
-          </div>
-          <div>
-            <label for="profileMorningHours">Morning Hours</label>
-            <input id="profileMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
-          </div>
-          <div>
-            <label for="profileAfternoonStart">Afternoon Start</label>
-            <input id="profileAfternoonStart" type="time" value="13:00" />
-          </div>
-          <div>
-            <label for="profileAfternoonHours">Afternoon Hours</label>
-            <input id="profileAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
+        <div id="adminScheduleHoursBlock" style="margin-top:10px;">
+          <label style="margin-top:0;">Time of Work (ADMIN Only)</label>
+          <div class="small" style="margin-top:2px; margin-bottom:6px;">Only ADMIN can set morning/afternoon work start times and shift hours.</div>
+          <div class="sched-grid">
+            <div>
+              <label for="profileMorningStart">Morning Start</label>
+              <input id="profileMorningStart" type="time" value="07:30" />
+            </div>
+            <div>
+              <label for="profileMorningHours">Morning Hours</label>
+              <input id="profileMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
+            </div>
+            <div>
+              <label for="profileAfternoonStart">Afternoon Start</label>
+              <input id="profileAfternoonStart" type="time" value="13:00" />
+            </div>
+            <div>
+              <label for="profileAfternoonHours">Afternoon Hours</label>
+              <input id="profileAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
+            </div>
           </div>
         </div>
 
@@ -1030,7 +1104,7 @@
           <span>Auto-Catch Standby Zone Check-In</span>
         </h2>
         <div id="checkinPermissionNote" class="small" style="margin-top:0; margin-bottom:10px;">
-          Checks zone distance every 1 minute during scheduled work hours against the floor's QR anchor points (any point within radius counts as in-zone).
+          Checks zone distance every 1 minute during scheduled work hours against the floor's QR anchor points (any point within catch radius counts as in-zone).
         </div>
 
         <div id="myScheduleBanner" class="profile-box" style="margin-bottom:12px;"></div>
@@ -1061,7 +1135,7 @@
           <option value="1">QR-2 (Point B)</option>
         </select>
 
-        <label for="zoneRadiusMeters">Zone Radius per QR Point (Checked Every 1 Minute)</label>
+        <label for="zoneRadiusMeters">Custom Meter Catch per QR Point (ADMIN Only • Checked Every 1 Minute)</label>
         <div class="preset-row" role="group" aria-label="Radius presets">
           <button type="button" id="rad1" class="preset-btn" onclick="setRadiusPreset(1)">1m</button>
           <button type="button" id="rad2" class="preset-btn" onclick="setRadiusPreset(2)">2m</button>
@@ -1069,13 +1143,33 @@
           <button type="button" id="rad7" class="preset-btn active" onclick="setRadiusPreset(7)">7m</button>
           <button type="button" id="rad20" class="preset-btn" onclick="setRadiusPreset(20)">20m</button>
         </div>
-        <select id="zoneRadiusMeters" onchange="highlightRadiusPreset(this.value); readZoneConfigFromInputs(); renderBoardAndQr();">
-          <option value="1">1 meter (1m — tight test / beacon equivalent)</option>
-          <option value="2">2 meters (2m — tight test / beacon equivalent)</option>
-          <option value="5">5 meters (5m)</option>
-          <option value="7" selected>7 meters (7m — 2 QRs cover ~14m span)</option>
-          <option value="20">20 meters (20m — wider zone / GPS friendly)</option>
-        </select>
+
+        <div class="coord-row" style="margin-top:8px;">
+          <div>
+            <label for="customQrCatchMeters" style="margin-top:0;">Custom Catch Meters (Any Number, e.g. 3.5, 10, 15)</label>
+            <input
+              id="customQrCatchMeters"
+              type="number"
+              min="0.5"
+              max="500"
+              step="0.5"
+              value="7"
+              onchange="applyCustomQrCatchMeters(this.value)"
+            />
+          </div>
+          <div>
+            <label for="zoneRadiusMeters" style="margin-top:0;">Quick Radius Select</label>
+            <select id="zoneRadiusMeters" onchange="applyCustomQrCatchMeters(this.value)">
+              <option value="1">1 meter (1m)</option>
+              <option value="2">2 meters (2m)</option>
+              <option value="5">5 meters (5m)</option>
+              <option value="7" selected>7 meters (7m — 2 QRs cover ~14m span)</option>
+              <option value="10">10 meters (10m)</option>
+              <option value="15">15 meters (15m)</option>
+              <option value="20">20 meters (20m)</option>
+            </select>
+          </div>
+        </div>
 
         <label>Selected QR Anchor Coordinates (Latitude &amp; Longitude)</label>
         <div class="coord-row">
@@ -1113,6 +1207,9 @@
     let selectedDeptFolder = "ALL";
     let staffSearchQuery = "";
     let selectedBoardFloor = null;
+    let qrScanStream = null;
+    let qrScanRafId = null;
+    let qrDetectorInstance = null;
 
     const QRMatrix = (() => {
       const EXP = new Uint8Array(512);
@@ -1480,6 +1577,18 @@
       });
     }
 
+    function updateScannedAnchorSummary() {
+      const summaryEl = document.getElementById("activeScannedAnchorSummary");
+      if (!summaryEl) return;
+      const floor = getCurrentFloorName();
+      const pt = getAnchorForFloor(floor, activePointIndex);
+      if (pt.lat !== null && pt.lng !== null) {
+        summaryEl.textContent = `${floor} • QR-${activePointIndex + 1} (${pt.lat.toFixed(6)}, ${pt.lng.toFixed(6)}) • Catch: ${zoneState.radiusMeters}m`;
+      } else {
+        summaryEl.textContent = `${floor} • QR-${activePointIndex + 1} (Unset) • Catch: ${zoneState.radiusMeters}m`;
+      }
+    }
+
     function applyStaffHomeScreenStyle(staffMode) {
       const headerCard = document.getElementById("dashboardHeaderCard");
       const kpiGrid = document.getElementById("dashboardKpiGrid");
@@ -1487,6 +1596,7 @@
       const soundBtn = document.getElementById("soundAlertsBtn");
       const tabsEl = document.getElementById("appTabs") || document.querySelector(".tabs");
       const profileSec = document.getElementById("profileSection");
+      const scannerCard = document.getElementById("allUserQrScannerCard");
       const logoBadge = document.getElementById("profileLogoBadge");
       const footerActions = document.getElementById("staffHomeFooterActions");
       const hoursBlock = document.getElementById("adminScheduleHoursBlock");
@@ -1509,6 +1619,14 @@
         ["monitorSection", "usersSection", "qrSection", "checkinSection"].forEach((id) => {
           document.getElementById(id)?.classList.add("hidden");
         });
+        if (scannerCard) {
+          scannerCard.classList.remove("hidden", "card");
+          scannerCard.classList.add("staff-home-shell", "staff-glass-profile");
+        }
+      } else if (scannerCard) {
+        scannerCard.classList.remove("staff-home-shell", "staff-glass-profile");
+        scannerCard.classList.add("card");
+        if (currentUser) scannerCard.classList.remove("hidden");
       }
 
       if (headerCard) {
@@ -1554,7 +1672,7 @@
         } else if (boss) {
           banner.textContent = `BOSS Access (${currentUser.department}): Control staff positions, floors, working days, and statuses inside your ${currentUser.department} folder only.`;
         } else if (currentUser) {
-          banner.textContent = "STAFF Access: View-only profile.";
+          banner.textContent = "STAFF Access: View-only profile + QR Scan & Auto-Set Anchor.";
         }
       }
 
@@ -1564,7 +1682,7 @@
         } else if (boss) {
           scopeLabel.textContent = `• Department Control (${currentUser.department})`;
         } else {
-          scopeLabel.textContent = "• My Profile (Read Only)";
+          scopeLabel.textContent = "• My Profile & QR Scan";
         }
       }
 
@@ -1583,6 +1701,7 @@
         document.getElementById("zoneAnchorLat"),
         document.getElementById("zoneAnchorLng"),
         document.getElementById("zoneRadiusMeters"),
+        document.getElementById("customQrCatchMeters"),
         document.getElementById("setAnchorBtn"),
         document.getElementById("rad1"),
         document.getElementById("rad2"),
@@ -1605,20 +1724,21 @@
       const profileNote = document.getElementById("profilePermissionNote");
       if (profileNote) {
         if (staffOnly) {
-          profileNote.textContent = "Read-only profile: you can view your details and working days but cannot change anything.";
+          profileNote.textContent = "Read-only profile details; use the QR scanner below to scan a QR code and auto-set your anchor point.";
         } else if (admin) {
-          profileNote.textContent = "ADMIN access: choose working days (Mon–Sun), shift hours, and profile details.";
+          profileNote.textContent = "ADMIN access: choose working days (Mon–Sun), time of work, custom QR catch meters, and profile details.";
         } else {
-          profileNote.textContent = "BOSS access: update working days and profile details.";
+          profileNote.textContent = "BOSS access: update working days and profile details (time of work and custom QR catch meters are set by ADMIN only).";
         }
       }
 
       const checkinNote = document.getElementById("checkinPermissionNote");
       if (checkinNote) {
         checkinNote.textContent = admin
-          ? "ADMIN access: Configure QR anchor points (QR-1 / QR-2) and radius (e.g. 7m per QR for 14m span)."
-          : "Zone anchor coordinates and radius are locked to ADMIN; scanning a QR selects that point and 1-minute check-in stays active.";
+          ? "ADMIN access: Configure QR anchor points (QR-1 / QR-2) and set any custom catch radius in meters."
+          : "Custom catch meters and anchor editing are locked to ADMIN; all users can scan a QR code to auto-set the anchor point.";
       }
+      updateScannedAnchorSummary();
     }
 
     function selectDepartmentFolder(deptName) {
@@ -1740,6 +1860,7 @@
         zoneState.anchorLat = pts[pointIdx].lat;
         zoneState.anchorLng = pts[pointIdx].lng;
       }
+      updateScannedAnchorSummary();
     }
 
     function loadStaffAccounts() {
@@ -1905,7 +2026,7 @@
       if (metaEl) {
         metaEl.textContent =
           configuredPts.length > 0
-            ? `${configuredPts.length} QR anchor point(s) configured • Radius: ${zoneState.radiusMeters}m per QR`
+            ? `${configuredPts.length} QR anchor point(s) configured • Catch: ${zoneState.radiusMeters}m/QR`
             : "No QR anchor set on this floor yet";
       }
       if (!listEl) return;
@@ -2443,9 +2564,7 @@
         shiftName,
         dayName,
         daysLabel,
-        summaryText: isStaffOnly()
-          ? `Working Days: ${daysLabel}`
-          : `Working Days: ${daysLabel} | Morning: ${mRange} | Afternoon: ${aRange}`
+        summaryText: `Working Days: ${daysLabel} | Time of Work (ADMIN): Morning ${mRange} • Afternoon ${aRange}`
       };
     }
 
@@ -2669,6 +2788,43 @@
 
       renderFloorDetailPanel();
       renderAllFloorsQrCards(dept);
+      updateScannedAnchorSummary();
+    }
+
+    function syncRadiusControls(radius) {
+      const num = Number(radius);
+      if (!Number.isFinite(num) || num <= 0) return;
+      zoneState.radiusMeters = num;
+
+      const customEl = document.getElementById("customQrCatchMeters");
+      if (customEl) customEl.value = String(num);
+
+      const radEl = document.getElementById("zoneRadiusMeters");
+      if (radEl) {
+        const hasOption = Array.from(radEl.options).some((opt) => Number(opt.value) === num);
+        if (hasOption) {
+          radEl.value = String(num);
+        }
+      }
+      highlightRadiusPreset(num);
+      updateScannedAnchorSummary();
+    }
+
+    function applyCustomQrCatchMeters(val) {
+      if (!isMainAdmin()) {
+        window.alert("Access denied: Only ADMIN can set custom meter catch on QR.");
+        syncRadiusControls(zoneState.radiusMeters);
+        return;
+      }
+      const num = Number(val);
+      if (!Number.isFinite(num) || num <= 0) {
+        syncRadiusControls(zoneState.radiusMeters);
+        return;
+      }
+      syncRadiusControls(num);
+      savePersistedZoneConfig();
+      renderBoardAndQr();
+      evaluateZoneNow();
     }
 
     function syncInputsFromState() {
@@ -2683,7 +2839,6 @@
 
       const latEl = document.getElementById("zoneAnchorLat");
       const lngEl = document.getElementById("zoneAnchorLng");
-      const radEl = document.getElementById("zoneRadiusMeters");
 
       if (latEl) {
         latEl.value = savedAnchor.lat !== null ? String(savedAnchor.lat) : "";
@@ -2691,10 +2846,7 @@
       if (lngEl) {
         lngEl.value = savedAnchor.lng !== null ? String(savedAnchor.lng) : "";
       }
-      if (radEl) {
-        radEl.value = String(zoneState.radiusMeters);
-        highlightRadiusPreset(zoneState.radiusMeters);
-      }
+      syncRadiusControls(zoneState.radiusMeters);
       updateScheduleBanner();
       renderBoardAndQr();
     }
@@ -2708,28 +2860,28 @@
       if (!isMainAdmin()) {
         const latEl = document.getElementById("zoneAnchorLat");
         const lngEl = document.getElementById("zoneAnchorLng");
-        const radEl = document.getElementById("zoneRadiusMeters");
         if (latEl) latEl.value = saved.lat !== null ? String(saved.lat) : "";
         if (lngEl) lngEl.value = saved.lng !== null ? String(saved.lng) : "";
-        if (radEl) radEl.value = String(zoneState.radiusMeters);
-        highlightRadiusPreset(zoneState.radiusMeters);
+        syncRadiusControls(zoneState.radiusMeters);
         return;
       }
 
       const latEl = document.getElementById("zoneAnchorLat");
       const lngEl = document.getElementById("zoneAnchorLng");
+      const customEl = document.getElementById("customQrCatchMeters");
       const radEl = document.getElementById("zoneRadiusMeters");
 
       const latVal = latEl && latEl.value.trim() !== "" ? Number(latEl.value) : null;
       const lngVal = lngEl && lngEl.value.trim() !== "" ? Number(lngEl.value) : null;
-      const radVal = radEl && radEl.value !== "" ? Number(radEl.value) : zoneState.radiusMeters;
+      const rawCatch = customEl && customEl.value !== "" ? Number(customEl.value) : Number(radEl?.value || zoneState.radiusMeters);
 
       if (latVal !== null && lngVal !== null && Number.isFinite(latVal) && Number.isFinite(lngVal)) {
         setAnchorForFloor(currentFloor, latVal, lngVal, activePointIndex);
       }
 
-      if (Number.isFinite(radVal) && radVal > 0) {
-        zoneState.radiusMeters = radVal;
+      if (Number.isFinite(rawCatch) && rawCatch > 0) {
+        zoneState.radiusMeters = rawCatch;
+        syncRadiusControls(rawCatch);
       }
       savePersistedZoneConfig();
     }
@@ -2763,20 +2915,15 @@
 
     function setRadiusPreset(meters) {
       if (!isMainAdmin()) {
-        window.alert("Access denied: Only ADMIN can change zone radius.");
+        window.alert("Access denied: Only ADMIN can set custom meter catch on QR.");
         return;
       }
-      zoneState.radiusMeters = Number(meters);
-      const select = document.getElementById("zoneRadiusMeters");
-      if (select) select.value = String(meters);
-      highlightRadiusPreset(meters);
-      savePersistedZoneConfig();
-      evaluateZoneNow();
+      applyCustomQrCatchMeters(Number(meters));
     }
 
     function captureCurrentAnchor() {
       if (!isMainAdmin()) {
-        window.alert("Access denied: Only ADMIN can set zone anchor coordinates.");
+        window.alert("Access denied: Only ADMIN can manually set zone anchor coordinates.");
         return;
       }
       if (!navigator.geolocation) {
@@ -2835,6 +2982,294 @@
       renderBoardAndQr();
     }
 
+    function parseQrPayloadData(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) return null;
+
+      try {
+        if (/^https?:\/\//i.test(trimmed)) {
+          const u = new URL(trimmed);
+          const p = u.searchParams;
+          return {
+            floor: p.get("floor"),
+            dept: p.get("dept"),
+            qr: p.get("qr"),
+            lat: p.get("lat") !== null && p.get("lat") !== "" ? Number(p.get("lat")) : null,
+            lng: p.get("lng") !== null && p.get("lng") !== "" ? Number(p.get("lng")) : null,
+            radius: p.get("radius") !== null && p.get("radius") !== "" ? Number(p.get("radius")) : null
+          };
+        }
+      } catch (_) {
+        // Fallback to query/JSON parsing below
+      }
+
+      const normalizedQuery = trimmed.startsWith("?")
+        ? trimmed.slice(1)
+        : trimmed.includes("?")
+          ? trimmed.split("?")[1]
+          : trimmed;
+
+      if (normalizedQuery.includes("=")) {
+        const p = new URLSearchParams(normalizedQuery);
+        return {
+          floor: p.get("floor"),
+          dept: p.get("dept"),
+          qr: p.get("qr"),
+          lat: p.get("lat") !== null && p.get("lat") !== "" ? Number(p.get("lat")) : null,
+          lng: p.get("lng") !== null && p.get("lng") !== "" ? Number(p.get("lng")) : null,
+          radius: p.get("radius") !== null && p.get("radius") !== "" ? Number(p.get("radius")) : null
+        };
+      }
+
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && typeof obj === "object") {
+          return {
+            floor: obj.floor || null,
+            dept: obj.dept || obj.department || null,
+            qr: obj.qr || obj.point || null,
+            lat: obj.lat !== undefined && obj.lat !== null ? Number(obj.lat) : null,
+            lng: obj.lng !== undefined && obj.lng !== null ? Number(obj.lng) : null,
+            radius: obj.radius !== undefined && obj.radius !== null ? Number(obj.radius) : null
+          };
+        }
+      } catch (_) {
+        // Not JSON
+      }
+      return null;
+    }
+
+    function autoSetAnchorFromQrValue(rawText, sourceLabel = "QR Scan") {
+      const statusEl = document.getElementById("qrScanResultStatus");
+      const parsed = parseQrPayloadData(rawText);
+
+      if (!parsed) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Could not read floor/anchor data from QR code.";
+        }
+        return false;
+      }
+
+      if (parsed.qr === "2" || String(parsed.qr).toUpperCase() === "QR-2") {
+        activePointIndex = 1;
+      } else if (parsed.qr === "1" || String(parsed.qr).toUpperCase() === "QR-1") {
+        activePointIndex = 0;
+      }
+      const ptSel = document.getElementById("qrPointSelect");
+      if (ptSel) ptSel.value = String(activePointIndex);
+
+      if (parsed.floor && FLOORS.includes(parsed.floor)) {
+        activeFloorForInputs = parsed.floor;
+        zoneState.qrLockedFloor = parsed.floor;
+        const floorEl = document.getElementById("floorSelect");
+        if (floorEl) floorEl.value = parsed.floor;
+      }
+
+      if (parsed.dept) {
+        const deptEl = document.getElementById("deptSelect");
+        if (deptEl) deptEl.value = parsed.dept;
+      }
+
+      const targetFloor = getCurrentFloorName();
+      let finalLat = parsed.lat;
+      let finalLng = parsed.lng;
+
+      const setAnchorWithCoords = (latVal, lngVal, originNote) => {
+        setAnchorForFloor(targetFloor, latVal, lngVal, activePointIndex);
+        zoneState.anchorLat = latVal;
+        zoneState.anchorLng = lngVal;
+
+        const latEl = document.getElementById("zoneAnchorLat");
+        const lngEl = document.getElementById("zoneAnchorLng");
+        if (latEl) latEl.value = String(latVal);
+        if (lngEl) lngEl.value = String(lngVal);
+
+        if (
+          typeof parsed.radius === "number" &&
+          Number.isFinite(parsed.radius) &&
+          parsed.radius > 0 &&
+          isMainAdmin()
+        ) {
+          syncRadiusControls(parsed.radius);
+        }
+
+        savePersistedZoneConfig();
+        renderBoardAndQr();
+
+        if (statusEl) {
+          statusEl.style.color = "#15803d";
+          statusEl.textContent = `Auto-set ${targetFloor} • QR-${activePointIndex + 1} anchor (${latVal.toFixed(6)}, ${lngVal.toFixed(6)}) via ${originNote}.`;
+        }
+      };
+
+      if (
+        typeof finalLat === "number" &&
+        typeof finalLng === "number" &&
+        Number.isFinite(finalLat) &&
+        Number.isFinite(finalLng) &&
+        finalLat !== 0 &&
+        finalLng !== 0
+      ) {
+        setAnchorWithCoords(finalLat, finalLng, sourceLabel);
+        return true;
+      }
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const gpsLat = Number(pos.coords.latitude.toFixed(7));
+            const gpsLng = Number(pos.coords.longitude.toFixed(7));
+            setAnchorWithCoords(gpsLat, gpsLng, `${sourceLabel} + device GPS`);
+          },
+          () => {
+            if (statusEl) {
+              statusEl.style.color = "#b91c1c";
+              statusEl.textContent = `Selected ${targetFloor} • QR-${activePointIndex + 1}, but QR had no coordinates and GPS was unavailable.`;
+            }
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+      } else if (statusEl) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = `Selected ${targetFloor} • QR-${activePointIndex + 1}, but QR contained no coordinates.`;
+      }
+      return true;
+    }
+
+    function applyScannedQrPayload() {
+      const inp = document.getElementById("qrManualPayloadInput");
+      const val = inp ? inp.value : "";
+      if (!val.trim()) {
+        const statusEl = document.getElementById("qrScanResultStatus");
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Please paste a QR URL or payload first.";
+        }
+        return;
+      }
+      autoSetAnchorFromQrValue(val, "QR Link");
+    }
+
+    function stopQrCameraScan() {
+      if (qrScanRafId !== null) {
+        window.cancelAnimationFrame(qrScanRafId);
+        qrScanRafId = null;
+      }
+      if (qrScanStream) {
+        qrScanStream.getTracks().forEach((t) => t.stop());
+        qrScanStream = null;
+      }
+      const videoEl = document.getElementById("qrScannerVideo");
+      if (videoEl) {
+        videoEl.srcObject = null;
+        videoEl.classList.add("hidden");
+      }
+    }
+
+    async function startQrCameraScan() {
+      const statusEl = document.getElementById("qrScanResultStatus");
+      const videoEl = document.getElementById("qrScannerVideo");
+      const canvasEl = document.getElementById("qrScannerCanvas");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Camera access is not supported here. Use Scan QR Image or paste the QR URL.";
+        }
+        return;
+      }
+
+      if (!("BarcodeDetector" in window)) {
+        if (statusEl) {
+          statusEl.style.color = "#92400e";
+          statusEl.textContent = "Live camera QR barcode detector is unavailable on this browser; use Scan QR Image or paste the QR URL.";
+        }
+        return;
+      }
+
+      try {
+        stopQrCameraScan();
+        qrDetectorInstance = new window.BarcodeDetector({ formats: ["qr_code"] });
+        qrScanStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        if (!videoEl || !canvasEl) return;
+        videoEl.srcObject = qrScanStream;
+        videoEl.classList.remove("hidden");
+        await videoEl.play();
+
+        if (statusEl) {
+          statusEl.style.color = "#0d2b4e";
+          statusEl.textContent = "Camera scanning for floor QR code...";
+        }
+
+        const tick = async () => {
+          if (!qrScanStream || !videoEl || videoEl.readyState < 2) {
+            qrScanRafId = window.requestAnimationFrame(tick);
+            return;
+          }
+          try {
+            const codes = await qrDetectorInstance.detect(videoEl);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              const rawVal = codes[0].rawValue;
+              const manualInp = document.getElementById("qrManualPayloadInput");
+              if (manualInp) manualInp.value = rawVal;
+              stopQrCameraScan();
+              autoSetAnchorFromQrValue(rawVal, "Camera QR Scan");
+              return;
+            }
+          } catch (_) {
+            // Keep scanning next frame
+          }
+          qrScanRafId = window.requestAnimationFrame(tick);
+        };
+        qrScanRafId = window.requestAnimationFrame(tick);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = `Could not start camera: ${err && err.message ? err.message : "Permission denied"}`;
+        }
+      }
+    }
+
+    async function scanQrFromImageFile(event) {
+      const file = event?.target?.files?.[0];
+      const statusEl = document.getElementById("qrScanResultStatus");
+      if (!file) return;
+
+      if (!("BarcodeDetector" in window)) {
+        if (statusEl) {
+          statusEl.style.color = "#92400e";
+          statusEl.textContent = "Image QR decoding is not supported on this browser; paste the QR URL below instead.";
+        }
+        return;
+      }
+
+      try {
+        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        const bitmap = await createImageBitmap(file);
+        const codes = await detector.detect(bitmap);
+        if (codes && codes.length > 0 && codes[0].rawValue) {
+          const rawVal = codes[0].rawValue;
+          const manualInp = document.getElementById("qrManualPayloadInput");
+          if (manualInp) manualInp.value = rawVal;
+          autoSetAnchorFromQrValue(rawVal, "QR Image");
+        } else if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "No QR code detected in that image.";
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = `Error reading QR image: ${err && err.message ? err.message : "Invalid image"}`;
+        }
+      } finally {
+        event.target.value = "";
+      }
+    }
+
     function applyQrParamsFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const floor = params.get("floor");
@@ -2872,7 +3307,7 @@
         Number.isFinite(lng) &&
         lat !== 0 &&
         lng !== 0 &&
-        (isMainAdmin() || (existingSlot.lat === null && existingSlot.lng === null))
+        (existingSlot.lat === null && existingSlot.lng === null || isMainAdmin())
       ) {
         setAnchorForFloor(targetFloor, lat, lng, activePointIndex);
         zoneState.anchorLat = lat;
@@ -2884,10 +3319,7 @@
       }
 
       if (Number.isFinite(radius) && radius > 0 && isMainAdmin()) {
-        zoneState.radiusMeters = radius;
-        const radEl = document.getElementById("zoneRadiusMeters");
-        if (radEl) radEl.value = String(radius);
-        highlightRadiusPreset(radius);
+        syncRadiusControls(radius);
       }
 
       if (floor || qrParam || (Number.isFinite(lat) && Number.isFinite(lng))) {
@@ -3050,7 +3482,7 @@
 
       const msg =
         `ALERT (${shiftName} Shift): ${userLabel} left standby zone (${floorLabel}) — ` +
-        `Nearest QR distance: ${distanceMeters.toFixed(1)}m (Radius: ${zoneState.radiusMeters}m, ` +
+        `Nearest QR distance: ${distanceMeters.toFixed(1)}m (Catch: ${zoneState.radiusMeters}m, ` +
         `GPS ±${Math.round(accuracyMeters)}m).`;
 
       showAlertBanner(msg, "LEFT_ZONE");
@@ -3262,6 +3694,7 @@
 
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("allUserQrScannerCard")?.classList.remove("hidden");
 
       applyRolePermissions();
       renderStaffList();
@@ -3275,6 +3708,7 @@
     }
 
     function logout() {
+      stopQrCameraScan();
       stopZoneMonitor();
       hideAlertBanner();
       cancelEditStaffAccount();
@@ -3282,6 +3716,7 @@
       selectedDeptFolder = "ALL";
       staffSearchQuery = "";
       selectedBoardFloor = null;
+      document.getElementById("allUserQrScannerCard")?.classList.add("hidden");
       applyRolePermissions();
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
@@ -3308,6 +3743,9 @@
 
       const targetId = map[tabName] || "monitorSection";
       document.getElementById(targetId)?.classList.remove("hidden");
+      if (currentUser) {
+        document.getElementById("allUserQrScannerCard")?.classList.remove("hidden");
+      }
       const activeBtn = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
       if (activeBtn) activeBtn.classList.add("active");
       renderStaffList();
@@ -3362,6 +3800,8 @@
           afternoonHours: Number.isFinite(aHours) ? aHours : 4
         };
         savePersistedZoneConfig();
+      } else if (zoneState.scheduleOverride && typeof zoneState.scheduleOverride === "object") {
+        applyScheduleOverrideToInputs(zoneState.scheduleOverride);
       }
 
       renderStaffList();
@@ -3390,9 +3830,14 @@
     window.renderStaffList = renderStaffList;
     window.setRadiusPreset = setRadiusPreset;
     window.highlightRadiusPreset = highlightRadiusPreset;
+    window.applyCustomQrCatchMeters = applyCustomQrCatchMeters;
     window.selectQrPointSlot = selectQrPointSlot;
     window.captureCurrentAnchor = captureCurrentAnchor;
     window.applyFloorAnchorDefault = applyFloorAnchorDefault;
+    window.startQrCameraScan = startQrCameraScan;
+    window.stopQrCameraScan = stopQrCameraScan;
+    window.scanQrFromImageFile = scanQrFromImageFile;
+    window.applyScannedQrPayload = applyScannedQrPayload;
     window.copyQrUrl = copyQrUrl;
     window.resetQrFilters = resetQrFilters;
     window.enableAlerts = enableAlerts;
