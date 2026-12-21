@@ -214,6 +214,10 @@
     .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; }
 
     .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .search-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .search-row input { flex: 1; min-width: 200px; margin-top: 0; }
+    .search-row button { margin-top: 0; }
+
     .qr-coord-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 12px; margin-top: 10px; }
     h1, h2, h3 { margin: 0 0 10px; }
     h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
@@ -310,7 +314,7 @@
     .qr-floor-card { background: #ffffff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px; }
     .qr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; text-align: center; }
     .qr-subcard { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; }
-    .qr-img { width: 104px; height: 104px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; margin: 6px auto; display: block; }
+    .qr-img { width: 112px; height: 112px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; margin: 6px auto; display: block; }
     .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
 
     @media print {
@@ -415,7 +419,7 @@
         <div id="dashboardKpiGrid" class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-head">
-              <span class="kpi-label">On Standby</span>
+              <span class="kpi-label">On Standby (Stay)</span>
               <span class="live-dot" title="Live monitoring"></span>
             </div>
             <div id="kpiStandby" class="kpi-value kpi-ok">0</div>
@@ -490,6 +494,11 @@
           Click any floor card to inspect staff and resolve zone-exit alerts.
         </div>
 
+        <div id="adminAllStatusBox" class="profile-box hidden">
+          <strong>All Users Standby (Stay) vs. Left Zone</strong>
+          <div id="adminAllStatusList" style="margin-top:8px;"></div>
+        </div>
+
         <div id="activeAlertsBox" class="profile-box hidden">
           <strong style="color:#991b1b;">Active Zone-Exit Alerts</strong>
           <div id="activeAlertsList" style="margin-top:8px;"></div>
@@ -506,7 +515,7 @@
         </div>
       </div>
 
-      <!-- COORDINATOR DEPARTMENT FOLDER (VIEW ONLY: STANDBY / LEFT ZONE FOR OWN DEPT STAFF) -->
+      <!-- COORDINATOR DEPARTMENT FOLDER -->
       <div id="coordFolderSection" class="card hidden">
         <h2 id="coordFolderHeading">Department Coordinator Folder</h2>
         <div id="coordFolderDesc" class="small" style="margin-top:0;">
@@ -629,10 +638,17 @@
 
         <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
 
-        <h2>Admin User Management — Add, Delete &amp; Reset Password</h2>
+        <h2>Search User ID / Staff ID &amp; Edit Anything</h2>
+        <div class="search-row">
+          <input id="searchUserIdInput" type="text" placeholder="Search by User ID (e.g. pheaktra) or Staff ID (e.g. 168)" onkeydown="if(event.key==='Enter') searchUserById();" />
+          <button type="button" class="btn-primary" onclick="searchUserById()">Search</button>
+          <button type="button" class="btn-dark" onclick="clearUserSearch()">Clear</button>
+        </div>
+        <div id="searchUserFeedback" class="small"></div>
+
         <div class="coord-row">
           <div>
-            <label>Username</label>
+            <label>User ID (Username)</label>
             <input id="newUsername" type="text" placeholder="e.g. kge_coord" />
           </div>
           <div>
@@ -678,7 +694,7 @@
             <input id="newPassword" type="text" placeholder="Set or reset password" />
           </div>
         </div>
-        <button type="button" class="btn-dark" onclick="addOrUpdateUser()">Save User</button>
+        <button type="button" class="btn-dark" onclick="addOrUpdateUser()">Save Changes / Add User</button>
 
         <div id="staffAccountsList" style="margin-top:14px;"></div>
       </div>
@@ -756,7 +772,6 @@
     };
 
     const FLOORS = ["G", "1", "2", "3", "4", "5"];
-    const DEPTS = ["KGE", "GEP", "OPERATION", "ADMIN"];
     const DEFAULT_ZONE = {
       lat: 11.5235,
       lng: 104.8765,
@@ -770,6 +785,181 @@
       workTime: "07:30 - 17:00",
       dayOff: "Sunday"
     };
+
+    // Pure JS QR Code generator (Byte mode, Version 1-4, EC Level L) -> PNG data URL
+    const QRGenerator = (() => {
+      const EXP = new Uint8Array(256);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[(LOG[a] + LOG[b]) % 255]; }
+      function polyMul(p, q) {
+        const res = new Uint8Array(p.length + q.length - 1);
+        for (let i = 0; i < p.length; i++) {
+          for (let j = 0; j < q.length; j++) {
+            res[i + j] ^= gfMul(p[i], q[j]);
+          }
+        }
+        return res;
+      }
+      function rsRemainder(data, ecLen) {
+        let gen = new Uint8Array([1]);
+        for (let i = 0; i < ecLen; i++) gen = polyMul(gen, new Uint8Array([1, EXP[i]]));
+        const buf = new Uint8Array(data.length + ecLen);
+        buf.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const factor = buf[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) buf[i + j] ^= gfMul(gen[j], factor);
+          }
+        }
+        return buf.slice(data.length);
+      }
+
+      const SPECS = [
+        { ver: 1, size: 21, totalBytes: 26, ecBytes: 7, align: [] },
+        { ver: 2, size: 25, totalBytes: 44, ecBytes: 10, align: [18] },
+        { ver: 3, size: 29, totalBytes: 70, ecBytes: 15, align: [22] },
+        { ver: 4, size: 33, totalBytes: 100, ecBytes: 20, align: [26] }
+      ];
+
+      function buildMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        const spec = SPECS.find(s => (s.totalBytes - s.ecBytes) >= bytes.length + 3) || SPECS[3];
+        const dataCap = spec.totalBytes - spec.ecBytes;
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4); // byte mode
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+        pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let byte = 0;
+          for (let k = 0; k < 8; k++) byte = (byte << 1) | (bits[i + k] || 0);
+          dataBytes.push(byte);
+        }
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (dataBytes.length < dataCap) {
+          dataBytes.push(pads[pIdx++ % 2]);
+        }
+        const ec = rsRemainder(new Uint8Array(dataBytes), spec.ecBytes);
+        const codewords = [...dataBytes, ...ec];
+
+        const n = spec.size;
+        const grid = Array.from({ length: n }, () => Array(n).fill(null));
+        const isFunc = Array.from({ length: n }, () => Array(n).fill(false));
+
+        function drawFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r, cc = c0 + c;
+              if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[rr][cc] = inBox && (border || center);
+              isFunc[rr][cc] = true;
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(0, n - 7);
+        drawFinder(n - 7, 0);
+
+        for (let i = 8; i < n - 8; i++) {
+          const val = (i % 2 === 0);
+          if (!isFunc[i][6]) { grid[i][6] = val; isFunc[i][6] = true; }
+          if (!isFunc[6][i]) { grid[6][i] = val; isFunc[6][i] = true; }
+        }
+        grid[n - 8][8] = true;
+        isFunc[n - 8][8] = true;
+
+        // Reserve format info areas
+        for (let i = 0; i < 9; i++) {
+          if (i < n) { isFunc[8][i] = true; isFunc[i][8] = true; }
+          if (n - 1 - i >= 0) { isFunc[8][n - 1 - i] = true; isFunc[n - 1 - i][8] = true; }
+        }
+
+        const stream = [];
+        for (const cw of codewords) {
+          for (let i = 7; i >= 0; i--) stream.push((cw >>> i) & 1);
+        }
+
+        let sIdx = 0;
+        let up = true;
+        for (let col = n - 1; col > 0; col -= 2) {
+          if (col === 6) col = 5;
+          for (let count = 0; count < n; count++) {
+            const row = up ? (n - 1 - count) : count;
+            for (const c of [col, col - 1]) {
+              if (!isFunc[row][c]) {
+                const bit = sIdx < stream.length ? stream[sIdx++] : 0;
+                const mask = ((row + c) % 2 === 0) ? 1 : 0;
+                grid[row][c] = (bit ^ mask) === 1;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Format info for EC Level L (01) and Mask 0 (000) -> 0b01000
+        const fmtData = 0b01000;
+        let rem = fmtData << 10;
+        const poly = 0b10100110111;
+        for (let i = 14; i >= 10; i--) {
+          if ((rem >>> i) & 1) rem ^= poly << (i - 10);
+        }
+        const fmtBits = (((fmtData << 10) | rem) ^ 0b101010000010010) & 0x7fff;
+        for (let i = 0; i < 15; i++) {
+          const b = ((fmtBits >>> (14 - i)) & 1) === 1;
+          if (i < 6) grid[8][i] = b;
+          else if (i < 8) grid[8][i + 1] = b;
+          else grid[8][n - 15 + i] = b;
+
+          if (i < 8) grid[n - 1 - i][8] = b;
+          else if (i < 9) grid[15 - i][8] = b;
+          else grid[14 - i][8] = b;
+        }
+
+        return grid;
+      }
+
+      return {
+        toDataUrl(text, px = 140) {
+          const matrix = buildMatrix(text);
+          const count = matrix.length;
+          const quiet = 2;
+          const scale = Math.max(2, Math.floor(px / (count + quiet * 2)));
+          const totalPx = (count + quiet * 2) * scale;
+          const canvas = document.createElement("canvas");
+          canvas.width = totalPx;
+          canvas.height = totalPx;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, totalPx, totalPx);
+          ctx.fillStyle = "#0f172a";
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (matrix[r][c]) {
+                ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+              }
+            }
+          }
+          return canvas.toDataURL("image/png");
+        }
+      };
+    })();
 
     function normalizeDept(deptVal) {
       const clean = String(deptVal || "OPERATION").trim().toUpperCase();
@@ -825,6 +1015,7 @@
     };
     let currentUser = null;
     let selectedFloor = null;
+    let filteredUserKey = null;
     let watchId = null;
     let audioCtx = null;
     let lastOutAlertTime = 0;
@@ -941,7 +1132,7 @@
       const cleanUser = {
         ...userObj,
         role: normalizeRole(userObj.role),
-        dept: normalizeDept(userObj.dept),
+        dept: normalizeRole(userObj.role) === "ADMIN" ? "ADMIN" : normalizeDept(userObj.dept),
         status: normalizeRole(userObj.role) === "ADMIN" ? "STANDBY" : (userObj.status || "STANDBY")
       };
       appState.users[usernameKey] = cleanUser;
@@ -1175,7 +1366,47 @@
       alert(`Saved QR A and QR B coordinates for Floor ${f}!`);
     };
 
-    // ADMIN ONLY: Add / Update user & set/reset password
+    // ADMIN ONLY: Search by User ID or Staff ID and load into form to edit anything
+    window.searchUserById = function () {
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      const q = (document.getElementById("searchUserIdInput").value || "").trim().toLowerCase();
+      const fb = document.getElementById("searchUserFeedback");
+      if (!q) {
+        filteredUserKey = null;
+        fb.textContent = "Showing all users.";
+        renderAll();
+        return;
+      }
+
+      const foundKey = Object.keys(appState.users).find(k => {
+        const u = appState.users[k];
+        return String(u.username || "").toLowerCase() === q ||
+               String(u.staffId || "").toLowerCase() === q ||
+               String(u.username || "").toLowerCase().includes(q) ||
+               String(u.staffId || "").toLowerCase().includes(q);
+      });
+
+      if (!foundKey) {
+        filteredUserKey = null;
+        fb.innerHTML = `<span class="badge-alert">No user found matching "${q}".</span>`;
+        renderAll();
+        return;
+      }
+
+      filteredUserKey = foundKey;
+      prefillUserForEdit(foundKey);
+      const u = appState.users[foundKey];
+      fb.innerHTML = `<span class="badge-ok">Found ${u.fullName} (@${u.username} • ID: ${u.staffId}) — fields loaded below.</span>`;
+      renderAll();
+    };
+
+    window.clearUserSearch = function () {
+      filteredUserKey = null;
+      document.getElementById("searchUserIdInput").value = "";
+      document.getElementById("searchUserFeedback").textContent = "";
+      renderAll();
+    };
+
     window.addOrUpdateUser = function () {
       if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") {
         return alert("Only ADMIN can add or update users.");
@@ -1188,7 +1419,7 @@
       const floor = document.getElementById("newFloor").value;
       const newPass = (document.getElementById("newPassword").value || "").trim();
 
-      if (!uname) return alert("Enter a username.");
+      if (!uname) return alert("Enter a User ID (username).");
 
       const prev = appState.users[uname] || {};
       syncUserToStore(uname, {
@@ -1205,6 +1436,8 @@
         updatedAt: prev.updatedAt || new Date().toLocaleTimeString()
       });
 
+      document.getElementById("searchUserFeedback").innerHTML =
+        `<span class="badge-ok">Saved @${uname} (${role} • ${dept} • Floor ${floor}).</span>`;
       document.getElementById("newUsername").value = "";
       document.getElementById("newStaffId").value = "";
       document.getElementById("newFullName").value = "";
@@ -1212,7 +1445,6 @@
       renderAll();
     };
 
-    // ADMIN ONLY: Reset a user's password
     window.resetUserPassword = function (unameKey) {
       if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
       const u = appState.users[unameKey];
@@ -1222,12 +1454,12 @@
       alert(`Password for @${unameKey} reset to "${inputPass}".`);
     };
 
-    // ADMIN ONLY: Delete a user
     window.deleteUserAccount = function (unameKey) {
       if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
       if (unameKey === currentUser.username) {
         return alert("You cannot delete your active ADMIN account.");
       }
+      if (filteredUserKey === unameKey) filteredUserKey = null;
       delete appState.users[unameKey];
       remove(ref(db, `spscpv1/users/${unameKey}`)).catch(() => {});
       saveLocalBackup();
@@ -1238,11 +1470,12 @@
       if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
       const u = appState.users[unameKey];
       if (!u) return;
+      const r = normalizeRole(u.role);
       document.getElementById("newUsername").value = u.username;
       document.getElementById("newStaffId").value = u.staffId || "";
       document.getElementById("newFullName").value = u.fullName || "";
-      document.getElementById("newRole").value = normalizeRole(u.role);
-      document.getElementById("newDept").value = normalizeDept(u.dept);
+      document.getElementById("newRole").value = r;
+      document.getElementById("newDept").value = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept);
       document.getElementById("newFloor").value = u.floor || "1";
       document.getElementById("newPassword").value = "";
     };
@@ -1328,10 +1561,6 @@
       loadFloorQrInputs();
       updateActiveQrTargetPreview();
 
-      // Permission tabs:
-      // STAFF       -> ONLY "My Profile"
-      // COORDINATOR -> "Live Floor Board", "Dept Staff", "QR Floor Links", "My Check-In", "My Profile" (no add/delete/reset)
-      // ADMIN       -> All tabs including "Admin & Zone"
       const isAdmin = role === "ADMIN";
       const isCoord = role === "COORDINATOR";
       const isStaff = role === "STAFF";
@@ -1350,6 +1579,7 @@
       } else {
         switchTab("monitor");
       }
+      renderQrCards();
     }
 
     window.switchTab = function (tabName) {
@@ -1373,6 +1603,7 @@
       document.querySelectorAll("#appTabs .tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.id === "tab" + tabName.charAt(0).toUpperCase() + tabName.slice(1));
       });
+      if (tabName === "qr") renderQrCards();
     };
 
     function getVisibleStaffForCurrentUser() {
@@ -1428,15 +1659,18 @@
 
       const list = getVisibleStaffForCurrentUser().filter(u => String(u.floor) === String(floorCode));
       document.getElementById("floorDetailList").innerHTML = list.length
-        ? list.map(u => `
-          <div class="user-row">
-            <div>
-              <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
-              <div class="small">Distance: ${u.distanceM || 0}m • Updated: ${u.updatedAt || "—"}</div>
+        ? list.map(u => {
+          const isLeft = u.status === "LEFT_ZONE";
+          return `
+            <div class="user-row">
+              <div>
+                <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
+                <div class="small">Distance: ${u.distanceM || 0}m • Updated: ${u.updatedAt || "—"}</div>
+              </div>
+              <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span>
             </div>
-            <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status === "LEFT_ZONE" ? "LEFT ZONE" : "STANDBY"}</span>
-          </div>
-        `).join("")
+          `;
+        }).join("")
         : `<div class="small">No visible staff on this floor.</div>`;
     };
 
@@ -1446,13 +1680,15 @@
     };
 
     function renderQrCards() {
+      const gridEl = document.getElementById("qrCardsGrid");
+      if (!gridEl) return;
       const baseUrl = window.location.href.split("#")[0].split("?")[0];
-      document.getElementById("qrCardsGrid").innerHTML = FLOORS.map(f => {
+      gridEl.innerHTML = FLOORS.map(f => {
         const label = f === "G" ? "Ground Floor (G)" : `Floor ${f}`;
         const pairHtml = ["A", "B"].map(q => {
           const pt = getTargetCoords(f, q);
           const url = `${baseUrl}?floor=${encodeURIComponent(f)}&qr=${encodeURIComponent(q)}`;
-          const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(url)}`;
+          const qrSrc = QRGenerator.toDataUrl(url, 140);
           return `
             <div class="qr-subcard">
               <strong>QR ${q}</strong>
@@ -1476,6 +1712,7 @@
       const allUsersArr = Object.values(appState.users);
       const visibleStaff = getVisibleStaffForCurrentUser();
       const activeAlerts = getVisibleAlertsForCurrentUser();
+      const isAdmin = currentUser && normalizeRole(currentUser.role) === "ADMIN";
 
       const standbyCount = visibleStaff.filter(u => u.status !== "LEFT_ZONE").length;
       const leftCount = visibleStaff.filter(u => u.status === "LEFT_ZONE").length;
@@ -1499,6 +1736,26 @@
         const b = getTargetCoords(f, "B");
         return `<strong>Floor ${f}:</strong> A(${a.lat}, ${a.lng}) • B(${b.lat}, ${b.lng})`;
       }).join(" &nbsp;|&nbsp; ");
+
+      // Admin full list of who stays vs who left zone
+      const adminAllBox = document.getElementById("adminAllStatusBox");
+      if (isAdmin) {
+        adminAllBox.classList.remove("hidden");
+        document.getElementById("adminAllStatusList").innerHTML = visibleStaff.map(u => {
+          const isLeft = u.status === "LEFT_ZONE";
+          return `
+            <div class="user-row">
+              <div>
+                <strong>${u.fullName}</strong> <span class="id-chip">@${u.username}</span> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span>
+                <div class="small">Floor ${u.floor} • QR ${u.qrPoint || "A"} • Distance: ${u.role === "ADMIN" ? "0m (Admin)" : ((u.distanceM || 0) + "m")} • ${u.updatedAt || "—"}</div>
+              </div>
+              <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span>
+            </div>
+          `;
+        }).join("");
+      } else {
+        adminAllBox.classList.add("hidden");
+      }
 
       const banner = document.getElementById("alertBanner");
       const alertsBox = document.getElementById("activeAlertsBox");
@@ -1541,7 +1798,6 @@
         `;
       }).join("");
 
-      // COORDINATOR folder: read-only standby / leave-zone list for own department
       if (currentUser && normalizeRole(currentUser.role) === "COORDINATOR") {
         const coordDept = normalizeDept(currentUser.dept);
         const deptUsers = allUsersArr.filter(u => normalizeDept(u.dept) === coordDept && normalizeRole(u.role) !== "ADMIN");
@@ -1561,15 +1817,19 @@
           : `<div class="small">No staff assigned to ${coordDept}.</div>`;
       }
 
-      // ADMIN users list: Edit, Reset Password, Delete
-      document.getElementById("staffAccountsList").innerHTML = allUsersArr.map(u => {
+      const listUsers = filteredUserKey && appState.users[filteredUserKey]
+        ? [appState.users[filteredUserKey]]
+        : allUsersArr;
+
+      document.getElementById("staffAccountsList").innerHTML = listUsers.map(u => {
         const r = normalizeRole(u.role);
         const d = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept);
+        const isLeft = r !== "ADMIN" && u.status === "LEFT_ZONE";
         return `
           <div class="user-row">
             <div>
               <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId})
-              <div class="small">${r} • ${d} • Floor ${u.floor} • ${r === "ADMIN" ? "STANDBY (Unmonitored)" : (u.status || "STANDBY")}</div>
+              <div class="small">${r} • ${d} • Floor ${u.floor} • <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span></div>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button type="button" class="btn-primary btn-sm" onclick="prefillUserForEdit('${u.username}')">Edit</button>
