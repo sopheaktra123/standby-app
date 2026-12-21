@@ -1,160 +1,2797 @@
-const SHEET_NAME = "ZoneAlerts";
-const SPREADSHEET_ID = ""; // Optional: leave blank if bound to a Google Sheet, or set your Sheet ID
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f294a" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <meta name="apple-mobile-web-app-title" content="SPSCPV1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>WELCOME TO SPSCPV1 - Standby Control</title>
+  <style>
+    :root {
+      --navy-950: #07192f;
+      --navy-900: #0d2b4e;
+      --navy-800: #163c68;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --surface: rgba(255, 255, 255, 0.95);
+      --glass: rgba(241, 246, 252, 0.78);
+      --ok: #15803d;
+      --alert: #b91c1c;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-function doPost(e) {
-  try {
-    const raw = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
-    const data = JSON.parse(raw);
+    * { box-sizing: border-box; }
 
-    const logTime = data.timestamp ? new Date(data.timestamp) : new Date();
-    const status = String(data.status || "ALERT");
-    const user = String(data.user || "Unknown Staff");
-    const userId = String(data.userId || "N/A");
-    const staffId = String(data.staffId || "N/A");
-    const department = String(data.department || "N/A");
-    const floor = String(data.floor || "N/A");
-    const qrPoint = String(data.qrPoint || "N/A");
-    const distanceMeters = data.distanceMeters ?? "";
-    const radiusMeters = data.radiusMeters ?? "";
-    const accuracyMeters = data.accuracyMeters ?? "";
-    const note = String(data.note || "");
+    @keyframes bgShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
 
-    const sheet = getOrCreateAlertsSheet_();
-    sheet.appendRow([
-      logTime,
-      status,
-      user,
-      userId,
-      staffId,
-      department,
-      floor,
-      qrPoint,
-      distanceMeters,
-      radiusMeters,
-      accuracyMeters,
-      note
-    ]);
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-    const tgResult = sendTelegramAlert_({
-      logTime,
-      status,
-      user,
-      userId,
-      staffId,
-      department,
-      floor,
-      qrPoint,
-      distanceMeters,
-      radiusMeters,
-      accuracyMeters,
-      note
+    @keyframes floatSoft {
+      0%, 100% { transform: translateX(-50%) translateY(0px); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    @keyframes alertShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 16px 44px;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(244, 166, 152, 0.82), transparent 46%),
+        radial-gradient(circle at 86% 18%, rgba(125, 156, 214, 0.85), transparent 50%),
+        radial-gradient(circle at 75% 88%, rgba(23, 56, 112, 0.92), transparent 55%),
+        linear-gradient(135deg, #e8b4b8 0%, #9fb3d9 48%, #1e3f73 100%);
+      background-size: 140% 140%;
+      animation: bgShift 16s ease infinite;
+    }
+
+    .container { max-width: 880px; margin: 0 auto; }
+    .anim-enter { animation: fadeSlideUp 0.36s var(--ease-out) both; }
+
+    .ico { width: 16px; height: 16px; display: inline-block; vertical-align: -2px; flex-shrink: 0; fill: currentColor; }
+    .ico-lg { width: 18px; height: 18px; }
+
+    .login-shell {
+      max-width: 410px;
+      margin: 48px auto 0;
+      position: relative;
+      padding-top: 50px;
+      animation: fadeSlideUp 0.42s var(--ease-out) both;
+    }
+
+    .logo-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--navy-900), var(--navy-950));
+      border: 4px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 12px 28px rgba(13, 43, 78, 0.38);
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+      animation: floatSoft 4s ease-in-out infinite;
+    }
+
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-fallback { color: #ffffff; font-weight: 800; font-size: 12px; letter-spacing: 0.6px; text-align: center; padding: 6px; }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      border-radius: 24px;
+      padding: 60px 24px 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    .login-title { text-align: center; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.3px; color: var(--navy-900); }
+    .login-sub { text-align: center; font-size: 12px; font-weight: 600; color: var(--slate-700); margin: 5px 0 18px; }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      background: #28486b;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.18s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease;
+    }
+
+    .input-group:focus-within {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 18px rgba(13, 43, 78, 0.28);
+    }
+
+    .input-icon { width: 46px; height: 46px; background: var(--navy-900); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .input-group input { width: 100%; border: none; background: transparent; color: #ffffff; padding: 11px 14px; margin: 0; font-size: 14px; outline: none; }
+    .input-group input::placeholder { color: #cbd5e1; }
+
+    .login-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--navy-900); margin: 8px 0 12px; }
+    .remember-wrap { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; font-weight: 600; }
+    .remember-wrap input { width: auto; margin: 0; accent-color: var(--navy-900); }
+    .help-link { cursor: pointer; font-weight: 600; color: var(--navy-800); text-decoration: underline; text-underline-offset: 2px; }
+
+    .pill-btn-wrap {
+      margin-top: 12px;
+      background: rgba(241, 246, 252, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-login-pill {
+      width: 100%;
+      background: linear-gradient(135deg, #2c4c70, var(--navy-900));
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.2s ease;
+    }
+
+    .btn-login-pill:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(13, 43, 78, 0.34); filter: brightness(1.06); }
+    .btn-login-pill:active { transform: translateY(0) scale(0.985); }
+    .dev-credit { text-align: center; font-size: 12px; font-weight: 500; color: #ffffff; margin-top: 14px; text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45); }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.13);
+      transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
+    }
+
+    .card:hover { box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .mini-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--navy-900); background: var(--navy-900); box-shadow: 0 4px 10px rgba(13, 43, 78, 0.22); }
+    .dash-banner-title { font-size: 18px; font-weight: 800; color: var(--navy-900); }
+    .dash-banner-sub { font-size: 12px; color: var(--slate-700); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; transition: transform 0.2s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--slate-500); }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: #0f172a; }
+    .kpi-ok { color: var(--ok); }
+    .kpi-alert { color: var(--alert); }
+
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; animation: pulseRing 2s infinite; }
+
+    .dept-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--slate-200); }
+    .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
+    .dept-pill:hover { transform: translateY(-1px); background: #e2e8f0; }
+
+    .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .filter-bar label { margin-top: 0; font-size: 12px; }
+    .filter-bar select { margin-top: 4px; padding: 8px 10px; font-size: 13px; }
+    .sched-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 6px; }
+    .days-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .day-chip { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 0; }
+    .day-chip input { width: auto; margin: 0; accent-color: var(--navy-900); }
+
+    h1, h2, h3 { margin: 0 0 10px; }
+    h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
+    label { display: block; margin-top: 11px; font-weight: 700; font-size: 13px; color: var(--slate-700); }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+      color: #0f172a;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:disabled, select:disabled {
+      background: #f1f5f9;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    input:focus, select:focus { outline: none; border-color: var(--navy-800); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+
+    button {
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      margin-top: 12px;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.16s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16); }
+    button:not(:disabled):active { transform: translateY(0) scale(0.98); box-shadow: none; }
+
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .preset-btn.active {
+      background: var(--navy-900);
+      color: #ffffff;
+    }
+
+    .btn-standby { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-leave { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-dark { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); }
+    .btn-primary { background: linear-gradient(135deg, #3b82f6, var(--blue)); }
+    .btn-warn { background: linear-gradient(135deg, #f59e0b, var(--amber)); }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; margin: 0; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .btn-row button { margin-top: 6px; }
+
+    .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .role-main { background: #fef3c7; color: #92400e; }
+    .role-boss { background: #dbeafe; color: #1d4ed8; }
+    .role-staff { background: #dcfce7; color: #15803d; }
+    .dept-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #1e293b; }
+    .pos-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .mentor-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .id-chip { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 13px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; animation: alertShake 0.45s var(--ease-out); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .floor-box { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease; }
+    .floor-box:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+    .floor-title { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--navy-900); }
+    .staff-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
+    .user-row:last-child { border-bottom: none; }
+    .badge-ok { color: var(--ok); font-weight: 700; }
+    .badge-off { color: #475569; font-weight: 700; }
+    .badge-alert { color: var(--alert); font-weight: 700; }
+    .small { font-size: 12px; color: var(--slate-500); margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 120px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(8px); color: #0f172a; margin-top: 0; padding: 10px 12px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.7); }
+    .tab-btn.active { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(13, 43, 78, 0.25); }
+
+    .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; margin-top: 6px; color: #334155; }
+    .qr-floor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .qr-floor-card { background: #ffffff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px; }
+    .qr-pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .qr-point-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .qr-point-title { font-size: 12px; font-weight: 800; color: var(--navy-900); margin-bottom: 6px; }
+    .qr-img { width: 124px; height: 124px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; image-rendering: pixelated; }
+    .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; animation: none !important; }
+      #loginView, .card:first-child, #alertBanner, #appTabs, #monitorSection, #usersSection, #checkinSection, #profileSection, .no-print { display: none !important; }
+      #qrSection { display: block !important; box-shadow: none !important; border: none !important; }
+      .qr-floor-card, .qr-point-box { break-inside: avoid; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body, .login-shell, .logo-circle, .live-dot, .alert-banner, .anim-enter {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg style="display:none;" aria-hidden="true">
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.2 0-7.5 2.1-7.5 4.5V21h15v-2.25c0-2.4-3.3-4.5-7.5-4.5Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm-6 0V7a2 2 0 1 1 4 0v2h-4Zm2 7.73V18a1 1 0 1 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24"><path d="M10 17l1.4-1.4-2.6-2.6H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5Zm-5 3h14v-2H5V6h14V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 7l-1.4 1.4 2.6 2.6H4v2h11.2l-2.6 2.6L14 17l5-5-5-5ZM5 5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7v-2H5V5Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 1 0-14 0v5l-2 2v1h18v-1l-2-2Z"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2V5Zm2 0v10h14V5H5Z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3ZM8 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 2c-2.3 0-5 1.1-5 2.7V19h10v-2.3c0-1.6-2.7-2.7-5-2.7ZM8 14c-2.7 0-6 1.3-6 3v2h7v-2.3c0-1 .5-1.9 1.3-2.5A9.6 9.6 0 0 0 8 14Z"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8 0h2v2h-2v-2Zm4 0h4v2h-4v-2Zm-4 4h4v2h-4v-2Zm6-2h2v4h-2v-4Z"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M15 1H9v2h6V1Zm-3 5a8 8 0 1 0 8 8 8 8 0 0 0-8-8Zm1 8.4-2.8-1.7-1 1.7L13 16.5V10h-2v4.4Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v5h3a1 1 0 0 1 1 1v11h-6v-4h-4v4H4Zm3-11h2V8H7v2Zm4 0h2V8h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm6 0h2v-2h-2v2Z"/></symbol>
+  </svg>
+
+  <div class="container">
+    <!-- LOGIN SCREEN -->
+    <div id="loginView" class="login-shell">
+      <div class="logo-circle" title="SPSCPV1 Logo">
+        <img id="loginLogoImg" src="./logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='block';" />
+        <span id="loginLogoFallback" class="logo-fallback" style="display:none;">STANDBY</span>
+      </div>
+
+      <div class="glass-card">
+        <h1 class="login-title">WELCOME TO SPSCPV1</h1>
+        <div class="login-sub">ADMIN • BOSS (Department Control) • STAFF (View Only)</div>
+
+        <div class="input-group">
+          <div class="input-icon" aria-hidden="true">
+            <svg class="ico ico-lg"><use href="#i-user"></use></svg>
+          </div>
+          <input id="loginUsername" type="text" placeholder="User ID or Numeric Staff ID (e.g. pheaktra or 168)" autocomplete="username" />
+        </div>
+
+        <div class="input-group">
+          <div class="input-icon" aria-hidden="true">
+            <svg class="ico ico-lg"><use href="#i-lock"></use></svg>
+          </div>
+          <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+
+        <div class="login-meta">
+          <label class="remember-wrap">
+            <input id="rememberMe" type="checkbox" checked />
+            <span>Remember me</span>
+          </label>
+          <span class="help-link" onclick="alert('Ask Admin (pheaktra / ID: 168) to reset your password.')">Need help?</span>
+        </div>
+
+        <div id="loginError" class="small" style="color:#b91c1c; font-weight:700; text-align:center;"></div>
+      </div>
+
+      <div class="pill-btn-wrap">
+        <button class="btn-login-pill" onclick="login()">
+          <svg class="ico ico-lg"><use href="#i-login"></use></svg>
+          <span>LOGIN</span>
+        </button>
+      </div>
+
+      <div class="dev-credit">Develop by Say Sopheaktra</div>
+    </div>
+
+    <!-- MAIN APP SCREEN -->
+    <div id="appView" class="hidden">
+      <div class="card anim-enter">
+        <div class="topbar">
+          <div class="brand-left">
+            <img id="headerLogoImg" src="./logo.png" alt="Logo" class="mini-logo" onerror="this.style.display='none';" />
+            <div>
+              <div class="dash-banner-title">Website Employee Standby Control</div>
+              <div class="dash-banner-sub">
+                Signed in as <strong id="welcomeUser"></strong>
+                <span id="headerUserId" class="id-chip"></span>
+                <span id="headerStaffId" class="id-chip"></span>
+                <span id="roleBadge" class="role-badge"></span>
+                <span id="headerDeptBadge" class="dept-badge"></span>
+                <span id="headerPosBadge" class="pos-badge"></span>
+                <span id="headerMentorBadge" class="mentor-badge"></span>
+                <span id="scopeLabel">• All Departments (Ground Floor – Floor 5)</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" onclick="enableAlerts()">
+              <svg class="ico"><use href="#i-bell"></use></svg>
+              <span>Sound &amp; Alerts</span>
+            </button>
+            <button class="btn-dark btn-sm" onclick="logout()">
+              <svg class="ico"><use href="#i-logout"></use></svg>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">On Standby</span>
+              <span class="live-dot" title="Live monitoring"></span>
+            </div>
+            <div id="kpiStandby" class="kpi-value kpi-ok">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Left Zone</span>
+              <svg class="ico" style="color:#dc2626;"><use href="#i-exit"></use></svg>
+            </div>
+            <div id="kpiLeft" class="kpi-value kpi-alert">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Missed / Stale</span>
+              <svg class="ico" style="color:#d97706;"><use href="#i-timer"></use></svg>
+            </div>
+            <div id="kpiMissed" class="kpi-value kpi-alert">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Active Floors</span>
+              <svg class="ico" style="color:#0d2b4e;"><use href="#i-building"></use></svg>
+            </div>
+            <div id="kpiFloors" class="kpi-value">0 / 6</div>
+          </div>
+        </div>
+
+        <div id="deptBreakdownBar" class="dept-bar">
+          <span class="dept-pill" id="deptCountKGE">KGE: 0</span>
+          <span class="dept-pill" id="deptCountGEP">GEP: 0</span>
+          <span class="dept-pill" id="deptCountOperation">Operation: 0</span>
+        </div>
+      </div>
+
+      <div id="alertBanner" class="alert-banner"></div>
+
+      <div id="appTabs" class="tabs">
+        <button id="tabMonitor" class="tab-btn active" onclick="switchTab('monitor')">
+          <svg class="ico"><use href="#i-board"></use></svg>
+          <span>Live Floor Board</span>
+        </button>
+        <button id="tabUsers" class="tab-btn" onclick="switchTab('users')">
+          <svg class="ico"><use href="#i-users"></use></svg>
+          <span>Manage Staff</span>
+        </button>
+        <button id="tabQr" class="tab-btn" onclick="switchTab('qr')">
+          <svg class="ico"><use href="#i-qr"></use></svg>
+          <span>QR Floor Links</span>
+        </button>
+        <button id="tabCheckin" class="tab-btn" onclick="switchTab('checkin')">
+          <svg class="ico"><use href="#i-timer"></use></svg>
+          <span>My Check-In</span>
+        </button>
+        <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">
+          <svg class="ico"><use href="#i-user"></use></svg>
+          <span>My Profile</span>
+        </button>
+      </div>
+
+      <!-- LIVE FLOOR BOARD -->
+      <div id="monitorSection" class="card anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-board"></use></svg>
+          <span>Live Floor Standby Board</span>
+        </h2>
+        <div id="monitorStatusSummary" class="small" style="margin-top:0; margin-bottom:12px;">
+          Monitoring active user zone status every 1 minute across configured QR anchor points.
+        </div>
+        <div id="floorBoardGrid" class="grid"></div>
+      </div>
+
+      <!-- MANAGE STAFF -->
+      <div id="usersSection" class="card hidden anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-users"></use></svg>
+          <span>Manage Staff &amp; Accounts</span>
+        </h2>
+        <div id="rolePermissionBanner" class="small" style="margin-top:0; margin-bottom:10px; font-weight:700;">
+          ADMIN: Full control • BOSS: Control own department only • STAFF: View only.
+        </div>
+
+        <!-- ADMIN ONLY: ADD NEW USER & SET POSITION -->
+        <form id="createStaffForm" onsubmit="createStaffAccount(event)">
+          <div class="coord-row">
+            <div>
+              <label for="newUserId">User ID (Login)</label>
+              <input id="newUserId" type="text" placeholder="e.g. kalyan" required />
+            </div>
+            <div>
+              <label for="newStaffId">Numeric Staff ID</label>
+              <input id="newStaffId" type="text" placeholder="e.g. 169" required />
+            </div>
+          </div>
+
+          <div class="coord-row">
+            <div>
+              <label for="newFullName">Full Name</label>
+              <input id="newFullName" type="text" placeholder="e.g. Kalyan" required />
+            </div>
+            <div>
+              <label for="newPosition">Position / Role Title</label>
+              <input id="newPosition" type="text" placeholder="e.g. Floor Staff, ICT Lead" required />
+            </div>
+          </div>
+
+          <div class="coord-row">
+            <div>
+              <label for="newRole">Access Level</label>
+              <select id="newRole">
+                <option value="STAFF" selected>STAFF (View Only)</option>
+                <option value="BOSS">BOSS (Control Own Department Only)</option>
+                <option value="MAIN_ADMIN">ADMIN (Full Control)</option>
+              </select>
+            </div>
+            <div>
+              <label for="newDept">Department</label>
+              <select id="newDept">
+                <option value="KGE">KGE</option>
+                <option value="GEP">GEP</option>
+                <option value="Operation" selected>Operation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="coord-row">
+            <div>
+              <label for="newFloor">Assigned Floor</label>
+              <select id="newFloor">
+                <option value="Ground Floor" selected>Ground Floor</option>
+                <option value="Floor 1">Floor 1</option>
+                <option value="Floor 2">Floor 2</option>
+                <option value="Floor 3">Floor 3</option>
+                <option value="Floor 4">Floor 4</option>
+                <option value="Floor 5">Floor 5</option>
+              </select>
+            </div>
+            <div>
+              <label for="newPassword">Initial Password</label>
+              <input id="newPassword" type="password" placeholder="Set initial password" required />
+            </div>
+          </div>
+
+          <button type="submit" id="createStaffBtn" class="btn-primary">
+            <svg class="ico"><use href="#i-check"></use></svg>
+            <span>Add New User</span>
+          </button>
+        </form>
+
+        <div id="createStaffFeedback" class="small" style="font-weight:700;"></div>
+
+        <!-- EDIT PANEL: ADMIN CAN EDIT ALL; BOSS CAN EDIT OWN-DEPT STAFF POSITION/FLOOR/STATUS -->
+        <div id="editStaffPanel" class="profile-box hidden" style="margin-top:14px;">
+          <h3 style="font-size:15px; margin-bottom:8px;">Edit Staff Account (<span id="editStaffTargetId"></span>)</h3>
+          <input id="editOriginalUserId" type="hidden" />
+
+          <div class="coord-row">
+            <div>
+              <label for="editFullName">Full Name</label>
+              <input id="editFullName" type="text" />
+            </div>
+            <div>
+              <label for="editPosition">Position / Role Title</label>
+              <input id="editPosition" type="text" />
+            </div>
+          </div>
+
+          <div class="coord-row">
+            <div>
+              <label for="editRole">Access Level</label>
+              <select id="editRole">
+                <option value="STAFF">STAFF (View Only)</option>
+                <option value="BOSS">BOSS (Control Own Department Only)</option>
+                <option value="MAIN_ADMIN">ADMIN (Full Control)</option>
+              </select>
+            </div>
+            <div>
+              <label for="editDept">Department</label>
+              <select id="editDept">
+                <option value="KGE">KGE</option>
+                <option value="GEP">GEP</option>
+                <option value="Operation">Operation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="coord-row">
+            <div>
+              <label for="editFloor">Assigned Floor</label>
+              <select id="editFloor">
+                <option value="Ground Floor">Ground Floor</option>
+                <option value="Floor 1">Floor 1</option>
+                <option value="Floor 2">Floor 2</option>
+                <option value="Floor 3">Floor 3</option>
+                <option value="Floor 4">Floor 4</option>
+                <option value="Floor 5">Floor 5</option>
+              </select>
+            </div>
+            <div>
+              <label for="editStatus">Standby Status</label>
+              <select id="editStatus">
+                <option value="STANDBY">STANDBY</option>
+                <option value="LEFT_ZONE">LEFT_ZONE</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-standby btn-sm" onclick="saveEditedStaffAccount()">
+              <span>Save Changes</span>
+            </button>
+            <button type="button" class="btn-dark btn-sm" onclick="cancelEditStaffAccount()">
+              <span>Cancel</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="staffList" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- QR FLOOR LINKS -->
+      <div id="qrSection" class="card hidden anim-enter">
+        <div class="topbar">
+          <h2>
+            <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
+            <span>Printable Floor QR Codes (QR-1 &amp; QR-2 per Floor)</span>
+          </h2>
+          <div class="btn-row no-print" style="margin-top:0;">
+            <button type="button" class="btn-dark btn-sm" onclick="window.print()">
+              <span>Print Floor QRs</span>
+            </button>
+          </div>
+        </div>
+        <div class="small" style="margin-top:4px;">
+          Scannable QR images for <strong>QR-1 (Point A)</strong> and <strong>QR-2 (Point B)</strong> on every floor (Ground Floor – Floor 5) using each point's saved coordinates and radius.
+        </div>
+
+        <div class="filter-bar no-print" role="region" aria-label="QR floor and department filters">
+          <div>
+            <label for="qrFilterFloor">Filter by Floor</label>
+            <select id="qrFilterFloor" onchange="renderBoardAndQr()">
+              <option value="ALL" selected>All Floors (Ground – Floor 5)</option>
+              <option value="Ground Floor">Ground Floor</option>
+              <option value="Floor 1">Floor 1</option>
+              <option value="Floor 2">Floor 2</option>
+              <option value="Floor 3">Floor 3</option>
+              <option value="Floor 4">Floor 4</option>
+              <option value="Floor 5">Floor 5</option>
+            </select>
+          </div>
+          <div>
+            <label for="qrFilterDept">Filter by Department</label>
+            <select id="qrFilterDept" onchange="renderBoardAndQr()">
+              <option value="ACTIVE" selected>Current Check-In Dept</option>
+              <option value="ALL">All Departments (KGE • GEP • Operation)</option>
+              <option value="KGE">KGE</option>
+              <option value="GEP">GEP</option>
+              <option value="Operation">Operation</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn-warn btn-sm" onclick="resetQrFilters()">
+              <span>Reset Filters</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="qrCopyNotice" class="small" style="color:#15803d; font-weight:700; min-height:16px;"></div>
+        <div id="allFloorsQrGrid" class="qr-floor-grid"></div>
+      </div>
+
+      <!-- PERSONAL PROFILE VIEW -->
+      <div id="profileSection" class="card hidden anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-user"></use></svg>
+          <span>My Profile &amp; Shift Schedule</span>
+        </h2>
+        <div id="profilePermissionNote" class="small" style="margin-top:0; margin-bottom:12px;">
+          View your account IDs, assigned mentor, work days, and morning/afternoon shift hours.
+        </div>
+
+        <div class="profile-box">
+          <div><strong>User ID:</strong> <span id="profileUserId" class="id-chip">pheaktra</span></div>
+          <div style="margin-top:6px;"><strong>Numeric Staff ID:</strong> <span id="profileStaffId" class="id-chip">168</span></div>
+          <div style="margin-top:6px;"><strong>Role:</strong> <span id="profileRoleText">ADMIN</span></div>
+          <div style="margin-top:6px;"><strong>Department:</strong> <span id="profileDeptText">Operation</span></div>
+          <div style="margin-top:6px;"><strong>Assigned Floor:</strong> <span id="profileFloorText">Ground Floor</span></div>
+          <div style="margin-top:6px;"><strong>Mentor:</strong> <span id="profileMentorText" class="mentor-badge">Supervisor</span></div>
+          <div style="margin-top:6px;"><strong>Work Schedule:</strong> <span id="profileScheduleSummary"></span></div>
+        </div>
+
+        <label for="profileFullName">Full Name</label>
+        <input id="profileFullName" type="text" placeholder="Your full name" value="Say Sopheaktra" />
+
+        <label for="profilePosition">Position / Role Title</label>
+        <input id="profilePosition" type="text" placeholder="Your position" value="ICT & Standby Coordinator" />
+
+        <label>Scheduled Days (Any Day Mon–Sun)</label>
+        <div id="profileDaysBox" class="days-row">
+          <label class="day-chip"><input type="checkbox" value="1" checked /> Mon</label>
+          <label class="day-chip"><input type="checkbox" value="2" checked /> Tue</label>
+          <label class="day-chip"><input type="checkbox" value="3" checked /> Wed</label>
+          <label class="day-chip"><input type="checkbox" value="4" checked /> Thu</label>
+          <label class="day-chip"><input type="checkbox" value="5" checked /> Fri</label>
+          <label class="day-chip"><input type="checkbox" value="6" checked /> Sat</label>
+          <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+        </div>
+
+        <div class="sched-grid">
+          <div>
+            <label for="profileMorningStart">Morning Start</label>
+            <input id="profileMorningStart" type="time" value="07:30" />
+          </div>
+          <div>
+            <label for="profileMorningHours">Morning Hours</label>
+            <input id="profileMorningHours" type="number" min="0" max="12" step="0.5" value="4" />
+          </div>
+          <div>
+            <label for="profileAfternoonStart">Afternoon Start</label>
+            <input id="profileAfternoonStart" type="time" value="13:00" />
+          </div>
+          <div>
+            <label for="profileAfternoonHours">Afternoon Hours</label>
+            <input id="profileAfternoonHours" type="number" min="0" max="12" step="0.5" value="4" />
+          </div>
+        </div>
+
+        <label for="profilePassword">New Password</label>
+        <input id="profilePassword" type="password" placeholder="Enter new password" />
+
+        <button id="saveProfileBtn" class="btn-primary" onclick="saveMyProfile()">
+          <svg class="ico"><use href="#i-check"></use></svg>
+          <span>Save My Profile &amp; Schedule</span>
+        </button>
+      </div>
+
+      <!-- EMPLOYEE / PERSONAL CHECK-IN VIEW -->
+      <div id="checkinSection" class="card hidden anim-enter">
+        <h2>
+          <svg class="ico ico-lg"><use href="#i-timer"></use></svg>
+          <span>Auto-Catch Standby Zone Check-In</span>
+        </h2>
+        <div id="checkinPermissionNote" class="small" style="margin-top:0; margin-bottom:10px;">
+          Checks zone distance every 1 minute during scheduled work hours against the floor's QR anchor points (any point within radius counts as in-zone).
+        </div>
+
+        <div id="myScheduleBanner" class="profile-box" style="margin-bottom:12px;"></div>
+
+        <label for="positionInput">Position / Role Title</label>
+        <input id="positionInput" type="text" placeholder="e.g. Floor Staff, Supervisor, Coordinator" value="ICT & Standby Coordinator" />
+
+        <label for="deptSelect">Department</label>
+        <select id="deptSelect">
+          <option value="KGE">KGE</option>
+          <option value="GEP">GEP</option>
+          <option value="Operation" selected>Operation</option>
+        </select>
+
+        <label for="floorSelect">Assigned Floor</label>
+        <select id="floorSelect" onchange="applyFloorAnchorDefault(this.value)">
+          <option value="Ground Floor" selected>Ground Floor</option>
+          <option value="Floor 1">Floor 1</option>
+          <option value="Floor 2">Floor 2</option>
+          <option value="Floor 3">Floor 3</option>
+          <option value="Floor 4">Floor 4</option>
+          <option value="Floor 5">Floor 5</option>
+        </select>
+
+        <label for="qrPointSelect">Active QR Anchor Slot on Floor (for 14m / Multi-QR Setup)</label>
+        <select id="qrPointSelect" onchange="selectQrPointSlot(this.value)">
+          <option value="0" selected>QR-1 (Point A)</option>
+          <option value="1">QR-2 (Point B)</option>
+        </select>
+
+        <label for="zoneRadiusMeters">Zone Radius per QR Point (Checked Every 1 Minute)</label>
+        <div class="preset-row" role="group" aria-label="Radius presets">
+          <button type="button" id="rad1" class="preset-btn" onclick="setRadiusPreset(1)">1m</button>
+          <button type="button" id="rad2" class="preset-btn" onclick="setRadiusPreset(2)">2m</button>
+          <button type="button" id="rad5" class="preset-btn" onclick="setRadiusPreset(5)">5m</button>
+          <button type="button" id="rad7" class="preset-btn active" onclick="setRadiusPreset(7)">7m</button>
+          <button type="button" id="rad20" class="preset-btn" onclick="setRadiusPreset(20)">20m</button>
+        </div>
+        <select id="zoneRadiusMeters" onchange="highlightRadiusPreset(this.value); readZoneConfigFromInputs(); renderBoardAndQr();">
+          <option value="1">1 meter (1m — tight test / beacon equivalent)</option>
+          <option value="2">2 meters (2m — tight test / beacon equivalent)</option>
+          <option value="5">5 meters (5m)</option>
+          <option value="7" selected>7 meters (7m — 2 QRs cover ~14m span)</option>
+          <option value="20">20 meters (20m — wider zone / GPS friendly)</option>
+        </select>
+
+        <label>Selected QR Anchor Coordinates (Latitude &amp; Longitude)</label>
+        <div class="coord-row">
+          <div>
+            <input id="zoneAnchorLat" type="number" step="any" placeholder="Anchor Lat (e.g. 11.5328552)" onchange="readZoneConfigFromInputs(); renderBoardAndQr();" />
+          </div>
+          <div>
+            <input id="zoneAnchorLng" type="number" step="any" placeholder="Anchor Lng (e.g. 104.8254015)" onchange="readZoneConfigFromInputs(); renderBoardAndQr();" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="setAnchorBtn" class="btn-primary btn-sm" onclick="captureCurrentAnchor()">
+            <span>Set Selected QR Anchor from Current Location</span>
+          </button>
+          <button type="button" class="btn-standby btn-sm" onclick="evaluateZoneNow()">
+            <span>Check Zone Now</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const STORAGE_KEY = "spscpv1_zone_state_v2";
+    const STAFF_STORAGE_KEY = "spscpv1_staff_accounts_v2";
+    const CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+
+    let currentUser = null;
+    let activeFloorForInputs = "Ground Floor";
+    let activePointIndex = 0; // 0 => QR-1, 1 => QR-2
+
+    const QRMatrix = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const root = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], root);
+          }
+          poly = next;
+        }
+        return poly.slice(1);
+      }
+
+      function rsRemainder(data, poly) {
+        const rem = new Array(poly.length).fill(0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          rem.shift();
+          rem.push(0);
+          for (let j = 0; j < poly.length; j++) {
+            rem[j] ^= gfMul(poly[j], factor);
+          }
+        }
+        return rem;
+      }
+
+      const SPECS = [
+        null,
+        { totalData: 16, ecPerBlock: 10, blocks: 1 },
+        { totalData: 28, ecPerBlock: 16, blocks: 1 },
+        { totalData: 44, ecPerBlock: 26, blocks: 1 },
+        { totalData: 64, ecPerBlock: 18, blocks: 2 },
+        { totalData: 86, ecPerBlock: 24, blocks: 2 },
+        { totalData: 108, ecPerBlock: 16, blocks: 4 },
+        { totalData: 124, ecPerBlock: 18, blocks: 4 },
+        { totalData: 154, ecPerBlock: 22, blocks: 4 },
+        { totalData: 182, ecPerBlock: 22, blocks: 5 },
+        { totalData: 216, ecPerBlock: 26, blocks: 5 },
+        { totalData: 254, ecPerBlock: 30, blocks: 5 },
+        { totalData: 290, ecPerBlock: 22, blocks: 8 }
+      ];
+
+      const ALIGN_CENTERS = [
+        null,
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],
+        [6, 32, 58]
+      ];
+
+      function buildCodewords(text, spec, version) {
+        const bytes = new TextEncoder().encode(text);
+        const ccBits = version < 10 ? 8 : 16;
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ccBits);
+        for (const b of bytes) pushBits(b, 8);
+
+        const capacityBits = spec.totalData * 8;
+        const termLen = Math.min(4, capacityBits - bits.length);
+        if (termLen > 0) pushBits(0, termLen);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | (bits[i + j] || 0);
+          dataBytes.push(v);
+        }
+
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (dataBytes.length < spec.totalData) {
+          dataBytes.push(pads[pIdx % 2]);
+          pIdx++;
+        }
+
+        const blockLen = Math.floor(spec.totalData / spec.blocks);
+        const extra = spec.totalData % spec.blocks;
+        const poly = rsPoly(spec.ecPerBlock);
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let cursor = 0;
+
+        for (let b = 0; b < spec.blocks; b++) {
+          const len = blockLen + (b < extra ? 1 : 0);
+          const slice = dataBytes.slice(cursor, cursor + len);
+          cursor += len;
+          dataBlocks.push(slice);
+          ecBlocks.push(rsRemainder(slice, poly));
+        }
+
+        const out = [];
+        const maxDataLen = Math.max(...dataBlocks.map((d) => d.length));
+        for (let i = 0; i < maxDataLen; i++) {
+          for (const d of dataBlocks) if (i < d.length) out.push(d[i]);
+        }
+        for (let i = 0; i < spec.ecPerBlock; i++) {
+          for (const ec of ecBlocks) out.push(ec[i]);
+        }
+        return out;
+      }
+
+      function create(text) {
+        const bytes = new TextEncoder().encode(text);
+        let version = 1;
+        for (let v = 1; v < SPECS.length; v++) {
+          const ccBytes = v < 10 ? 1 : 2;
+          if (1 + ccBytes + bytes.length <= SPECS[v].totalData) {
+            version = v;
+            break;
+          }
+          version = v;
+        }
+        const spec = SPECS[version];
+        const codewords = buildCodewords(text, spec, version);
+        const size = version * 4 + 17;
+        const grid = Array.from({ length: size }, () => new Array(size).fill(null));
+        const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+
+        const setCell = (r, c, dark, isReserved = true) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            grid[r][c] = dark ? 1 : 0;
+            if (isReserved) reserved[r][c] = true;
+          }
+        };
+
+        const drawFinder = (topR, leftC) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = topR + r;
+              const cc = leftC + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setCell(rr, cc, inBox && (border || center), true);
+            }
+          }
+        };
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        const centers = ALIGN_CENTERS[version] || [];
+        for (const r of centers) {
+          for (const c of centers) {
+            if ((r < 9 && c < 9) || (r < 9 && c > size - 10) || (r > size - 10 && c < 9)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                setCell(r + dr, c + dc, dark, true);
+              }
+            }
+          }
+        }
+
+        for (let i = 8; i < size - 8; i++) {
+          const timingDark = i % 2 === 0;
+          if (!reserved[6][i]) setCell(6, i, timingDark, true);
+          if (!reserved[i][6]) setCell(i, 6, timingDark, true);
+        }
+
+        setCell(size - 8, 8, true, true);
+
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            reserved[8][i] = true;
+            reserved[i][8] = true;
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][size - 1 - i] = true;
+          reserved[size - 1 - i][8] = true;
+        }
+
+        const allBits = [];
+        for (const cw of codewords) {
+          for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+        }
+
+        let bitIdx = 0;
+        let upward = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col = 5;
+          const rows = upward
+            ? Array.from({ length: size }, (_, k) => size - 1 - k)
+            : Array.from({ length: size }, (_, k) => k);
+
+          for (const r of rows) {
+            for (const c of [col, col - 1]) {
+              if (c < 0 || reserved[r][c]) continue;
+              const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              grid[r][c] = bit;
+            }
+          }
+          upward = !upward;
+        }
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!reserved[r][c] && (r + c) % 2 === 0) {
+              grid[r][c] ^= 1;
+            }
+          }
+        }
+
+        const fmt = 0x5412;
+        const fmtBits = [];
+        for (let i = 14; i >= 0; i--) fmtBits.push((fmt >> i) & 1);
+
+        const horizCols = [0, 1, 2, 3, 4, 5, 7, 8, size - 8, size - 7, size - 6, size - 5, size - 4, size - 3, size - 2, size - 1];
+        const vertRows = [size - 1, size - 2, size - 3, size - 4, size - 5, size - 6, size - 7, 8, 7, 5, 4, 3, 2, 1, 0];
+        for (let i = 0; i < 15; i++) {
+          const dark = Boolean(fmtBits[i]);
+          const hc = horizCols[i];
+          grid[8][hc] = dark ? 1 : 0;
+          const vr = vertRows[i];
+          grid[vr][8] = dark ? 1 : 0;
+        }
+
+        return { grid, size };
+      }
+
+      function toDataUrl(text, cellSize = 4, quietZone = 4) {
+        const { grid, size } = create(text);
+        const totalModules = size + quietZone * 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = totalModules * cellSize;
+        canvas.height = totalModules * cellSize;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return "";
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#0f172a";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] === 1) {
+              ctx.fillRect(
+                (c + quietZone) * cellSize,
+                (r + quietZone) * cellSize,
+                cellSize,
+                cellSize
+              );
+            }
+          }
+        }
+        return canvas.toDataURL("image/png");
+      }
+
+      return { create, toDataUrl };
+    })();
+
+    function createEmptyFloorAnchors() {
+      return FLOORS.reduce((acc, floorName) => {
+        acc[floorName] = [
+          { lat: null, lng: null },
+          { lat: null, lng: null }
+        ];
+        return acc;
+      }, {});
+    }
+
+    const zoneState = {
+      timerId: null,
+      audioCtx: null,
+      alertsEnabled: false,
+      lastStatus: null,
+      floorAnchors: createEmptyFloorAnchors(),
+      qrLockedFloor: null,
+      anchorLat: null,
+      anchorLng: null,
+      radiusMeters: 7,
+      lastDistanceMeters: null,
+      lastAccuracyMeters: null,
+      lastCheckedAt: null,
+      lastError: "",
+      scheduleOverride: null
+    };
+
+    function normalizeRole(role) {
+      const r = String(role || "STAFF").toUpperCase();
+      if (r === "ADMIN" || r === "MAIN_ADMIN") return "MAIN_ADMIN";
+      if (r === "BOSS" || r === "SUPERVISOR") return "BOSS";
+      return "STAFF";
+    }
+
+    function isMainAdmin() {
+      return Boolean(currentUser && normalizeRole(currentUser.role) === "MAIN_ADMIN");
+    }
+
+    function isBoss() {
+      return Boolean(currentUser && normalizeRole(currentUser.role) === "BOSS");
+    }
+
+    function canControlUser(target) {
+      if (!currentUser || !target) return false;
+      if (isMainAdmin()) return true;
+      if (isBoss()) {
+        return (
+          String(target.department) === String(currentUser.department) &&
+          normalizeRole(target.role) !== "MAIN_ADMIN"
+        );
+      }
+      return false;
+    }
+
+    function getVisibleAccounts(allAccounts) {
+      if (!currentUser) return allAccounts;
+      if (isMainAdmin()) return allAccounts;
+      return allAccounts.filter((a) => String(a.department) === String(currentUser.department));
+    }
+
+    function getCurrentFloorName() {
+      const val = document.getElementById("floorSelect")?.value || activeFloorForInputs || "Ground Floor";
+      return FLOORS.includes(val) ? val : "Ground Floor";
+    }
+
+    function ensureFloorPoints(floorName) {
+      if (!Array.isArray(zoneState.floorAnchors[floorName])) {
+        zoneState.floorAnchors[floorName] = [
+          { lat: null, lng: null },
+          { lat: null, lng: null }
+        ];
+      }
+      return zoneState.floorAnchors[floorName];
+    }
+
+    function getAnchorForFloor(floorName, pointIdx = activePointIndex) {
+      const pts = ensureFloorPoints(floorName);
+      const entry = pts[pointIdx] || pts[0];
+      if (
+        entry &&
+        typeof entry.lat === "number" &&
+        typeof entry.lng === "number" &&
+        Number.isFinite(entry.lat) &&
+        Number.isFinite(entry.lng)
+      ) {
+        return { lat: entry.lat, lng: entry.lng };
+      }
+      return { lat: null, lng: null };
+    }
+
+    function getAllConfiguredAnchorsForFloor(floorName) {
+      const pts = ensureFloorPoints(floorName);
+      return pts
+        .map((p, idx) => ({ ...p, index: idx }))
+        .filter(
+          (p) =>
+            typeof p.lat === "number" &&
+            typeof p.lng === "number" &&
+            Number.isFinite(p.lat) &&
+            Number.isFinite(p.lng)
+        );
+    }
+
+    function setAnchorForFloor(floorName, lat, lng, pointIdx = activePointIndex) {
+      if (!FLOORS.includes(floorName)) return;
+      const pts = ensureFloorPoints(floorName);
+      if (
+        typeof lat === "number" &&
+        typeof lng === "number" &&
+        Number.isFinite(lat) &&
+        Number.isFinite(lng)
+      ) {
+        pts[pointIdx] = { lat, lng };
+      } else {
+        pts[pointIdx] = { lat: null, lng: null };
+      }
+      if (floorName === getCurrentFloorName() && pointIdx === activePointIndex) {
+        zoneState.anchorLat = pts[pointIdx].lat;
+        zoneState.anchorLng = pts[pointIdx].lng;
+      }
+    }
+
+    function applyRolePermissions() {
+      const admin = isMainAdmin();
+      const boss = isBoss();
+      const createForm = document.getElementById("createStaffForm");
+      const editPanel = document.getElementById("editStaffPanel");
+      const banner = document.getElementById("rolePermissionBanner");
+      const scopeLabel = document.getElementById("scopeLabel");
+
+      if (createForm) createForm.classList.toggle("hidden", !admin);
+      if (!admin && !boss && editPanel) editPanel.classList.add("hidden");
+
+      if (banner) {
+        if (admin) {
+          banner.textContent = "ADMIN Access: Full control — create new users, set positions, edit all departments/floors, reset passwords, or delete users.";
+        } else if (boss) {
+          banner.textContent = `BOSS Access (${currentUser.department}): You can manage staff positions, floors, and statuses inside ${currentUser.department} only.`;
+        } else if (currentUser) {
+          banner.textContent = `STAFF Access (${currentUser.department}): View-only mode.`;
+        }
+      }
+
+      if (scopeLabel && currentUser) {
+        if (admin) {
+          scopeLabel.textContent = "• Full Control (Ground Floor – Floor 5)";
+        } else if (boss) {
+          scopeLabel.textContent = `• Department Control (${currentUser.department})`;
+        } else {
+          scopeLabel.textContent = `• View Only (${currentUser.department})`;
+        }
+      }
+
+      const lockedInputs = [
+        document.getElementById("zoneAnchorLat"),
+        document.getElementById("zoneAnchorLng"),
+        document.getElementById("zoneRadiusMeters"),
+        document.getElementById("setAnchorBtn"),
+        document.getElementById("rad1"),
+        document.getElementById("rad2"),
+        document.getElementById("rad5"),
+        document.getElementById("rad7"),
+        document.getElementById("rad20"),
+        document.getElementById("profileMorningStart"),
+        document.getElementById("profileMorningHours"),
+        document.getElementById("profileAfternoonStart"),
+        document.getElementById("profileAfternoonHours"),
+        ...Array.from(document.querySelectorAll('#profileDaysBox input[type="checkbox"]'))
+      ];
+
+      lockedInputs.forEach((el) => {
+        if (el) el.disabled = !admin;
+      });
+
+      const profileNote = document.getElementById("profilePermissionNote");
+      if (profileNote) {
+        profileNote.textContent = admin
+          ? "ADMIN access: You can edit work days, morning/afternoon shift hours, and profile details."
+          : "Shift schedule & zone settings are locked to ADMIN.";
+      }
+
+      const checkinNote = document.getElementById("checkinPermissionNote");
+      if (checkinNote) {
+        checkinNote.textContent = admin
+          ? "ADMIN access: Configure QR anchor points (QR-1 / QR-2) and radius (e.g. 7m per QR for 14m span)."
+          : "Zone anchor coordinates and radius are locked to ADMIN; scanning a QR selects that point and 1-minute check-in stays active.";
+      }
+    }
+
+    function loadStaffAccounts() {
+      try {
+        const raw = localStorage.getItem(STAFF_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((a) => ({ ...a, role: normalizeRole(a.role) }));
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load staff accounts:", err);
+      }
+      return [
+        {
+          userId: "pheaktra",
+          staffId: "168",
+          fullName: "Say Sopheaktra",
+          position: "ICT & Standby Coordinator",
+          role: "MAIN_ADMIN",
+          department: "Operation",
+          floor: "Ground Floor",
+          password: "",
+          status: "STANDBY"
+        },
+        {
+          userId: "boss_op",
+          staffId: "201",
+          fullName: "Operation Boss",
+          position: "Operation Supervisor",
+          role: "BOSS",
+          department: "Operation",
+          floor: "Ground Floor",
+          password: "",
+          status: "STANDBY"
+        },
+        {
+          userId: "staff_op",
+          staffId: "301",
+          fullName: "Operation Staff",
+          position: "Floor Officer",
+          role: "STAFF",
+          department: "Operation",
+          floor: "Floor 1",
+          password: "",
+          status: "STANDBY"
+        }
+      ];
+    }
+
+    function saveStaffAccounts(list) {
+      try {
+        localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.warn("Could not save staff accounts:", err);
+      }
+    }
+
+    function renderStaffList() {
+      const container = document.getElementById("staffList");
+      if (!container) return;
+      const all = loadStaffAccounts();
+      const visible = getVisibleAccounts(all);
+      const admin = isMainAdmin();
+
+      container.innerHTML = visible
+        .map((acc) => {
+          const safeUserId = String(acc.userId).replace(/'/g, "\\'");
+          const roleClass =
+            acc.role === "MAIN_ADMIN"
+              ? "role-main"
+              : acc.role === "BOSS"
+                ? "role-boss"
+                : "role-staff";
+          const roleLabel = acc.role === "MAIN_ADMIN" ? "ADMIN" : acc.role;
+
+          let actionButtons = "";
+          if (canControlUser(acc)) {
+            actionButtons += `
+              <button type="button" class="btn-primary btn-sm" onclick="editStaffAccount('${safeUserId}')">
+                <span>Edit / Position</span>
+              </button>
+            `;
+          }
+          if (admin) {
+            actionButtons += `
+              <button type="button" class="btn-warn btn-sm" onclick="resetStaffPassword('${safeUserId}')">
+                <span>Reset PW</span>
+              </button>
+            `;
+            if (!(acc.role === "MAIN_ADMIN" && all.filter((x) => x.role === "MAIN_ADMIN").length <= 1)) {
+              actionButtons += `
+                <button type="button" class="btn-leave btn-sm" onclick="deleteStaffAccount('${safeUserId}')">
+                  <span>Delete</span>
+                </button>
+              `;
+            }
+          }
+
+          return `
+            <div class="user-row">
+              <div>
+                <strong>${acc.fullName}</strong>
+                <span class="id-chip">@${acc.userId}</span>
+                <span class="id-chip">ID: ${acc.staffId}</span>
+                <span class="dept-badge">${acc.department}</span>
+                <span class="pos-badge">${acc.floor} • ${acc.position}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="role-badge ${roleClass}">${roleLabel}</span>
+                <span class="dept-badge">${acc.status || "STANDBY"}</span>
+                ${actionButtons}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function createStaffAccount(event) {
+      if (event) event.preventDefault();
+      if (!isMainAdmin()) {
+        window.alert("Access denied: Only ADMIN can create new users.");
+        return;
+      }
+
+      const feedback = document.getElementById("createStaffFeedback");
+      const userId = (document.getElementById("newUserId")?.value || "").trim().toLowerCase();
+      const staffId = (document.getElementById("newStaffId")?.value || "").trim();
+      const fullName = (document.getElementById("newFullName")?.value || "").trim();
+      const position = (document.getElementById("newPosition")?.value || "").trim();
+      const role = normalizeRole(document.getElementById("newRole")?.value || "STAFF");
+      const department = document.getElementById("newDept")?.value || "Operation";
+      const floor = document.getElementById("newFloor")?.value || "Ground Floor";
+      const password = (document.getElementById("newPassword")?.value || "").trim();
+
+      if (!userId || !staffId || !fullName) {
+        if (feedback) {
+          feedback.style.color = "#b91c1c";
+          feedback.textContent = "Please fill in User ID, Staff ID, and Full Name.";
+        }
+        return;
+      }
+
+      const accounts = loadStaffAccounts();
+      const duplicate = accounts.some(
+        (a) => a.userId.toLowerCase() === userId || String(a.staffId) === staffId
+      );
+      if (duplicate) {
+        if (feedback) {
+          feedback.style.color = "#b91c1c";
+          feedback.textContent = "A staff account with that User ID or Staff ID already exists.";
+        }
+        return;
+      }
+
+      accounts.push({
+        userId,
+        staffId,
+        fullName,
+        position: position || "Staff",
+        role,
+        department,
+        floor,
+        password,
+        status: "STANDBY"
+      });
+      saveStaffAccounts(accounts);
+      renderStaffList();
+      renderBoardAndQr();
+
+      document.getElementById("createStaffForm")?.reset();
+      if (feedback) {
+        feedback.style.color = "#15803d";
+        feedback.textContent = `Added ${fullName} (@${userId}) — Role: ${role === "MAIN_ADMIN" ? "ADMIN" : role}, Position: ${position || "Staff"}.`;
+      }
+    }
+
+    function editStaffAccount(userId) {
+      const accounts = loadStaffAccounts();
+      const target = accounts.find((a) => a.userId === userId);
+      if (!target || !canControlUser(target)) {
+        window.alert("Access denied: You do not have permission to edit this user.");
+        return;
+      }
+
+      const panel = document.getElementById("editStaffPanel");
+      if (!panel) return;
+
+      document.getElementById("editOriginalUserId").value = target.userId;
+      document.getElementById("editStaffTargetId").textContent = `@${target.userId} (ID: ${target.staffId})`;
+      document.getElementById("editFullName").value = target.fullName || "";
+      document.getElementById("editPosition").value = target.position || "";
+      document.getElementById("editRole").value = target.role || "STAFF";
+      document.getElementById("editDept").value = target.department || "Operation";
+      document.getElementById("editFloor").value = target.floor || "Ground Floor";
+      document.getElementById("editStatus").value = target.status || "STANDBY";
+
+      const bossLock = isBoss();
+      document.getElementById("editRole").disabled = bossLock;
+      document.getElementById("editDept").disabled = bossLock;
+
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function cancelEditStaffAccount() {
+      document.getElementById("editStaffPanel")?.classList.add("hidden");
+      const origEl = document.getElementById("editOriginalUserId");
+      if (origEl) origEl.value = "";
+    }
+
+    function saveEditedStaffAccount() {
+      const origUserId = document.getElementById("editOriginalUserId")?.value;
+      const accounts = loadStaffAccounts();
+      const idx = accounts.findIndex((a) => a.userId === origUserId);
+      if (idx === -1 || !canControlUser(accounts[idx])) return;
+
+      const currentTarget = accounts[idx];
+      const fullName = (document.getElementById("editFullName")?.value || "").trim() || currentTarget.fullName;
+      const position = (document.getElementById("editPosition")?.value || "").trim() || currentTarget.position;
+      const role = isMainAdmin() ? normalizeRole(document.getElementById("editRole")?.value) : currentTarget.role;
+      const department = isMainAdmin() ? (document.getElementById("editDept")?.value || currentTarget.department) : currentTarget.department;
+      const floor = document.getElementById("editFloor")?.value || currentTarget.floor;
+      const status = document.getElementById("editStatus")?.value || currentTarget.status || "STANDBY";
+      const feedback = document.getElementById("createStaffFeedback");
+
+      accounts[idx] = {
+        ...currentTarget,
+        fullName,
+        position,
+        role,
+        department,
+        floor,
+        status
+      };
+
+      saveStaffAccounts(accounts);
+      renderStaffList();
+      renderBoardAndQr();
+      cancelEditStaffAccount();
+
+      if (feedback) {
+        feedback.style.color = "#15803d";
+        feedback.textContent = `Updated ${fullName} (@${origUserId}) — Position: ${position}.`;
+      }
+    }
+
+    function resetStaffPassword(userId) {
+      if (!isMainAdmin()) {
+        window.alert("Access denied: Only ADMIN can reset staff passwords.");
+        return;
+      }
+
+      const accounts = loadStaffAccounts();
+      const idx = accounts.findIndex((a) => a.userId === userId);
+      if (idx === -1) return;
+
+      const acc = accounts[idx];
+      const nextPass = window.prompt(
+        `Enter new password for ${acc.fullName} (@${acc.userId}):`,
+        "123456"
+      );
+      if (nextPass === null) return;
+
+      const trimmedPass = nextPass.trim() || "123456";
+      accounts[idx] = {
+        ...acc,
+        password: trimmedPass,
+        passwordUpdatedAt: new Date().toISOString()
+      };
+
+      saveStaffAccounts(accounts);
+      const feedback = document.getElementById("createStaffFeedback");
+      if (feedback) {
+        feedback.style.color = "#0284c7";
+        feedback.textContent = `Password reset for ${acc.fullName} (@${acc.userId}).`;
+      }
+    }
+
+    function deleteStaffAccount(userId) {
+      if (!isMainAdmin()) {
+        window.alert("Access denied: Only ADMIN can delete staff accounts.");
+        return;
+      }
+
+      const accounts = loadStaffAccounts();
+      const target = accounts.find((a) => a.userId === userId);
+      if (!target) return;
+
+      const mainAdminsCount = accounts.filter((a) => a.role === "MAIN_ADMIN").length;
+      if (target.role === "MAIN_ADMIN" && mainAdminsCount <= 1) {
+        window.alert("Cannot delete the last ADMIN account.");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `Delete staff account for ${target.fullName} (@${target.userId}, ID: ${target.staffId})?`
+      );
+      if (!confirmed) return;
+
+      const filtered = accounts.filter((a) => a.userId !== userId);
+      saveStaffAccounts(filtered);
+      renderStaffList();
+      renderBoardAndQr();
+
+      const origEl = document.getElementById("editOriginalUserId");
+      if (origEl && origEl.value === userId) {
+        cancelEditStaffAccount();
+      }
+
+      const feedback = document.getElementById("createStaffFeedback");
+      if (feedback) {
+        feedback.style.color = "#b91c1c";
+        feedback.textContent = `Deleted account for ${target.fullName} (@${target.userId}).`;
+      }
+    }
+
+    function applyScheduleOverrideToInputs(ov) {
+      if (!ov || typeof ov !== "object") return;
+      if (Array.isArray(ov.days)) {
+        document.querySelectorAll('#profileDaysBox input[type="checkbox"]').forEach((cb) => {
+          cb.checked = ov.days.includes(Number(cb.value));
+        });
+      }
+      const mStartEl = document.getElementById("profileMorningStart");
+      const mHoursEl = document.getElementById("profileMorningHours");
+      const aStartEl = document.getElementById("profileAfternoonStart");
+      const aHoursEl = document.getElementById("profileAfternoonHours");
+
+      if (mStartEl && ov.morningStart) mStartEl.value = ov.morningStart;
+      if (mHoursEl && typeof ov.morningHours === "number") mHoursEl.value = String(ov.morningHours);
+      if (aStartEl && ov.afternoonStart) aStartEl.value = ov.afternoonStart;
+      if (aHoursEl && typeof ov.afternoonHours === "number") aHoursEl.value = String(ov.afternoonHours);
+    }
+
+    function loadPersistedZoneConfig() {
+      try {
+        zoneState.floorAnchors = createEmptyFloorAnchors();
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+
+        if (parsed.floorAnchors && typeof parsed.floorAnchors === "object") {
+          FLOORS.forEach((floorName) => {
+            const item = parsed.floorAnchors[floorName];
+            if (Array.isArray(item)) {
+              zoneState.floorAnchors[floorName] = [0, 1].map((idx) => {
+                const pt = item[idx];
+                if (
+                  pt &&
+                  typeof pt.lat === "number" &&
+                  typeof pt.lng === "number" &&
+                  Number.isFinite(pt.lat) &&
+                  Number.isFinite(pt.lng)
+                ) {
+                  return { lat: pt.lat, lng: pt.lng };
+                }
+                return { lat: null, lng: null };
+              });
+            } else if (
+              item &&
+              typeof item.lat === "number" &&
+              typeof item.lng === "number" &&
+              Number.isFinite(item.lat) &&
+              Number.isFinite(item.lng)
+            ) {
+              zoneState.floorAnchors[floorName] = [
+                { lat: item.lat, lng: item.lng },
+                { lat: null, lng: null }
+              ];
+            }
+          });
+        }
+
+        if (typeof parsed.activePointIndex === "number" && (parsed.activePointIndex === 0 || parsed.activePointIndex === 1)) {
+          activePointIndex = parsed.activePointIndex;
+          const ptSel = document.getElementById("qrPointSelect");
+          if (ptSel) ptSel.value = String(activePointIndex);
+        }
+
+        if (parsed.qrLockedFloor && FLOORS.includes(parsed.qrLockedFloor)) {
+          zoneState.qrLockedFloor = parsed.qrLockedFloor;
+          const floorEl = document.getElementById("floorSelect");
+          if (floorEl) floorEl.value = parsed.qrLockedFloor;
+          activeFloorForInputs = parsed.qrLockedFloor;
+        }
+
+        const currentFloor = getCurrentFloorName();
+        const savedFloorAnchor = getAnchorForFloor(currentFloor, activePointIndex);
+        if (savedFloorAnchor.lat !== null && savedFloorAnchor.lng !== null) {
+          zoneState.anchorLat = savedFloorAnchor.lat;
+          zoneState.anchorLng = savedFloorAnchor.lng;
+        }
+
+        if (typeof parsed.radiusMeters === "number" && parsed.radiusMeters > 0) {
+          zoneState.radiusMeters = parsed.radiusMeters;
+        }
+        zoneState.alertsEnabled = Boolean(parsed.alertsEnabled);
+        if (parsed.scheduleOverride && typeof parsed.scheduleOverride === "object") {
+          zoneState.scheduleOverride = parsed.scheduleOverride;
+          applyScheduleOverrideToInputs(parsed.scheduleOverride);
+        }
+      } catch (err) {
+        console.warn("Could not load persisted zone config:", err);
+      }
+    }
+
+    function savePersistedZoneConfig() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            floorAnchors: zoneState.floorAnchors,
+            activePointIndex,
+            qrLockedFloor: zoneState.qrLockedFloor,
+            anchorLat: zoneState.anchorLat,
+            anchorLng: zoneState.anchorLng,
+            radiusMeters: zoneState.radiusMeters,
+            alertsEnabled: zoneState.alertsEnabled,
+            scheduleOverride: zoneState.scheduleOverride
+          })
+        );
+      } catch (err) {
+        console.warn("Could not save persisted zone config:", err);
+      }
+    }
+
+    function parseHhMmToMinutes(hhmm) {
+      if (!hhmm || typeof hhmm !== "string") return null;
+      const parts = hhmm.trim().split(":");
+      if (parts.length < 2) return null;
+      const hours = Number(parts[0]);
+      const mins = Number(parts[1]);
+      if (!Number.isInteger(hours) || !Number.isInteger(mins)) return null;
+      if (hours < 0 || hours > 23 || mins < 0 || mins > 59) return null;
+      return hours * 60 + mins;
+    }
+
+    function formatMinutesToHhMm(totalMinutes) {
+      const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
+      const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+      const m = String(wrapped % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function isWithinMinutesWindow(nowMins, startMins, durationHours) {
+      if (startMins === null) return false;
+      const durMins = Math.max(0, Number(durationHours || 0) * 60);
+      if (durMins <= 0) return false;
+
+      const endMins = startMins + durMins;
+      if (endMins <= 1440) {
+        return nowMins >= startMins && nowMins < endMins;
+      }
+      return nowMins >= startMins || nowMins < endMins - 1440;
+    }
+
+    function getScheduleConfig() {
+      const ov = zoneState.scheduleOverride || {};
+      const checkedBoxes = Array.from(
+        document.querySelectorAll('#profileDaysBox input[type="checkbox"]:checked')
+      );
+      const domDays = checkedBoxes
+        .map((el) => Number(el.value))
+        .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+
+      const mStartEl = document.getElementById("profileMorningStart");
+      const mHoursEl = document.getElementById("profileMorningHours");
+      const aStartEl = document.getElementById("profileAfternoonStart");
+      const aHoursEl = document.getElementById("profileAfternoonHours");
+
+      const days = isMainAdmin()
+        ? (domDays.length > 0 ? domDays : [1, 2, 3, 4, 5, 6])
+        : (Array.isArray(ov.days) ? ov.days : (domDays.length > 0 ? domDays : [1, 2, 3, 4, 5, 6]));
+
+      const morningStart = isMainAdmin() && mStartEl && mStartEl.value
+        ? mStartEl.value
+        : (ov.morningStart || mStartEl?.value || "07:30");
+
+      const morningHours = isMainAdmin() && mHoursEl && mHoursEl.value !== ""
+        ? Number(mHoursEl.value)
+        : (typeof ov.morningHours === "number" ? ov.morningHours : Number(mHoursEl?.value ?? 4));
+
+      const afternoonStart = isMainAdmin() && aStartEl && aStartEl.value
+        ? aStartEl.value
+        : (ov.afternoonStart || aStartEl?.value || "13:00");
+
+      const afternoonHours = isMainAdmin() && aHoursEl && aHoursEl.value !== ""
+        ? Number(aHoursEl.value)
+        : (typeof ov.afternoonHours === "number" ? ov.afternoonHours : Number(aHoursEl?.value ?? 4));
+
+      return { days, morningStart, morningHours, afternoonStart, afternoonHours };
+    }
+
+    function getActiveShiftStatus(now = new Date()) {
+      const cfg = getScheduleConfig();
+      const dayIndex = now.getDay();
+      const dayName = DAY_NAMES[dayIndex];
+      const isWorkDay = cfg.days.includes(dayIndex);
+
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const mStartMins = parseHhMmToMinutes(cfg.morningStart);
+      const aStartMins = parseHhMmToMinutes(cfg.afternoonStart);
+
+      const inMorning = isWithinMinutesWindow(nowMins, mStartMins, cfg.morningHours);
+      const inAfternoon = isWithinMinutesWindow(nowMins, aStartMins, cfg.afternoonHours);
+
+      let shiftName = null;
+      if (inMorning) shiftName = "Morning";
+      else if (inAfternoon) shiftName = "Afternoon";
+
+      const mRange =
+        mStartMins !== null && cfg.morningHours > 0
+          ? `${cfg.morningStart}-${formatMinutesToHhMm(mStartMins + cfg.morningHours * 60)}`
+          : "Off";
+      const aRange =
+        aStartMins !== null && cfg.afternoonHours > 0
+          ? `${cfg.afternoonStart}-${formatMinutesToHhMm(aStartMins + cfg.afternoonHours * 60)}`
+          : "Off";
+      const daysLabel = cfg.days.map((d) => DAY_NAMES[d]).join(", ") || "None";
+
+      return {
+        isScheduled: isWorkDay && Boolean(shiftName),
+        isWorkDay,
+        shiftName,
+        dayName,
+        summaryText: `Days: ${daysLabel} | Morning: ${mRange} | Afternoon: ${aRange}`
+      };
+    }
+
+    function updateScheduleBanner() {
+      const status = getActiveShiftStatus(new Date());
+      const profileSummary = document.getElementById("profileScheduleSummary");
+      if (profileSummary) profileSummary.textContent = status.summaryText;
+
+      const banner = document.getElementById("myScheduleBanner");
+      if (!banner) return;
+      const stateTag = status.isScheduled
+        ? `Active Shift: ${status.shiftName} (${status.dayName})`
+        : !status.isWorkDay
+          ? `Non-Scheduled Day (${status.dayName}) — Alerts Paused`
+          : `Outside Shift Hours (${status.dayName}) — Alerts Paused`;
+
+      banner.innerHTML = `<div><strong>${stateTag}</strong></div><div class="small" style="margin-top:4px;">${status.summaryText}</div>`;
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const rLat1 = toRad(lat1);
+      const rLat2 = toRad(lat2);
+
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(rLat1) * Math.cos(rLat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function getSelectedQrDepartment(activeDept) {
+      const filterVal = document.getElementById("qrFilterDept")?.value || "ACTIVE";
+      if (filterVal === "ACTIVE") return activeDept;
+      return filterVal;
+    }
+
+    function getSelectedQrFloors() {
+      const floorFilter = document.getElementById("qrFilterFloor")?.value || "ALL";
+      if (floorFilter && floorFilter !== "ALL" && FLOORS.includes(floorFilter)) {
+        return [floorFilter];
+      }
+      return FLOORS;
+    }
+
+    function resetQrFilters() {
+      const floorSel = document.getElementById("qrFilterFloor");
+      const deptSel = document.getElementById("qrFilterDept");
+      if (floorSel) floorSel.value = "ALL";
+      if (deptSel) deptSel.value = "ACTIVE";
+      renderBoardAndQr();
+    }
+
+    function buildFloorQrUrl(floor, dept, qrNum, anchorPt) {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams({
+        floor,
+        dept,
+        qr: String(qrNum),
+        lat: anchorPt.lat !== null ? String(anchorPt.lat) : "",
+        lng: anchorPt.lng !== null ? String(anchorPt.lng) : "",
+        radius: String(zoneState.radiusMeters)
+      });
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    function copyQrUrl(url) {
+      const notice = document.getElementById("qrCopyNotice");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      if (notice) {
+        notice.textContent = `Copied: ${url}`;
+      }
+    }
+
+    function renderAllFloorsQrCards(activeDept) {
+      const container = document.getElementById("allFloorsQrGrid");
+      if (!container) return;
+
+      const dept = getSelectedQrDepartment(activeDept);
+      const visibleFloors = getSelectedQrFloors();
+
+      container.innerHTML = visibleFloors.map((floor) => {
+        const pt1 = getAnchorForFloor(floor, 0);
+        const pt2 = getAnchorForFloor(floor, 1);
+        const url1 = buildFloorQrUrl(floor, dept, 1, pt1);
+        const url2 = buildFloorQrUrl(floor, dept, 2, pt2);
+        const qrImg1 = QRMatrix.toDataUrl(url1, 4, 4);
+        const qrImg2 = QRMatrix.toDataUrl(url2, 4, 4);
+
+        const coord1Text =
+          pt1.lat !== null && pt1.lng !== null
+            ? `${pt1.lat.toFixed(5)}, ${pt1.lng.toFixed(5)}`
+            : "Unset anchor";
+        const coord2Text =
+          pt2.lat !== null && pt2.lng !== null
+            ? `${pt2.lat.toFixed(5)}, ${pt2.lng.toFixed(5)}`
+            : "Unset anchor";
+
+        const safeUrl1 = url1.replace(/'/g, "%27");
+        const safeUrl2 = url2.replace(/'/g, "%27");
+
+        return `
+          <div class="qr-floor-card">
+            <div class="floor-title">
+              <span>${floor}</span>
+              <span class="dept-badge">${dept} • ${zoneState.radiusMeters}m/QR</span>
+            </div>
+            <div class="qr-pair-grid">
+              <div class="qr-point-box">
+                <div class="qr-point-title">QR-1 (Point A)</div>
+                <img class="qr-img" src="${qrImg1}" alt="${floor} QR-1 scannable code" />
+                <div class="small" style="margin-top:6px;">${coord1Text}</div>
+                <button type="button" class="btn-dark btn-sm no-print" style="margin-top:6px;" onclick="copyQrUrl(decodeURIComponent('${encodeURIComponent(safeUrl1)}'))">Copy QR-1</button>
+                <div class="qr-link-box">${url1}</div>
+              </div>
+              <div class="qr-point-box">
+                <div class="qr-point-title">QR-2 (Point B)</div>
+                <img class="qr-img" src="${qrImg2}" alt="${floor} QR-2 scannable code" />
+                <div class="small" style="margin-top:6px;">${coord2Text}</div>
+                <button type="button" class="btn-dark btn-sm no-print" style="margin-top:6px;" onclick="copyQrUrl(decodeURIComponent('${encodeURIComponent(safeUrl2)}'))">Copy QR-2</button>
+                <div class="qr-link-box">${url2}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBoardAndQr() {
+      const floor = getCurrentFloorName();
+      const dept = document.getElementById("deptSelect")?.value || "Operation";
+      const allAccounts = loadStaffAccounts();
+      const visibleAccounts = getVisibleAccounts(allAccounts);
+
+      const kgeCount = visibleAccounts.filter((a) => a.department === "KGE").length;
+      const gepCount = visibleAccounts.filter((a) => a.department === "GEP").length;
+      const opCount = visibleAccounts.filter((a) => a.department === "Operation").length;
+
+      const kgeEl = document.getElementById("deptCountKGE");
+      const gepEl = document.getElementById("deptCountGEP");
+      const opEl = document.getElementById("deptCountOperation");
+      if (kgeEl) kgeEl.textContent = `KGE: ${kgeCount}`;
+      if (gepEl) gepEl.textContent = `GEP: ${gepCount}`;
+      if (opEl) opEl.textContent = `Operation: ${opCount}`;
+
+      const kpiStandby = document.getElementById("kpiStandby");
+      const kpiLeft = document.getElementById("kpiLeft");
+      const kpiMissed = document.getElementById("kpiMissed");
+      const kpiFloors = document.getElementById("kpiFloors");
+
+      const standbyTotal = visibleAccounts.filter((a) => (a.status || "STANDBY") === "STANDBY").length;
+      const leftTotal = visibleAccounts.filter((a) => a.status === "LEFT_ZONE").length;
+      const isErr = zoneState.lastStatus === "ERROR";
+
+      if (kpiStandby) kpiStandby.textContent = String(standbyTotal);
+      if (kpiLeft) kpiLeft.textContent = String(leftTotal);
+      if (kpiMissed) kpiMissed.textContent = isErr ? "1" : "0";
+
+      const activeFloorsSet = new Set(
+        visibleAccounts
+          .filter((a) => a.status === "STANDBY" || a.status === "LEFT_ZONE")
+          .map((a) => a.floor)
+      );
+      if (zoneState.lastStatus === "STANDBY" || zoneState.lastStatus === "LEFT_ZONE") {
+        activeFloorsSet.add(floor);
+      }
+      if (kpiFloors) kpiFloors.textContent = `${activeFloorsSet.size} / ${FLOORS.length}`;
+
+      const grid = document.getElementById("floorBoardGrid");
+      if (grid) {
+        const distText =
+          typeof zoneState.lastDistanceMeters === "number"
+            ? `${zoneState.lastDistanceMeters.toFixed(1)}m / ${zoneState.radiusMeters}m`
+            : `${zoneState.radiusMeters}m/QR`;
+
+        grid.innerHTML = FLOORS.map((f) => {
+          const floorStaff = visibleAccounts.filter((a) => a.floor === f);
+          const configuredPts = getAllConfiguredAnchorsForFloor(f);
+          const anchorLabel =
+            configuredPts.length > 0
+              ? `${configuredPts.length} QR pt(s) • ${zoneState.radiusMeters}m`
+              : "No QR anchor set";
+
+          const staffLines = floorStaff.length
+            ? floorStaff
+                .map((u) => {
+                  const isCurrent = currentUser && u.userId === currentUser.userId && f === floor;
+                  const liveTag =
+                    isCurrent && (zoneState.lastStatus === "STANDBY" || zoneState.lastStatus === "LEFT_ZONE")
+                      ? `${zoneState.lastStatus} (${distText})`
+                      : (u.status || "STANDBY");
+                  const cls = liveTag.startsWith("LEFT_ZONE") ? "badge-alert" : "badge-ok";
+                  return `
+                    <div class="staff-line">
+                      <span><strong>${u.fullName}</strong> • ${u.position}</span>
+                      <span class="${cls}">${liveTag}</span>
+                    </div>
+                  `;
+                })
+                .join("")
+            : `<div class="staff-line"><span>${anchorLabel}</span><span class="badge-off">IDLE</span></div>`;
+
+          return `
+            <div class="floor-box">
+              <div class="floor-title">
+                <span>${f}</span>
+                <span class="dept-badge">${floorStaff.length} staff</span>
+              </div>
+              ${staffLines}
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderAllFloorsQrCards(dept);
+    }
+
+    function syncInputsFromState() {
+      const currentFloor = getCurrentFloorName();
+      activeFloorForInputs = currentFloor;
+      const ptSel = document.getElementById("qrPointSelect");
+      if (ptSel) ptSel.value = String(activePointIndex);
+
+      const savedAnchor = getAnchorForFloor(currentFloor, activePointIndex);
+      zoneState.anchorLat = savedAnchor.lat;
+      zoneState.anchorLng = savedAnchor.lng;
+
+      const latEl = document.getElementById("zoneAnchorLat");
+      const lngEl = document.getElementById("zoneAnchorLng");
+      const radEl = document.getElementById("zoneRadiusMeters");
+
+      if (latEl) {
+        latEl.value = savedAnchor.lat !== null ? String(savedAnchor.lat) : "";
+      }
+      if (lngEl) {
+        lngEl.value = savedAnchor.lng !== null ? String(savedAnchor.lng) : "";
+      }
+      if (radEl) {
+        radEl.value = String(zoneState.radiusMeters);
+        highlightRadiusPreset(zoneState.radiusMeters);
+      }
+      updateScheduleBanner();
+      renderBoardAndQr();
+    }
+
+    function readZoneConfigFromInputs() {
+      const currentFloor = getCurrentFloorName();
+      const saved = getAnchorForFloor(currentFloor, activePointIndex);
+      zoneState.anchorLat = saved.lat;
+      zoneState.anchorLng = saved.lng;
+
+      if (!isMainAdmin()) {
+        const latEl = document.getElementById("zoneAnchorLat");
+        const lngEl = document.getElementById("zoneAnchorLng");
+        const radEl = document.getElementById("zoneRadiusMeters");
+        if (latEl) latEl.value = saved.lat !== null ? String(saved.lat) : "";
+        if (lngEl) lngEl.value = saved.lng !== null ? String(saved.lng) : "";
+        if (radEl) radEl.value = String(zoneState.radiusMeters);
+        highlightRadiusPreset(zoneState.radiusMeters);
+        return;
+      }
+
+      const latEl = document.getElementById("zoneAnchorLat");
+      const lngEl = document.getElementById("zoneAnchorLng");
+      const radEl = document.getElementById("zoneRadiusMeters");
+
+      const latVal = latEl && latEl.value.trim() !== "" ? Number(latEl.value) : null;
+      const lngVal = lngEl && lngEl.value.trim() !== "" ? Number(lngEl.value) : null;
+      const radVal = radEl && radEl.value !== "" ? Number(radEl.value) : zoneState.radiusMeters;
+
+      if (latVal !== null && lngVal !== null && Number.isFinite(latVal) && Number.isFinite(lngVal)) {
+        setAnchorForFloor(currentFloor, latVal, lngVal, activePointIndex);
+      }
+
+      if (Number.isFinite(radVal) && radVal > 0) {
+        zoneState.radiusMeters = radVal;
+      }
+      savePersistedZoneConfig();
+    }
+
+    function selectQrPointSlot(val) {
+      const idx = Number(val) === 1 ? 1 : 0;
+      if (isMainAdmin()) {
+        const latEl = document.getElementById("zoneAnchorLat");
+        const lngEl = document.getElementById("zoneAnchorLng");
+        if (latEl && lngEl && latEl.value.trim() !== "" && lngEl.value.trim() !== "") {
+          const latNum = Number(latEl.value);
+          const lngNum = Number(lngEl.value);
+          if (Number.isFinite(latNum) && Number.isFinite(lngNum)) {
+            setAnchorForFloor(getCurrentFloorName(), latNum, lngNum, activePointIndex);
+          }
+        }
+      }
+      activePointIndex = idx;
+      savePersistedZoneConfig();
+      syncInputsFromState();
+    }
+
+    function highlightRadiusPreset(radius) {
+      const num = Number(radius);
+      [1, 2, 5, 7, 20].forEach((preset) => {
+        const btn = document.getElementById(`rad${preset}`);
+        if (!btn) return;
+        btn.classList.toggle("active", preset === num);
+      });
+    }
+
+    function setRadiusPreset(meters) {
+      if (!isMainAdmin()) {
+        window.alert("Access denied: Only ADMIN can change zone radius.");
+        return;
+      }
+      zoneState.radiusMeters = Number(meters);
+      const select = document.getElementById("zoneRadiusMeters");
+      if (select) select.value = String(meters);
+      highlightRadiusPreset(meters);
+      savePersistedZoneConfig();
+      evaluateZoneNow();
+    }
+
+    function captureCurrentAnchor() {
+      if (!isMainAdmin()) {
+        window.alert("Access denied: Only ADMIN can set zone anchor coordinates.");
+        return;
+      }
+      if (!navigator.geolocation) {
+        showAlertBanner("Geolocation is not supported on this browser/device.", "ERROR");
+        return;
+      }
+
+      const targetFloor = getCurrentFloorName();
+      const targetPoint = activePointIndex;
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(7));
+          const lng = Number(pos.coords.longitude.toFixed(7));
+          setAnchorForFloor(targetFloor, lat, lng, targetPoint);
+
+          if (getCurrentFloorName() === targetFloor && activePointIndex === targetPoint) {
+            const latEl = document.getElementById("zoneAnchorLat");
+            const lngEl = document.getElementById("zoneAnchorLng");
+            if (latEl) latEl.value = String(lat);
+            if (lngEl) lngEl.value = String(lng);
+          }
+
+          savePersistedZoneConfig();
+          evaluateZoneNow();
+        },
+        (err) => handleGeoError(err),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function applyFloorAnchorDefault(floorName) {
+      const prevFloor = activeFloorForInputs;
+      const latEl = document.getElementById("zoneAnchorLat");
+      const lngEl = document.getElementById("zoneAnchorLng");
+
+      if (isMainAdmin() && prevFloor && prevFloor !== floorName && latEl && lngEl) {
+        const prevLat = latEl.value.trim() !== "" ? Number(latEl.value) : null;
+        const prevLng = lngEl.value.trim() !== "" ? Number(lngEl.value) : null;
+        if (prevLat !== null && prevLng !== null && Number.isFinite(prevLat) && Number.isFinite(prevLng)) {
+          setAnchorForFloor(prevFloor, prevLat, prevLng, activePointIndex);
+        }
+      }
+
+      const nextFloor = FLOORS.includes(floorName) ? floorName : "Ground Floor";
+      activeFloorForInputs = nextFloor;
+      zoneState.qrLockedFloor = nextFloor;
+      const nextAnchor = getAnchorForFloor(nextFloor, activePointIndex);
+      zoneState.anchorLat = nextAnchor.lat;
+      zoneState.anchorLng = nextAnchor.lng;
+
+      if (latEl) latEl.value = nextAnchor.lat !== null ? String(nextAnchor.lat) : "";
+      if (lngEl) lngEl.value = nextAnchor.lng !== null ? String(nextAnchor.lng) : "";
+
+      savePersistedZoneConfig();
+      renderBoardAndQr();
+    }
+
+    function applyQrParamsFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const floor = params.get("floor");
+      const dept = params.get("dept");
+      const qrParam = params.get("qr");
+      const lat = Number(params.get("lat"));
+      const lng = Number(params.get("lng"));
+      const radius = Number(params.get("radius"));
+
+      if (qrParam === "2") {
+        activePointIndex = 1;
+      } else if (qrParam === "1") {
+        activePointIndex = 0;
+      }
+      const ptSel = document.getElementById("qrPointSelect");
+      if (ptSel) ptSel.value = String(activePointIndex);
+
+      if (floor) {
+        const floorEl = document.getElementById("floorSelect");
+        if (floorEl) floorEl.value = floor;
+        if (FLOORS.includes(floor)) {
+          activeFloorForInputs = floor;
+          zoneState.qrLockedFloor = floor;
+        }
+      }
+      if (dept) {
+        const deptEl = document.getElementById("deptSelect");
+        if (deptEl) deptEl.value = dept;
+      }
+
+      const targetFloor = getCurrentFloorName();
+      const existingSlot = getAnchorForFloor(targetFloor, activePointIndex);
+      if (
+        Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        lat !== 0 &&
+        lng !== 0 &&
+        (isMainAdmin() || (existingSlot.lat === null && existingSlot.lng === null))
+      ) {
+        setAnchorForFloor(targetFloor, lat, lng, activePointIndex);
+        zoneState.anchorLat = lat;
+        zoneState.anchorLng = lng;
+        const latEl = document.getElementById("zoneAnchorLat");
+        const lngEl = document.getElementById("zoneAnchorLng");
+        if (latEl) latEl.value = String(lat);
+        if (lngEl) lngEl.value = String(lng);
+      }
+
+      if (Number.isFinite(radius) && radius > 0 && isMainAdmin()) {
+        zoneState.radiusMeters = radius;
+        const radEl = document.getElementById("zoneRadiusMeters");
+        if (radEl) radEl.value = String(radius);
+        highlightRadiusPreset(radius);
+      }
+
+      if (floor || qrParam || (Number.isFinite(lat) && Number.isFinite(lng))) {
+        savePersistedZoneConfig();
+        renderBoardAndQr();
+      }
+    }
+
+    window.applyQrParamsFromUrl = applyQrParamsFromUrl;
+
+    function playAlertBeep() {
+      if (!zoneState.alertsEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!zoneState.audioCtx) zoneState.audioCtx = new AudioCtx();
+        if (zoneState.audioCtx.state === "suspended") zoneState.audioCtx.resume();
+
+        const osc = zoneState.audioCtx.createOscillator();
+        const gain = zoneState.audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, zoneState.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, zoneState.audioCtx.currentTime);
+
+        osc.connect(gain);
+        gain.connect(zoneState.audioCtx.destination);
+        osc.start();
+        osc.stop(zoneState.audioCtx.currentTime + 0.35);
+      } catch (err) {
+        console.warn("Unable to play alert sound:", err);
+      }
+    }
+
+    function enableAlerts() {
+      zoneState.alertsEnabled = true;
+      savePersistedZoneConfig();
+      playAlertBeep();
+
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+
+      const banner = document.getElementById("alertBanner");
+      if (banner && zoneState.lastStatus !== "LEFT_ZONE") {
+        banner.style.display = "block";
+        banner.style.background = "#dcfce7";
+        banner.style.borderColor = "#16a34a";
+        banner.style.color = "#14532d";
+        banner.textContent = "Sound & alerts enabled. Checking schedule and zone every 1 minute.";
+        setTimeout(() => {
+          if (zoneState.lastStatus !== "LEFT_ZONE") {
+            banner.style.display = "none";
+          }
+        }, 3000);
+      }
+    }
+
+    function showAlertBanner(message, mode = "LEFT_ZONE") {
+      const banner = document.getElementById("alertBanner");
+      if (!banner) return;
+      banner.style.display = "block";
+      if (mode === "LEFT_ZONE") {
+        banner.style.background = "#fee2e2";
+        banner.style.borderColor = "#dc2626";
+        banner.style.color = "#991b1b";
+      } else {
+        banner.style.background = "#fef3c7";
+        banner.style.borderColor = "#d97706";
+        banner.style.color = "#92400e";
+      }
+      banner.textContent = message;
+    }
+
+    function hideAlertBanner() {
+      const banner = document.getElementById("alertBanner");
+      if (!banner) return;
+      banner.style.display = "none";
+      banner.textContent = "";
+    }
+
+    async function sendZoneAlertToBackend(payload = {}) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) {
+        console.warn("APPS_SCRIPT_URL is not configured yet.");
+        return { ok: false, reason: "missing_url" };
+      }
+
+      const rawStaffId =
+        payload.staffId ||
+        currentUser?.staffId ||
+        (document.getElementById("headerStaffId")?.textContent || "").replace(/^ID:\s*/i, "").trim() ||
+        "N/A";
+
+      const rawUserId =
+        payload.userId ||
+        currentUser?.userId ||
+        (document.getElementById("headerUserId")?.textContent || "").replace(/^@/, "").trim() ||
+        "N/A";
+
+      const body = {
+        timestamp: payload.timestamp || new Date().toISOString(),
+        status: payload.status || "ALERT",
+        user:
+          payload.user ||
+          currentUser?.fullName ||
+          (document.getElementById("welcomeUser")?.textContent || "").trim() ||
+          "Unknown Staff",
+        userId: rawUserId,
+        staffId: rawStaffId,
+        department:
+          payload.department ||
+          document.getElementById("deptSelect")?.value ||
+          (document.getElementById("headerDeptBadge")?.textContent || "").trim() ||
+          "N/A",
+        floor: payload.floor || getCurrentFloorName(),
+        qrPoint: payload.qrPoint || `QR-${activePointIndex + 1}`,
+        distanceMeters:
+          typeof payload.distanceMeters === "number"
+            ? Number(payload.distanceMeters.toFixed(1))
+            : null,
+        radiusMeters:
+          typeof payload.radiusMeters === "number"
+            ? payload.radiusMeters
+            : zoneState.radiusMeters,
+        accuracyMeters:
+          typeof payload.accuracyMeters === "number"
+            ? Math.round(payload.accuracyMeters)
+            : null,
+        note: payload.note || ""
+      };
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        });
+
+        const text = await res.text();
+        let result = {};
+        try {
+          result = JSON.parse(text);
+        } catch (_) {
+          result = { ok: res.ok, raw: text };
+        }
+
+        if (!res.ok || result.ok === false) {
+          console.warn("Apps Script alert response:", result);
+        }
+        return result;
+      } catch (err) {
+        console.error("Failed to send zone alert to Apps Script:", err);
+        return { ok: false, error: String(err) };
+      }
+    }
+
+    function triggerLeftZoneAlert(distanceMeters, accuracyMeters, shiftName) {
+      const userLabel =
+        (document.getElementById("welcomeUser")?.textContent || "").trim() || "Staff member";
+      const floorLabel = getCurrentFloorName();
+
+      const msg =
+        `ALERT (${shiftName} Shift): ${userLabel} left standby zone (${floorLabel}) — ` +
+        `Nearest QR distance: ${distanceMeters.toFixed(1)}m (Radius: ${zoneState.radiusMeters}m, ` +
+        `GPS ±${Math.round(accuracyMeters)}m).`;
+
+      showAlertBanner(msg, "LEFT_ZONE");
+
+      if (zoneState.lastStatus !== "LEFT_ZONE") {
+        playAlertBeep();
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("SPSCPV1 Left Zone Alert", { body: msg });
+        }
+        sendZoneAlertToBackend({
+          status: "LEFT_ZONE",
+          user: userLabel,
+          floor: floorLabel,
+          qrPoint: `QR-${activePointIndex + 1}`,
+          distanceMeters,
+          radiusMeters: zoneState.radiusMeters,
+          accuracyMeters,
+          note: `${shiftName} shift — outside all QR anchor radii`
+        });
+      }
+    }
+
+    function handleGeoError(err) {
+      zoneState.lastCheckedAt = new Date();
+      zoneState.lastError = err && err.message ? err.message : "Location lookup failed";
+
+      let friendly = `Location check warning: ${zoneState.lastError}`;
+      if (err && err.code === 1) {
+        friendly = "Location permission denied. Allow GPS/Location access in browser settings to detect leaving the zone.";
+      } else if (err && err.code === 2) {
+        friendly = "Location unavailable (GPS/network signal weak). Retrying in 1 minute.";
+      } else if (err && err.code === 3) {
+        friendly = "Location request timed out. Retrying in 1 minute.";
+      }
+
+      zoneState.lastStatus = "ERROR";
+      showAlertBanner(friendly, "ERROR");
+      renderBoardAndQr();
+    }
+
+    function evaluateZoneNow() {
+      readZoneConfigFromInputs();
+      updateScheduleBanner();
+
+      const now = new Date();
+      const shiftStatus = getActiveShiftStatus(now);
+
+      if (!shiftStatus.isScheduled) {
+        zoneState.lastCheckedAt = now;
+        if (zoneState.lastStatus === "LEFT_ZONE") {
+          hideAlertBanner();
+        }
+        zoneState.lastStatus = "OFF_SHIFT";
+        renderBoardAndQr();
+        return;
+      }
+
+      const currentFloor = getCurrentFloorName();
+      const floorAnchors = getAllConfiguredAnchorsForFloor(currentFloor);
+
+      if (floorAnchors.length === 0) {
+        renderBoardAndQr();
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        handleGeoError({ code: 2, message: "Geolocation unsupported" });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const recheckShift = getActiveShiftStatus(new Date());
+          if (!recheckShift.isScheduled) {
+            if (zoneState.lastStatus === "LEFT_ZONE") hideAlertBanner();
+            zoneState.lastStatus = "OFF_SHIFT";
+            renderBoardAndQr();
+            return;
+          }
+
+          const currentLat = pos.coords.latitude;
+          const currentLng = pos.coords.longitude;
+          const accuracy = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : 0;
+
+          let minDistance = Infinity;
+          floorAnchors.forEach((pt) => {
+            const d = haversineMeters(pt.lat, pt.lng, currentLat, currentLng);
+            if (d < minDistance) minDistance = d;
+          });
+
+          zoneState.lastDistanceMeters = minDistance;
+          zoneState.lastAccuracyMeters = accuracy;
+          zoneState.lastCheckedAt = new Date();
+          zoneState.lastError = "";
+
+          if (minDistance > zoneState.radiusMeters) {
+            triggerLeftZoneAlert(minDistance, accuracy, recheckShift.shiftName);
+            zoneState.lastStatus = "LEFT_ZONE";
+          } else {
+            if (zoneState.lastStatus === "LEFT_ZONE" || zoneState.lastStatus === "ERROR") {
+              hideAlertBanner();
+            }
+            zoneState.lastStatus = "STANDBY";
+          }
+          renderBoardAndQr();
+        },
+        (err) => handleGeoError(err),
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+      );
+    }
+
+    function startZoneMonitor() {
+      stopZoneMonitor();
+      loadPersistedZoneConfig();
+      applyQrParamsFromUrl();
+      syncInputsFromState();
+      applyRolePermissions();
+      evaluateZoneNow();
+      zoneState.timerId = window.setInterval(evaluateZoneNow, CHECK_INTERVAL_MS);
+    }
+
+    function stopZoneMonitor() {
+      if (zoneState.timerId !== null) {
+        window.clearInterval(zoneState.timerId);
+        zoneState.timerId = null;
+      }
+    }
+
+    function login() {
+      const identifier = (document.getElementById("loginUsername")?.value || "").trim().toLowerCase();
+      const passwordInput = (document.getElementById("loginPassword")?.value || "").trim();
+      const errEl = document.getElementById("loginError");
+      if (errEl) errEl.textContent = "";
+
+      const accounts = loadStaffAccounts();
+      let matched = accounts.find(
+        (acc) =>
+          acc.userId.toLowerCase() === identifier ||
+          String(acc.staffId) === identifier
+      );
+
+      if (!matched && (!identifier || identifier === "pheaktra")) {
+        matched = accounts[0];
+      }
+
+      if (!matched) {
+        if (errEl) errEl.textContent = "Account not found. Check User ID or Numeric Staff ID.";
+        return;
+      }
+
+      if (matched.password && passwordInput && matched.password !== passwordInput) {
+        if (errEl) errEl.textContent = "Incorrect password for this account.";
+        return;
+      }
+
+      currentUser = { ...matched, role: normalizeRole(matched.role) };
+
+      const floorEl = document.getElementById("floorSelect");
+      if (zoneState.qrLockedFloor && FLOORS.includes(zoneState.qrLockedFloor)) {
+        if (floorEl) floorEl.value = zoneState.qrLockedFloor;
+      } else if (currentUser.floor && FLOORS.includes(currentUser.floor)) {
+        if (floorEl) floorEl.value = currentUser.floor;
+      }
+
+      const deptEl = document.getElementById("deptSelect");
+      if (deptEl && currentUser.department) {
+        deptEl.value = currentUser.department;
+      }
+
+      const roleBadge = document.getElementById("roleBadge");
+      if (currentUser.role === "MAIN_ADMIN") {
+        roleBadge.textContent = "ADMIN";
+        roleBadge.className = "role-badge role-main";
+      } else if (currentUser.role === "BOSS") {
+        roleBadge.textContent = "BOSS";
+        roleBadge.className = "role-badge role-boss";
+      } else {
+        roleBadge.textContent = "STAFF";
+        roleBadge.className = "role-badge role-staff";
+      }
+
+      document.getElementById("welcomeUser").textContent = currentUser.fullName;
+      document.getElementById("headerUserId").textContent = `@${currentUser.userId}`;
+      document.getElementById("headerStaffId").textContent = `ID: ${currentUser.staffId}`;
+      document.getElementById("headerDeptBadge").textContent = currentUser.department;
+      document.getElementById("headerPosBadge").textContent = currentUser.position;
+      document.getElementById("headerMentorBadge").textContent = "Mentor: Supervisor";
+
+      document.getElementById("profileUserId").textContent = currentUser.userId;
+      document.getElementById("profileStaffId").textContent = currentUser.staffId;
+      document.getElementById("profileRoleText").textContent = roleBadge.textContent;
+      document.getElementById("profileDeptText").textContent = currentUser.department;
+      document.getElementById("profileFloorText").textContent = currentUser.floor;
+      document.getElementById("profileFullName").value = currentUser.fullName;
+      document.getElementById("profilePosition").value = currentUser.position;
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      applyRolePermissions();
+      renderStaffList();
+      startZoneMonitor();
+    }
+
+    function logout() {
+      stopZoneMonitor();
+      hideAlertBanner();
+      cancelEditStaffAccount();
+      currentUser = null;
+      applyRolePermissions();
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function switchTab(tabName) {
+      const map = {
+        monitor: "monitorSection",
+        users: "usersSection",
+        qr: "qrSection",
+        checkin: "checkinSection",
+        profile: "profileSection"
+      };
+      Object.values(map).forEach((id) => {
+        document.getElementById(id)?.classList.add("hidden");
+      });
+      document.querySelectorAll("#appTabs .tab-btn").forEach((btn) => {
+        btn.classList.remove("active");
+      });
+
+      const targetId = map[tabName] || "monitorSection";
+      document.getElementById(targetId)?.classList.remove("hidden");
+      const activeBtn = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
+      if (activeBtn) activeBtn.classList.add("active");
+      renderStaffList();
+      renderBoardAndQr();
+    }
+
+    function saveMyProfile() {
+      const name = (document.getElementById("profileFullName")?.value || "").trim();
+      const position = (document.getElementById("profilePosition")?.value || "").trim();
+      if (name) {
+        document.getElementById("welcomeUser").textContent = name;
+      }
+      if (position) {
+        document.getElementById("headerPosBadge").textContent = position;
+        const posInput = document.getElementById("positionInput");
+        if (posInput) posInput.value = position;
+      }
+
+      if (isMainAdmin()) {
+        const checkedDays = Array.from(
+          document.querySelectorAll('#profileDaysBox input[type="checkbox"]:checked')
+        ).map((cb) => Number(cb.value));
+        const mStart = document.getElementById("profileMorningStart")?.value || "07:30";
+        const mHours = Number(document.getElementById("profileMorningHours")?.value ?? 4);
+        const aStart = document.getElementById("profileAfternoonStart")?.value || "13:00";
+        const aHours = Number(document.getElementById("profileAfternoonHours")?.value ?? 4);
+
+        zoneState.scheduleOverride = {
+          days: checkedDays.length > 0 ? checkedDays : [1, 2, 3, 4, 5, 6],
+          morningStart: mStart,
+          morningHours: Number.isFinite(mHours) ? mHours : 4,
+          afternoonStart: aStart,
+          afternoonHours: Number.isFinite(aHours) ? aHours : 4
+        };
+        savePersistedZoneConfig();
+      }
+
+      updateScheduleBanner();
+      evaluateZoneNow();
+    }
+
+    window.login = login;
+    window.logout = logout;
+    window.switchTab = switchTab;
+    window.saveMyProfile = saveMyProfile;
+    window.createStaffAccount = createStaffAccount;
+    window.editStaffAccount = editStaffAccount;
+    window.cancelEditStaffAccount = cancelEditStaffAccount;
+    window.saveEditedStaffAccount = saveEditedStaffAccount;
+    window.resetStaffPassword = resetStaffPassword;
+    window.deleteStaffAccount = deleteStaffAccount;
+    window.renderStaffList = renderStaffList;
+    window.setRadiusPreset = setRadiusPreset;
+    window.highlightRadiusPreset = highlightRadiusPreset;
+    window.selectQrPointSlot = selectQrPointSlot;
+    window.captureCurrentAnchor = captureCurrentAnchor;
+    window.applyFloorAnchorDefault = applyFloorAnchorDefault;
+    window.copyQrUrl = copyQrUrl;
+    window.resetQrFilters = resetQrFilters;
+    window.enableAlerts = enableAlerts;
+    window.evaluateZoneNow = evaluateZoneNow;
+    window.startZoneMonitor = startZoneMonitor;
+    window.stopZoneMonitor = stopZoneMonitor;
+    window.sendZoneAlertToBackend = sendZoneAlertToBackend;
+    window.getActiveShiftStatus = getActiveShiftStatus;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPersistedZoneConfig();
+      applyQrParamsFromUrl();
+      syncInputsFromState();
+      renderStaffList();
+      applyRolePermissions();
+      const appView = document.getElementById("appView");
+      if (appView && !appView.classList.contains("hidden")) {
+        startZoneMonitor();
+      }
     });
-
-    return jsonResponse_({
-      ok: true,
-      logged: true,
-      telegramSent: tgResult.ok,
-      telegramError: tgResult.error || null
-    });
-  } catch (err) {
-    return jsonResponse_({
-      ok: false,
-      error: err && err.message ? err.message : String(err)
-    });
-  }
-}
-
-function getOrCreateAlertsSheet_() {
-  const ss = SPREADSHEET_ID
-    ? SpreadsheetApp.openById(SPREADSHEET_ID)
-    : SpreadsheetApp.getActiveSpreadsheet();
-
-  if (!ss) {
-    throw new Error("No spreadsheet found. Set SPREADSHEET_ID or bind this script to a Google Sheet.");
-  }
-
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-  }
-
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      "Timestamp",
-      "Status",
-      "Staff Name",
-      "User ID",
-      "Staff ID",
-      "Department",
-      "Floor",
-      "QR Point",
-      "Distance (m)",
-      "Radius (m)",
-      "GPS Accuracy (m)",
-      "Note"
-    ]);
-    sheet.setFrozenRows(1);
-  }
-
-  return sheet;
-}
-
-function sendTelegramAlert_(info) {
-  const props = PropertiesService.getScriptProperties();
-  const token = (props.getProperty("TELEGRAM_BOT_TOKEN") || "").trim();
-  const chatId = (props.getProperty("TELEGRAM_CHAT_ID") || "").trim();
-
-  if (!token || !chatId) {
-    return { ok: false, error: "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set in Script Properties." };
-  }
-
-  const formattedTime = Utilities.formatDate(
-    info.logTime instanceof Date ? info.logTime : new Date(),
-    Session.getScriptTimeZone() || "Asia/Phnom_Penh",
-    "yyyy-MM-dd HH:mm:ss"
-  );
-
-  const distPart = info.distanceMeters !== "" ? `${info.distanceMeters}m` : "N/A";
-  const radPart = info.radiusMeters !== "" ? `${info.radiusMeters}m` : "N/A";
-  const accPart = info.accuracyMeters !== "" ? `±${info.accuracyMeters}m` : "N/A";
-
-  const message = [
-    `🚨 *SPSCPV1 Standby Alert: ${escapeMarkdown_(info.status)}*`,
-    `• *Staff:* ${escapeMarkdown_(info.user)} (@${escapeMarkdown_(info.userId)} / ID: ${escapeMarkdown_(info.staffId)})`,
-    `• *Dept / Floor:* ${escapeMarkdown_(info.department)} — ${escapeMarkdown_(info.floor)} (${escapeMarkdown_(info.qrPoint)})`,
-    `• *Distance:* ${escapeMarkdown_(distPart)} / Radius ${escapeMarkdown_(radPart)} (GPS ${escapeMarkdown_(accPart)})`,
-    `• *Time:* ${escapeMarkdown_(formattedTime)}`,
-    info.note ? `• *Note:* ${escapeMarkdown_(info.note)}` : ""
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const url = `https://api.telegram.org/bot${token}/sendMessage`;
-  const resp = UrlFetchApp.fetch(url, {
-    method: "post",
-    contentType: "application/json",
-    payload: JSON.stringify({
-      chat_id: chatId,
-      text: message,
-      parse_mode: "Markdown"
-    }),
-    muteHttpExceptions: true
-  });
-
-  const code = resp.getResponseCode();
-  const bodyText = resp.getContentText();
-  if (code >= 200 && code < 300) {
-    return { ok: true };
-  }
-  return { ok: false, error: `Telegram HTTP ${code}: ${bodyText}` };
-}
-
-function escapeMarkdown_(str) {
-  return String(str).replace(/([_*`\[])/g, "\\$1");
-}
-
-function jsonResponse_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+  })();
+  </script>
+</body>
+</html>
