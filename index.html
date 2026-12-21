@@ -1621,6 +1621,8 @@
 
   <script>
   (() => {
+    const STAFF_SYNC_URL = "YOUR_WEB_APP_URL";
+
     const STORAGE_ZONE_KEY = "spscpv1_chumpou1_zone_v5";
     const STORAGE_FLOORS_KEY = "spscpv1_chumpou1_floors_v5";
     const STORAGE_STAFF_KEY = "spscpv1_chumpou1_staff_v5";
@@ -1946,6 +1948,51 @@
     const getAnalyticsData = () => loadJson(STORAGE_ANALYTICS_KEY, DEFAULT_ANALYTICS);
     const setAnalyticsData = (v) => saveJson(STORAGE_ANALYTICS_KEY, v);
 
+    function mergeStaffLists(localArr, cloudArr) {
+      const byUserId = new Map();
+      (Array.isArray(localArr) ? localArr : []).forEach((item) => {
+        if (item && item.userId) byUserId.set(String(item.userId).toLowerCase(), item);
+      });
+      (Array.isArray(cloudArr) ? cloudArr : []).forEach((item) => {
+        if (item && item.userId) {
+          const key = String(item.userId).toLowerCase();
+          const prev = byUserId.get(key) || {};
+          byUserId.set(key, { ...prev, ...item, userId: key, staffId: String(item.staffId || prev.staffId || "") });
+        }
+      });
+      return Array.from(byUserId.values());
+    }
+
+    async function syncStaffFromCloud() {
+      const localList = getStaffList();
+      if (!STAFF_SYNC_URL || STAFF_SYNC_URL.startsWith("YOUR_")) return localList;
+      try {
+        const res = await fetch(`${STAFF_SYNC_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (Array.isArray(data.staff) && data.staff.length > 0) {
+          const merged = mergeStaffLists(localList, data.staff);
+          setStaffList(merged);
+          return merged;
+        }
+      } catch (_) {}
+      return localList;
+    }
+
+    async function pushStaffToCloud(staffObj) {
+      if (!STAFF_SYNC_URL || STAFF_SYNC_URL.startsWith("YOUR_")) return false;
+      try {
+        await fetch(STAFF_SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ staff: staffObj })
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function computeStateSignature() {
       return [
         localStorage.getItem(STORAGE_FLOORS_KEY) || "",
@@ -1971,7 +2018,9 @@
     function startAutoSyncLoop() {
       if (autoSyncTimerId) clearInterval(autoSyncTimerId);
       lastSnapshotSignature = computeStateSignature();
-      autoSyncTimerId = setInterval(() => refreshAutoSyncSnapshot(false), AUTO_SYNC_INTERVAL_MS);
+      autoSyncTimerId = setInterval(() => {
+        syncStaffFromCloud().then(() => refreshAutoSyncSnapshot(false));
+      }, Math.max(AUTO_SYNC_INTERVAL_MS, 5000));
     }
 
     window.addEventListener("storage", (ev) => {
@@ -2255,19 +2304,27 @@
       document.getElementById("sharedQrScannerCard")?.classList.toggle("hidden", !currentUser);
     }
 
-    function login() {
+    async function login() {
       const idInput = (document.getElementById("loginUsername")?.value || "").trim().toLowerCase();
       const pwInput = (document.getElementById("loginPassword")?.value || "").trim();
       const errEl = document.getElementById("loginErrorMsg");
+      const btn = document.getElementById("loginSubmitBtn");
       if (errEl) errEl.textContent = "";
+      if (!idInput) {
+        if (errEl) errEl.textContent = "Please enter User ID or Staff ID";
+        return;
+      }
 
-      const list = getStaffList();
-      const found = list.find((u) => u.userId.toLowerCase() === idInput || String(u.staffId) === idInput);
+      if (btn) btn.disabled = true;
+      const list = await syncStaffFromCloud();
+      if (btn) btn.disabled = false;
+
+      const found = list.find((u) => String(u.userId || "").toLowerCase() === idInput || String(u.staffId || "").toLowerCase() === idInput);
       if (!found) {
         if (errEl) errEl.textContent = "Account not found • រកមិនឃើញគណនី";
         return;
       }
-      if (found.password && found.password !== pwInput) {
+      if (found.password && String(found.password) !== pwInput) {
         if (errEl) errEl.textContent = "Incorrect password • ពាក្យសម្ងាត់មិនត្រឹមត្រូវ";
         return;
       }
@@ -2280,7 +2337,7 @@
       const initials = (currentUser.fullName || "SP").split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
       document.getElementById("userInitialsCircle").textContent = initials;
       document.getElementById("hdrUserName").textContent = `${currentUser.fullName} (${currentUser.department})`;
-      document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : "SUPERVISOR";
+      document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : (currentUser.role === "BOSS" ? "SUPERVISOR" : "STAFF");
 
       applyRoleLockdown();
       openPage("overview");
@@ -2674,6 +2731,7 @@
       };
       list[idx] = updated;
       setStaffList(list);
+      pushStaffToCloud(updated);
 
       const roster = getRosterAssignments();
       Object.keys(roster).forEach((k) => {
@@ -2695,11 +2753,20 @@
     function setStaffPositionInline(userId, newPos) {
       const target = getStaffList().find((s) => s.userId === userId);
       if (!target || !canManageTargetStaff(target)) return;
-      setStaffList(getStaffList().map((s) => (s.userId === userId ? { ...s, position: newPos } : s)));
+      let updatedItem = null;
+      const nextList = getStaffList().map((s) => {
+        if (s.userId === userId) {
+          updatedItem = { ...s, position: newPos };
+          return updatedItem;
+        }
+        return s;
+      });
+      setStaffList(nextList);
+      if (updatedItem) pushStaffToCloud(updatedItem);
       renderAllViews();
     }
 
-    function handleAddStaff(ev) {
+    async function handleAddStaff(ev) {
       ev.preventDefault();
       if (!isAdmin() && !isBoss()) return;
       const khName = document.getElementById("stKhmerName").value.trim();
@@ -2713,15 +2780,25 @@
       const password = document.getElementById("stPassword").value.trim();
       const msg = document.getElementById("addStaffMsg");
       const list = getStaffList();
-      if (list.some((x) => x.userId.toLowerCase() === userId || String(x.staffId) === staffId)) {
+
+      if (list.some((x) => String(x.userId || "").toLowerCase() === userId || String(x.staffId || "") === staffId)) {
         if (msg) { msg.style.color = "#f87171"; msg.textContent = "Duplicate User ID or Staff ID."; }
         return;
       }
-      list.push({ userId, staffId, khName, fullName, position, role, department, floor, status: "STANDBY", password });
+
+      const newStaff = { userId, staffId, khName, fullName, position, role, department, floor, status: "STANDBY", password };
+      list.push(newStaff);
       setStaffList(list);
+      const synced = await pushStaffToCloud(newStaff);
+
       document.getElementById("addStaffForm").reset();
       syncDepartmentDropdowns();
-      if (msg) { msg.style.color = "#4ade80"; msg.textContent = `Added ${fullName} (${department} • ${position}).`; }
+      if (msg) {
+        msg.style.color = "#4ade80";
+        msg.textContent = synced
+          ? `Added & synced ${fullName} (${department} • ${position}) to cloud.`
+          : `Added ${fullName} (${department} • ${position}) locally.`;
+      }
       renderAllViews();
     }
 
@@ -3156,6 +3233,7 @@
         if (savedZone.floorAnchors) zoneRuntime.floorAnchors = savedZone.floorAnchors;
       }
       setLanguage(loadJson(STORAGE_LANG_KEY, "km"));
+      syncStaffFromCloud();
     });
   })();
   </script>
