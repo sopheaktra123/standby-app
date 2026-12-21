@@ -12,6 +12,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDKs (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <style>
     :root {
       --navy-abyss: #050b18;
@@ -912,7 +917,7 @@
         </div>
         <div class="brand-titles">
           <div id="hdrBrandKm" class="km-name">សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១ • ប្រព័ន្ធគ្រប់គ្រងការយាម</div>
-          <div id="hdrBrandEn" class="en-name">Sovannaphumi School Chumpou Voan 1 • Duty Roster &amp; Standby</div>
+          <div id="hdrBrandEn" class="en-name">Sovannaphumi School ChumpouVorn 1 • Duty Roster &amp; Standby</div>
         </div>
       </div>
 
@@ -1011,7 +1016,7 @@
               <span class="small" style="color:var(--gold-bright); font-weight:700;">ទំព័រកំពុងបើក • ACTIVE PAGE:</span>
               <strong id="activePageTitleBadge" style="font-size:15px; color:#f8fafc; margin-left:6px;">ទំព័រសង្ខេប &amp; ស្ថិតិ • Overview</strong>
             </div>
-            <span id="autoSyncBadge" class="auto-sync-pill">● Auto-Sync ON</span>
+            <span id="autoSyncBadge" class="auto-sync-pill">● Firebase Sync ON</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn-outline-pill" onclick="openPage('overview')">Overview</button>
@@ -1623,7 +1628,27 @@
 
   <script>
   (() => {
-    const STAFF_SYNC_URL = "YOUR_WEB_APP_URL";
+    // Replace with your Firebase Console > Project settings > Your apps config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let db = null;
+    try {
+      if (typeof firebase !== "undefined" && firebaseConfig.projectId && !firebaseConfig.projectId.startsWith("YOUR_")) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+      }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
 
     const STORAGE_ZONE_KEY = "spscpv1_chumpou1_zone_v5";
     const STORAGE_FLOORS_KEY = "spscpv1_chumpou1_floors_v5";
@@ -1634,7 +1659,7 @@
     const STORAGE_ANALYTICS_KEY = "spscpv1_chumpou1_analytics_v5";
     const STORAGE_LANG_KEY = "spscpv1_chumpou1_lang_v5";
     const CHECK_INTERVAL_MS = 60 * 1000;
-    const AUTO_SYNC_INTERVAL_MS = 2500;
+    const AUTO_SYNC_INTERVAL_MS = 4000;
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const DEPARTMENTS = ["Admin", "KGE", "GEP", "Operation"];
 
@@ -1981,30 +2006,74 @@
 
     async function syncStaffFromCloud() {
       const localList = getStaffList();
-      if (!STAFF_SYNC_URL || STAFF_SYNC_URL.startsWith("YOUR_")) return localList;
+      if (!db) return localList;
       try {
-        const res = await fetch(`${STAFF_SYNC_URL}?t=${Date.now()}`, { cache: "no-store" });
-        const data = await res.json();
-        if (Array.isArray(data.staff) && data.staff.length > 0) {
-          const merged = mergeStaffLists(localList, data.staff);
+        const snap = await db.collection("staff").get();
+        const cloudList = snap.docs.map((doc) => {
+          const d = doc.data() || {};
+          return {
+            ...d,
+            userId: normalizeIdValue(d.userId || doc.id),
+            staffId: String(d.staffId ?? "").replace(/^'+/, "").trim(),
+            password: String(d.password ?? "").replace(/^'+/, "").trim()
+          };
+        });
+        if (cloudList.length > 0) {
+          const merged = mergeStaffLists(localList, cloudList);
           setStaffList(merged);
           return merged;
         }
-      } catch (_) {}
+      } catch (err) {
+        console.error("Firestore staff sync error:", err);
+      }
       return localList;
     }
 
     async function pushStaffToCloud(staffObj) {
-      if (!STAFF_SYNC_URL || STAFF_SYNC_URL.startsWith("YOUR_")) return false;
+      if (!db || !staffObj) return false;
       try {
-        await fetch(STAFF_SYNC_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ staff: staffObj })
-        });
+        const docId = normalizeIdValue(staffObj.userId || staffObj.staffId);
+        if (!docId) return false;
+        await db.collection("staff").doc(docId).set({
+          ...staffObj,
+          userId: docId,
+          staffId: String(staffObj.staffId ?? "").replace(/^'+/, "").trim(),
+          password: String(staffObj.password ?? "").replace(/^'+/, "").trim()
+        }, { merge: true });
         return true;
-      } catch (_) {
+      } catch (err) {
+        console.error("Firestore staff save error:", err);
+        return false;
+      }
+    }
+
+    async function syncRosterFromCloud() {
+      const localRoster = getRosterAssignments();
+      if (!db) return localRoster;
+      try {
+        const doc = await db.collection("roster").doc("weekly_mon_sat").get();
+        if (doc.exists && doc.data()?.assignments) {
+          const cloudRoster = doc.data().assignments;
+          try { localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(cloudRoster)); } catch (_) {}
+          return cloudRoster;
+        }
+      } catch (err) {
+        console.error("Firestore roster sync error:", err);
+      }
+      return localRoster;
+    }
+
+    async function pushRosterToCloud(assignmentsObj) {
+      if (!db) return false;
+      try {
+        await db.collection("roster").doc("weekly_mon_sat").set({
+          days: DAYS,
+          assignments: assignmentsObj,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Firestore roster save error:", err);
         return false;
       }
     }
@@ -2035,8 +2104,8 @@
       if (autoSyncTimerId) clearInterval(autoSyncTimerId);
       lastSnapshotSignature = computeStateSignature();
       autoSyncTimerId = setInterval(() => {
-        syncStaffFromCloud().then(() => refreshAutoSyncSnapshot(false));
-      }, Math.max(AUTO_SYNC_INTERVAL_MS, 5000));
+        Promise.all([syncStaffFromCloud(), syncRosterFromCloud()]).then(() => refreshAutoSyncSnapshot(false));
+      }, AUTO_SYNC_INTERVAL_MS);
     }
 
     window.addEventListener("storage", (ev) => {
@@ -2353,6 +2422,7 @@
       }
 
       currentUser = { ...found, role: normalizeRole(found.role) };
+      await syncRosterFromCloud();
       document.getElementById("loginView")?.classList.add("hidden");
       document.getElementById("appView")?.classList.remove("hidden");
       document.getElementById("loggedUserBar")?.classList.remove("hidden");
@@ -2763,6 +2833,7 @@
         }
       });
       setRosterAssignments(roster);
+      pushRosterToCloud(roster);
 
       if (currentUser && currentUser.userId === origId) {
         currentUser = { ...updated };
@@ -2819,7 +2890,7 @@
       if (msg) {
         msg.style.color = "#4ade80";
         msg.textContent = synced
-          ? `Added & synced ${fullName} (${department} • ${position}) to cloud.`
+          ? `Added & synced ${fullName} (${department} • ${position}) to Firebase.`
           : `Added ${fullName} (${department} • ${position}) locally.`;
       }
       renderAllViews();
@@ -2828,6 +2899,7 @@
     function deleteStaffRow(userId) {
       if (!isAdmin() || userId === "pheaktra") return;
       setStaffList(getStaffList().filter((s) => s.userId !== userId));
+      if (db) db.collection("staff").doc(normalizeIdValue(userId)).delete().catch(() => {});
       renderAllViews();
     }
 
@@ -2948,6 +3020,7 @@
           noShow: st.status === "LEFT_ZONE"
         });
         setRosterAssignments(assignments);
+        pushRosterToCloud(assignments);
         renderWeeklyRoster();
       } catch (_) {}
     }
@@ -2973,6 +3046,7 @@
       }
       assignments[key].splice(idx, 1);
       setRosterAssignments(assignments);
+      pushRosterToCloud(assignments);
       renderWeeklyRoster();
     }
 
@@ -2994,6 +3068,7 @@
         noShow: false
       });
       setRosterAssignments(assignments);
+      pushRosterToCloud(assignments);
       renderWeeklyRoster();
     }
 
@@ -3025,6 +3100,7 @@
         });
       });
       setRosterAssignments(assignments);
+      pushRosterToCloud(assignments);
       closeBatchAssignModal();
       renderWeeklyRoster();
     }
@@ -3257,6 +3333,7 @@
       }
       setLanguage(loadJson(STORAGE_LANG_KEY, "km"));
       syncStaffFromCloud();
+      syncRosterFromCloud();
     });
   })();
   </script>
