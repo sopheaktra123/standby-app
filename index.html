@@ -194,8 +194,8 @@
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.8);
       border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.13);
       transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
     }
@@ -229,15 +229,15 @@
     .search-row button { margin-top: 0; }
 
     .qr-coord-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 12px; margin-top: 10px; }
-    h1, h2, h3 { margin: 0 0 10px; }
-    h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    h2 { font-size: 16px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
     h3 { font-size: 14px; font-weight: 800; color: var(--navy-800); margin-top: 4px; }
-    label { display: block; margin-top: 10px; font-weight: 700; font-size: 13px; color: var(--slate-700); }
+    label { display: block; margin-top: 8px; font-weight: 700; font-size: 12px; color: var(--slate-700); }
 
     input, select {
       width: 100%;
-      padding: 10px 12px;
-      margin-top: 6px;
+      padding: 9px 11px;
+      margin-top: 5px;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
       font-size: 14px;
@@ -253,9 +253,9 @@
       font-weight: 700;
       cursor: pointer;
       color: #fff;
-      margin-top: 12px;
+      margin-top: 10px;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 13px;
       font-size: 14px;
       display: inline-flex;
       align-items: center;
@@ -274,7 +274,7 @@
     .btn-warn { background: linear-gradient(135deg, #f59e0b, var(--amber)); }
     .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; margin: 0; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .btn-row button { margin-top: 6px; }
+    .btn-row button { margin-top: 4px; }
 
     .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .role-main { background: #fef3c7; color: #92400e; }
@@ -283,7 +283,7 @@
     .dept-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #1e293b; }
     .id-chip { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-    .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 13px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; animation: alertShake 0.45s var(--ease-out); }
+    .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 10px 12px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; font-weight: 700; line-height: 1.35; animation: alertShake 0.45s var(--ease-out); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 
     .floor-box {
@@ -354,11 +354,11 @@
       animation: fadeSlideUp 0.28s var(--ease-out) both;
     }
 
-    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--slate-200); font-size: 13px; gap: 8px; flex-wrap: wrap; }
     .user-row:last-child { border-bottom: none; }
     .badge-ok { color: var(--ok); font-weight: 700; }
     .badge-alert { color: var(--alert); font-weight: 700; }
-    .small { font-size: 12px; color: var(--slate-500); margin-top: 6px; }
+    .small { font-size: 12px; color: var(--slate-500); margin-top: 4px; line-height: 1.35; }
     .hidden { display: none !important; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -371,7 +371,7 @@
     .qr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; text-align: center; }
     .qr-subcard { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; }
     .qr-img { width: 112px; height: 112px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; margin: 6px auto; display: block; }
-    .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 12px; margin-bottom: 10px; line-height: 1.4; }
 
     @media print {
       body { background: #ffffff !important; padding: 0 !important; animation: none !important; }
@@ -426,7 +426,7 @@
             <input id="rememberMe" type="checkbox" checked />
             <span>Remember me</span>
           </label>
-          <span class="help-link" onclick="alert('Enter your assigned User ID or Staff ID and password to access SPSCPV1.')">Need help?</span>
+          <span class="help-link" onclick="alert('Use your assigned User ID or Staff ID and password.')">Need help?</span>
         </div>
 
         <div id="loginError" class="small" style="color:#b91c1c; font-weight:700; text-align:center;"></div>
@@ -511,7 +511,7 @@
           <span class="dept-pill" id="deptCountGEP">GEP: 0</span>
           <span class="dept-pill" id="deptCountOPERATION">OPERATION: 0</span>
           <span class="dept-pill" id="deptCountADMIN">ADMIN: 0</span>
-          <span id="cloudSyncBadge" class="sync-pill local-only">Sync: Connecting Firestore...</span>
+          <span id="cloudSyncBadge" class="sync-pill local-only">Sync: Connecting...</span>
         </div>
       </div>
 
@@ -552,13 +552,13 @@
         </h2>
 
         <div id="adminAllStatusBox" class="profile-box hidden">
-          <strong>All Users Standby (Stay) vs. Left Zone</strong>
-          <div id="adminAllStatusList" style="margin-top:8px;"></div>
+          <strong>All Users Status</strong>
+          <div id="adminAllStatusList" style="margin-top:6px;"></div>
         </div>
 
         <div id="activeAlertsBox" class="profile-box hidden">
-          <strong style="color:#991b1b;">Active Zone-Exit Alerts</strong>
-          <div id="activeAlertsList" style="margin-top:8px;"></div>
+          <strong style="color:#991b1b;">Active Alerts</strong>
+          <div id="activeAlertsList" style="margin-top:6px;"></div>
         </div>
 
         <div id="floorBoardGrid" class="grid"></div>
@@ -568,45 +568,19 @@
             <strong id="floorDetailTitle" style="font-size:15px; color:#0d2b4e;">Floor Details</strong>
             <button type="button" class="btn-dark btn-sm" onclick="closeFloorDetail()">Close</button>
           </div>
-          <div id="floorDetailList" style="margin-top:10px;"></div>
+          <div id="floorDetailList" style="margin-top:8px;"></div>
         </div>
       </div>
 
       <!-- COORDINATOR DEPARTMENT FOLDER -->
       <div id="coordFolderSection" class="card hidden">
         <h2 id="coordFolderHeading">Department Coordinator Folder</h2>
-        <div id="coordFolderDesc" class="small" style="margin-top:0;">
-          View standby and leave-zone status for staff in your department only (read-only).
-        </div>
-        <div id="coordStaffList" style="margin-top:12px;"></div>
+        <div id="coordFolderDesc" class="small" style="margin-top:0;">Dept staff status (read-only).</div>
+        <div id="coordStaffList" style="margin-top:10px;"></div>
       </div>
 
       <!-- ADMIN & ZONE CONTROL (ADMIN ONLY) -->
       <div id="usersSection" class="card hidden">
-        <h2>Admin Account Working Date, Working Time &amp; Day Off</h2>
-        <div class="qr-coord-box">
-          <div class="coord-row">
-            <div>
-              <label>Admin Working Date</label>
-              <input id="adminWorkDate" type="date" />
-            </div>
-            <div>
-              <label>Admin Working Time</label>
-              <input id="adminWorkTime" type="text" placeholder="e.g. 07:30 - 17:00" />
-            </div>
-            <div>
-              <label>Admin Day Off</label>
-              <input id="adminDayOff" type="text" placeholder="e.g. Sunday" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn-standby btn-sm" onclick="saveAdminSchedule()">Save Admin Schedule</button>
-          </div>
-          <div id="adminScheduleSummary" class="small"></div>
-        </div>
-
-        <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
-
         <h2>Building Standby Zone, Width &amp; Height</h2>
         <div class="coord-row">
           <div>
@@ -638,10 +612,10 @@
         </div>
         <div class="btn-row">
           <button type="button" class="btn-primary btn-sm" onclick="useCurrentGpsAsZone()">Use Current GPS</button>
-          <button type="button" class="btn-standby btn-sm" onclick="saveZoneConfig()">Save Zone to Firestore</button>
+          <button type="button" class="btn-standby btn-sm" onclick="saveZoneAndQrConfig()">Save Zone &amp; QR Coordinates</button>
         </div>
 
-        <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
+        <hr style="margin:16px 0; border:none; border-top:1px solid var(--slate-200);" />
 
         <h2>Per-Floor QR A &amp; QR B GPS Coordinates</h2>
         <label>Select Floor to Configure QR A &amp; QR B</label>
@@ -689,15 +663,15 @@
         </div>
 
         <div class="btn-row">
-          <button type="button" class="btn-standby btn-sm" onclick="saveFloorQrCoords()">Save QR A &amp; B Coordinates</button>
+          <button type="button" class="btn-standby btn-sm" onclick="saveZoneAndQrConfig()">Save Zone &amp; QR Coordinates</button>
         </div>
-        <div id="allFloorsQrSummary" class="small" style="margin-top:10px;"></div>
+        <div id="allFloorsQrSummary" class="small" style="margin-top:8px;"></div>
 
-        <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
+        <hr style="margin:16px 0; border:none; border-top:1px solid var(--slate-200);" />
 
-        <h2>Search User ID / Staff ID &amp; Edit Anything (app_users)</h2>
+        <h2>Search User ID / Staff ID &amp; Edit Worker Schedule (Admin Only)</h2>
         <div class="search-row">
-          <input id="searchUserIdInput" type="text" placeholder="Search by User ID (e.g. pheaktra) or Staff ID (e.g. 123 / 168)" onkeydown="if(event.key==='Enter') searchUserById();" />
+          <input id="searchUserIdInput" type="text" placeholder="Search User ID (e.g. pheaktra) or Staff ID (e.g. 169)" onkeydown="if(event.key==='Enter') searchUserById();" />
           <button type="button" class="btn-primary" onclick="searchUserById()">Search</button>
           <button type="button" class="btn-dark" onclick="clearUserSearch()">Clear</button>
         </div>
@@ -705,25 +679,25 @@
 
         <div class="coord-row">
           <div>
-            <label>User ID / Doc ID (Username)</label>
-            <input id="newUsername" type="text" placeholder="e.g. pheaktra or 123" />
+            <label>User ID / Doc ID</label>
+            <input id="newUsername" type="text" placeholder="e.g. pheaktra or 169" />
           </div>
           <div>
             <label>Numeric Staff ID</label>
-            <input id="newStaffId" type="text" placeholder="e.g. 123" />
+            <input id="newStaffId" type="text" placeholder="e.g. 169" />
           </div>
           <div>
             <label>Full Name</label>
-            <input id="newFullName" type="text" placeholder="e.g. Say Sopheaktra" />
+            <input id="newFullName" type="text" placeholder="Full Name" />
           </div>
         </div>
         <div class="coord-row">
           <div>
             <label>Role</label>
             <select id="newRole">
-              <option value="STAFF">STAFF (Profile Only)</option>
-              <option value="COORDINATOR">COORDINATOR (Dept View Only)</option>
-              <option value="ADMIN">ADMIN (Full Control)</option>
+              <option value="STAFF">STAFF</option>
+              <option value="COORDINATOR">COORDINATOR</option>
+              <option value="ADMIN">ADMIN</option>
             </select>
           </div>
           <div>
@@ -747,13 +721,23 @@
             </select>
           </div>
           <div>
-            <label>Password / Reset Password</label>
+            <label>Password</label>
             <input id="newPassword" type="text" placeholder="Set or reset password" />
+          </div>
+        </div>
+        <div class="coord-row">
+          <div>
+            <label>Worker Work Date (Admin Only)</label>
+            <input id="workerWorkDate" type="date" />
+          </div>
+          <div>
+            <label>Worker Work Time (Admin Only)</label>
+            <input id="workerWorkTime" type="text" placeholder="e.g. 07:30 - 17:00" />
           </div>
         </div>
         <button type="button" class="btn-dark" onclick="addOrUpdateUser()">Save Changes / Add User</button>
 
-        <div id="staffAccountsList" style="margin-top:14px;"></div>
+        <div id="staffAccountsList" style="margin-top:12px;"></div>
       </div>
 
       <!-- QR FLOOR LINKS (2 PER FLOOR) -->
@@ -762,7 +746,7 @@
           <h2>Floor Check-In QR Codes (2 QR per Floor, G – 5)</h2>
           <button type="button" class="btn-dark btn-sm" onclick="window.print()">Print QR Sheet</button>
         </div>
-        <div class="small" style="margin-top:0;">Each QR link checks distance against that floor's saved QR A or QR B GPS coordinates.</div>
+        <div class="small" style="margin-top:0;">Checks distance against saved QR A or QR B GPS coordinates.</div>
         <div id="qrCardsGrid" class="qr-floor-grid"></div>
       </div>
 
@@ -782,7 +766,7 @@
             </select>
           </div>
           <div>
-            <label>Scanned / Selected QR Point</label>
+            <label>QR Point</label>
             <select id="checkinQrPoint" onchange="updateActiveQrTargetPreview()">
               <option value="A">QR Point A</option>
               <option value="B">QR Point B</option>
@@ -797,9 +781,9 @@
           <button id="btnTestLeave7m" type="button" class="btn-warn" onclick="testSimulateLeaveZone(7)">Test Leave Zone (+7m)</button>
         </div>
 
-        <div id="gpsLiveStatus" class="profile-box" style="margin-top:14px;">
-          <div><strong>GPS Status:</strong> <span id="gpsStateText">Idle</span></div>
-          <div class="small" id="gpsDetailText">Press "Start Live GPS Standby" to track your distance from the selected QR point.</div>
+        <div id="gpsLiveStatus" class="profile-box" style="margin-top:12px;">
+          <div><strong>GPS:</strong> <span id="gpsStateText">Idle</span></div>
+          <div class="small" id="gpsDetailText">Start Live GPS to track distance.</div>
         </div>
       </div>
 
@@ -842,10 +826,9 @@
       floorHeightM: 5,
       qrCountPerFloor: 2
     };
-    const DEFAULT_ADMIN_SCHEDULE = {
+    const DEFAULT_SCHEDULE = {
       workDate: "2026-12-21",
-      workTime: "07:30 - 17:00",
-      dayOff: "Sunday"
+      workTime: "07:30 - 17:00"
     };
 
     const QRGenerator = (() => {
@@ -1064,6 +1047,8 @@
         dept: "ADMIN",
         floor: "1",
         qrPoint: "A",
+        workDate: DEFAULT_SCHEDULE.workDate,
+        workTime: DEFAULT_SCHEDULE.workTime,
         status: "STANDBY",
         distanceM: 0,
         updatedAt: ""
@@ -1075,7 +1060,6 @@
 
     let appState = {
       zone: { ...DEFAULT_ZONE },
-      adminSchedule: { ...DEFAULT_ADMIN_SCHEDULE },
       qrPoints: buildDefaultQrPoints(DEFAULT_ZONE),
       users: { ...DEFAULT_USERS },
       alerts: {}
@@ -1094,10 +1078,10 @@
       const badge = document.getElementById("cloudSyncBadge");
       if (!badge) return;
       if (firestoreConnected) {
-        badge.textContent = customLabel || "Sync: Firestore Live";
+        badge.textContent = customLabel || "Sync: Live";
         badge.classList.remove("local-only");
       } else {
-        badge.textContent = customLabel || "Sync: Local Backup";
+        badge.textContent = customLabel || "Sync: Local";
         badge.classList.add("local-only");
       }
     }
@@ -1113,6 +1097,8 @@
       const qrPoint = ["A", "B"].includes(String(d.qrPoint || d.qr || "A").toUpperCase())
         ? String(d.qrPoint || d.qr || "A").toUpperCase()
         : "A";
+      const workDate = String(d.workDate || d.work_date || DEFAULT_SCHEDULE.workDate).trim();
+      const workTime = String(d.workTime || d.work_time || DEFAULT_SCHEDULE.workTime).trim();
       const status = role === "ADMIN" ? "STANDBY" : (d.status || "STANDBY");
       const distanceM = role === "ADMIN" ? 0 : (Number(d.distanceM ?? d.distance ?? 0) || 0);
       const password = String(d.password || (isForcedAdminUser(key, staffId) ? "1234" : ""));
@@ -1128,6 +1114,8 @@
         dept,
         floor,
         qrPoint,
+        workDate,
+        workTime,
         status,
         distanceM,
         updatedAt
@@ -1138,7 +1126,6 @@
       if (!data || typeof data !== "object") return;
       if (docId === DOC_CONFIG) {
         if (data.zone) appState.zone = { ...DEFAULT_ZONE, ...data.zone };
-        if (data.adminSchedule) appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...data.adminSchedule };
         if (data.qrPoints) appState.qrPoints = normalizeQrPoints(data.qrPoints);
       } else if (docId === DOC_ALERTS) {
         appState.alerts = (data.alerts && typeof data.alerts === "object") ? data.alerts : data;
@@ -1150,6 +1137,8 @@
             ...appState.users[key],
             floor: FLOORS.includes(String(data.floor || "")) ? String(data.floor) : appState.users[key].floor,
             qrPoint: data.qrPoint || appState.users[key].qrPoint || "A",
+            workDate: data.workDate || appState.users[key].workDate || DEFAULT_SCHEDULE.workDate,
+            workTime: data.workTime || appState.users[key].workTime || DEFAULT_SCHEDULE.workTime,
             status: isAdm ? "STANDBY" : (data.status || appState.users[key].status || "STANDBY"),
             distanceM: isAdm ? 0 : (Number(data.distanceM ?? appState.users[key].distanceM ?? 0) || 0),
             updatedAt: data.updatedAt || appState.users[key].updatedAt || ""
@@ -1199,9 +1188,9 @@
         refreshCurrentUserFromStore();
         saveLocalBackup();
         renderAll();
-        setSyncBadge(true, "Sync: Firestore Live");
+        setSyncBadge(true, "Sync: Live");
       } catch (err) {
-        setSyncBadge(false, "Sync: Local Backup");
+        setSyncBadge(false, "Sync: Local");
       }
     };
 
@@ -1238,7 +1227,7 @@
       const q = document.getElementById("checkinQrPoint")?.value || "A";
       const pt = getTargetCoords(f, q);
       infoEl.textContent =
-        `Target: Floor ${pt.floor} • QR ${pt.qr} (${pt.lat}, ${pt.lng}) • Limit: ${appState.zone.maxMeters}m • Floor Size: ${appState.zone.floorWidthM}m × ${appState.zone.floorHeightM}m`;
+        `F${pt.floor} • QR ${pt.qr} (${pt.lat}, ${pt.lng}) • Limit ${appState.zone.maxMeters}m`;
     }
 
     function loadLocalBackup() {
@@ -1247,7 +1236,6 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.zone) appState.zone = { ...DEFAULT_ZONE, ...parsed.zone };
-          if (parsed.adminSchedule) appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...parsed.adminSchedule };
           appState.qrPoints = normalizeQrPoints(parsed.qrPoints);
           if (parsed.users && Object.keys(parsed.users).length) {
             const cleaned = {};
@@ -1306,36 +1294,10 @@
       saveLocalBackup();
       setDoc(doc(firestore, COL_STANDBY, DOC_CONFIG), {
         zone: appState.zone,
-        adminSchedule: appState.adminSchedule,
         qrPoints: appState.qrPoints
       }, { merge: true })
         .then(() => setSyncBadge(true))
         .catch(() => setSyncBadge(false));
-    }
-
-    function syncAdminScheduleToStore(sched) {
-      appState.adminSchedule = {
-        workDate: String(sched.workDate || DEFAULT_ADMIN_SCHEDULE.workDate).trim(),
-        workTime: String(sched.workTime || DEFAULT_ADMIN_SCHEDULE.workTime).trim(),
-        dayOff: String(sched.dayOff || DEFAULT_ADMIN_SCHEDULE.dayOff).trim()
-      };
-      syncConfigDocToFirestore();
-    }
-
-    function syncZoneToStore(newZone) {
-      appState.zone = {
-        lat: Number(newZone.lat),
-        lng: Number(newZone.lng),
-        maxMeters: Math.max(1, Number(newZone.maxMeters) || 7),
-        floorWidthM: Math.max(1, Number(newZone.floorWidthM) || 15),
-        floorHeightM: Math.max(1, Number(newZone.floorHeightM) || 5),
-        qrCountPerFloor: 2
-      };
-      syncConfigDocToFirestore();
-    }
-
-    function syncQrPointsToStore() {
-      syncConfigDocToFirestore();
     }
 
     function syncUserToStore(usernameKey, userObj) {
@@ -1351,6 +1313,8 @@
         staffId,
         role,
         dept,
+        workDate: String(userObj.workDate || DEFAULT_SCHEDULE.workDate).trim(),
+        workTime: String(userObj.workTime || DEFAULT_SCHEDULE.workTime).trim(),
         status: role === "ADMIN" ? "STANDBY" : (userObj.status || "STANDBY"),
         distanceM: role === "ADMIN" ? 0 : (Number(userObj.distanceM) || 0)
       };
@@ -1368,6 +1332,8 @@
         dept: cleanUser.dept,
         floor: cleanUser.floor || "G",
         qrPoint: cleanUser.qrPoint || "A",
+        workDate: cleanUser.workDate,
+        workTime: cleanUser.workTime,
         status: cleanUser.status,
         distanceM: cleanUser.distanceM,
         updatedAt: cleanUser.updatedAt || ""
@@ -1404,8 +1370,8 @@
 
       playAlertBeep();
       if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("SPSCPV1 Standby Zone Alert", {
-          body: `${alertEntry.fullName} (${alertEntry.dept}, Floor ${alertEntry.floor}) is ${alertEntry.distanceM}m outside the ${alertEntry.limitM}m limit.`
+        new Notification("SPSCPV1 Alert", {
+          body: `${alertEntry.fullName} • F${alertEntry.floor} QR ${alertEntry.qrPoint} • ${alertEntry.distanceM}m/${alertEntry.limitM}m`
         });
       }
 
@@ -1450,13 +1416,13 @@
       }
 
       document.getElementById("gpsStateText").innerHTML = isAdminUser
-        ? `<span class="badge-ok">ADMIN STANDBY (Unmonitored)</span>`
+        ? `<span class="badge-ok">ADMIN</span>`
         : leftZone
-          ? `<span class="badge-alert">LEFT ZONE (${dist}m &gt; ${limit}m)</span>`
-          : `<span class="badge-ok">IN STANDBY ZONE (${dist}m / ${limit}m)</span>`;
+          ? `<span class="badge-alert">LEFT (${dist}m &gt; ${limit}m)</span>`
+          : `<span class="badge-ok">STAY (${dist}m / ${limit}m)</span>`;
 
       document.getElementById("gpsDetailText").textContent =
-        `Floor ${target.floor} • QR ${target.qr} (${target.lat}, ${target.lng}) • Distance: ${dist}m • Updated: ${updatedUser.updatedAt}`;
+        `F${target.floor} QR ${target.qr} • ${dist}m • ${updatedUser.updatedAt}`;
 
       if (leftZone) {
         pushLeaveAlert(updatedUser, dist);
@@ -1466,6 +1432,9 @@
 
     window.startGpsWatch = function () {
       if (!currentUser) return;
+      const role = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
+      if (role === "COORDINATOR" || role === "STAFF") return;
+
       const chosenFloor = document.getElementById("checkinFloor").value;
       const chosenQr = document.getElementById("checkinQrPoint").value;
       syncUserToStore(currentUser.username, { ...currentUser, floor: chosenFloor, qrPoint: chosenQr });
@@ -1473,18 +1442,18 @@
       currentUser.qrPoint = chosenQr;
       updateActiveQrTargetPreview();
 
-      if (normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "ADMIN") {
+      if (role === "ADMIN") {
         evaluateDistanceAndUpdate(currentUser.username, Number(appState.zone.lat), Number(appState.zone.lng), 0);
         return;
       }
 
       if (!navigator.geolocation) {
-        document.getElementById("gpsStateText").innerHTML = `<span class="badge-alert">GPS Unavailable</span>`;
+        document.getElementById("gpsStateText").innerHTML = `<span class="badge-alert">No GPS</span>`;
         return;
       }
 
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-      document.getElementById("gpsStateText").textContent = "Watching live GPS...";
+      document.getElementById("gpsStateText").textContent = "Watching...";
 
       watchId = navigator.geolocation.watchPosition(
         pos => {
@@ -1494,7 +1463,7 @@
           evaluateDistanceAndUpdate(currentUser.username, latitude, longitude, dist);
         },
         err => {
-          document.getElementById("gpsStateText").innerHTML = `<span class="badge-alert">GPS Error: ${err.message}</span>`;
+          document.getElementById("gpsStateText").innerHTML = `<span class="badge-alert">${err.message}</span>`;
         },
         { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
       );
@@ -1509,7 +1478,10 @@
     };
 
     window.testSimulateLeaveZone = function (extraMeters = 7) {
-      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "ADMIN") return;
+      if (!currentUser) return;
+      const role = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
+      if (role === "ADMIN" || role === "COORDINATOR") return;
+
       const chosenFloor = document.getElementById("checkinFloor").value;
       const chosenQr = document.getElementById("checkinQrPoint").value;
       syncUserToStore(currentUser.username, { ...currentUser, floor: chosenFloor, qrPoint: chosenQr });
@@ -1529,17 +1501,6 @@
       );
     };
 
-    window.saveAdminSchedule = function () {
-      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
-      syncAdminScheduleToStore({
-        workDate: document.getElementById("adminWorkDate").value,
-        workTime: document.getElementById("adminWorkTime").value,
-        dayOff: document.getElementById("adminDayOff").value
-      });
-      renderAll();
-      alert("Admin working schedule saved!");
-    };
-
     window.useCurrentGpsAsZone = function () {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(pos => {
@@ -1548,17 +1509,33 @@
       });
     };
 
-    window.saveZoneConfig = function () {
+    window.saveZoneAndQrConfig = function () {
       if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
-      syncZoneToStore({
+      appState.zone = {
         lat: Number(document.getElementById("zoneLat").value),
         lng: Number(document.getElementById("zoneLng").value),
-        maxMeters: Number(document.getElementById("zoneRadius").value),
-        floorWidthM: Number(document.getElementById("floorWidth").value),
-        floorHeightM: Number(document.getElementById("floorHeight").value)
-      });
+        maxMeters: Math.max(1, Number(document.getElementById("zoneRadius").value) || 7),
+        floorWidthM: Math.max(1, Number(document.getElementById("floorWidth").value) || 15),
+        floorHeightM: Math.max(1, Number(document.getElementById("floorHeight").value) || 5),
+        qrCountPerFloor: 2
+      };
+
+      const f = document.getElementById("qrConfigFloor").value;
+      const aLat = Number(document.getElementById("qrALat").value);
+      const aLng = Number(document.getElementById("qrALng").value);
+      const bLat = Number(document.getElementById("qrBLat").value);
+      const bLng = Number(document.getElementById("qrBLng").value);
+
+      if (Number.isFinite(aLat) && Number.isFinite(aLng) && Number.isFinite(bLat) && Number.isFinite(bLng)) {
+        appState.qrPoints[f] = {
+          A: { lat: aLat, lng: aLng },
+          B: { lat: bLat, lng: bLng }
+        };
+      }
+
+      syncConfigDocToFirestore();
       renderAll();
-      alert("Zone saved to Firestore!");
+      alert("Saved.");
     };
 
     window.loadFloorQrInputs = function () {
@@ -1586,34 +1563,13 @@
       });
     };
 
-    window.saveFloorQrCoords = function () {
-      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
-      const f = document.getElementById("qrConfigFloor").value;
-      const aLat = Number(document.getElementById("qrALat").value);
-      const aLng = Number(document.getElementById("qrALng").value);
-      const bLat = Number(document.getElementById("qrBLat").value);
-      const bLng = Number(document.getElementById("qrBLng").value);
-
-      if (!Number.isFinite(aLat) || !Number.isFinite(aLng) || !Number.isFinite(bLat) || !Number.isFinite(bLng)) {
-        return alert("Please enter valid latitude and longitude for both QR A and QR B.");
-      }
-
-      appState.qrPoints[f] = {
-        A: { lat: aLat, lng: aLng },
-        B: { lat: bLat, lng: bLng }
-      };
-      syncQrPointsToStore();
-      renderAll();
-      alert(`Saved QR A and QR B coordinates for Floor ${f}!`);
-    };
-
     window.searchUserById = function () {
       if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       const q = (document.getElementById("searchUserIdInput").value || "").trim().toLowerCase();
       const fb = document.getElementById("searchUserFeedback");
       if (!q) {
         filteredUserKey = null;
-        fb.textContent = "Showing all users.";
+        fb.textContent = "All users.";
         renderAll();
         return;
       }
@@ -1629,7 +1585,7 @@
 
       if (!foundKey) {
         filteredUserKey = null;
-        fb.innerHTML = `<span class="badge-alert">No user found matching "${q}".</span>`;
+        fb.innerHTML = `<span class="badge-alert">Not found: "${q}"</span>`;
         renderAll();
         return;
       }
@@ -1637,7 +1593,7 @@
       filteredUserKey = foundKey;
       prefillUserForEdit(foundKey);
       const u = appState.users[foundKey];
-      fb.innerHTML = `<span class="badge-ok">Found ${u.fullName} (@${u.username} • ID: ${u.staffId || u.docId}) — fields loaded below.</span>`;
+      fb.innerHTML = `<span class="badge-ok">${u.fullName} (@${u.username} • ID ${u.staffId || u.docId})</span>`;
       renderAll();
     };
 
@@ -1650,7 +1606,7 @@
 
     window.addOrUpdateUser = function () {
       if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") {
-        return alert("Only ADMIN can add or update users.");
+        return alert("Admin only.");
       }
       const uname = (document.getElementById("newUsername").value || "").trim().toLowerCase();
       const staffId = (document.getElementById("newStaffId").value || "").trim();
@@ -1659,8 +1615,10 @@
       const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(document.getElementById("newDept").value, uname, staffId);
       const floor = document.getElementById("newFloor").value;
       const newPass = (document.getElementById("newPassword").value || "").trim();
+      const workDate = (document.getElementById("workerWorkDate").value || DEFAULT_SCHEDULE.workDate).trim();
+      const workTime = (document.getElementById("workerWorkTime").value || DEFAULT_SCHEDULE.workTime).trim();
 
-      if (!uname) return alert("Enter a User ID / Doc ID.");
+      if (!uname) return alert("Enter User ID.");
 
       const prev = appState.users[uname] || {};
       syncUserToStore(uname, {
@@ -1673,13 +1631,15 @@
         dept,
         floor,
         qrPoint: prev.qrPoint || "A",
+        workDate,
+        workTime,
         status: role === "ADMIN" ? "STANDBY" : (prev.status || "STANDBY"),
         distanceM: role === "ADMIN" ? 0 : (prev.distanceM || 0),
         updatedAt: prev.updatedAt || new Date().toLocaleTimeString()
       });
 
       document.getElementById("searchUserFeedback").innerHTML =
-        `<span class="badge-ok">Saved @${uname} (${role} • ${dept} • Floor ${floor}) in app_users.</span>`;
+        `<span class="badge-ok">Saved @${uname} • ${workDate} • ${workTime}</span>`;
       document.getElementById("newUsername").value = "";
       document.getElementById("newStaffId").value = "";
       document.getElementById("newFullName").value = "";
@@ -1693,7 +1653,7 @@
       if (!u) return;
       const inputPass = (document.getElementById("newPassword").value || "").trim() || "1234";
       syncUserToStore(unameKey, { ...u, password: inputPass });
-      alert(`Password for @${unameKey} reset to "${inputPass}".`);
+      alert(`Password reset: ${inputPass}`);
     };
 
     window.deleteUserAccount = function (unameKey) {
@@ -1701,7 +1661,7 @@
       const target = appState.users[unameKey];
       if (!target) return;
       if (unameKey === currentUser.username || isForcedAdminUser(unameKey, target.staffId)) {
-        return alert("You cannot delete your active ADMIN account.");
+        return alert("Cannot delete active ADMIN.");
       }
       if (filteredUserKey === unameKey) filteredUserKey = null;
       const docIdToDelete = target.docId || unameKey;
@@ -1726,6 +1686,8 @@
       document.getElementById("newDept").value = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept, u.username, u.staffId);
       document.getElementById("newFloor").value = u.floor || "1";
       document.getElementById("newPassword").value = "";
+      document.getElementById("workerWorkDate").value = u.workDate || DEFAULT_SCHEDULE.workDate;
+      document.getElementById("workerWorkTime").value = u.workTime || DEFAULT_SCHEDULE.workTime;
     };
 
     async function findUserForLogin(rawId) {
@@ -1773,7 +1735,7 @@
       const forcedAdmin = user && isForcedAdminUser(user.username, user.staffId);
       const expectedPass = String(user?.password || (forcedAdmin ? "1234" : ""));
       if (!user || pass !== expectedPass) {
-        errEl.textContent = "Invalid User ID / Staff ID or password.";
+        errEl.textContent = "Invalid ID or password.";
         return;
       }
 
@@ -1823,19 +1785,14 @@
       document.getElementById("headerDeptBadge").textContent = dept;
       document.getElementById("scopeLabel").textContent =
         role === "ADMIN"
-          ? `• Dept: ADMIN • Work: ${appState.adminSchedule.workDate} (${appState.adminSchedule.workTime}) • Day Off: ${appState.adminSchedule.dayOff}`
+          ? `• ADMIN`
           : role === "COORDINATOR"
-            ? `• Coordinator View: ${dept} Staff Standby / Leave Zone`
-            : `• Staff Profile View (${dept})`;
+            ? `• ${dept} Monitor`
+            : `• ${dept} • ${currentUser.workDate || DEFAULT_SCHEDULE.workDate} • ${currentUser.workTime || DEFAULT_SCHEDULE.workTime}`;
 
       document.getElementById("coordFolderTabLabel").textContent = `${dept} Staff`;
-      document.getElementById("coordFolderHeading").textContent = `${dept} Coordinator Folder`;
-      document.getElementById("coordFolderDesc").textContent =
-        `Showing standby and leave-zone status for ${dept} staff only.`;
-
-      document.getElementById("adminWorkDate").value = appState.adminSchedule.workDate;
-      document.getElementById("adminWorkTime").value = appState.adminSchedule.workTime;
-      document.getElementById("adminDayOff").value = appState.adminSchedule.dayOff;
+      document.getElementById("coordFolderHeading").textContent = `${dept} Staff`;
+      document.getElementById("coordFolderDesc").textContent = `${dept} staff status (read-only).`;
 
       document.getElementById("checkinFloor").value = currentUser.floor || "1";
       document.getElementById("checkinQrPoint").value = currentUser.qrPoint || "A";
@@ -1844,7 +1801,13 @@
       document.getElementById("zoneRadius").value = appState.zone.maxMeters;
       document.getElementById("floorWidth").value = appState.zone.floorWidthM;
       document.getElementById("floorHeight").value = appState.zone.floorHeightM;
-      document.getElementById("btnTestLeave7m").classList.toggle("hidden", role === "ADMIN");
+
+      if (!document.getElementById("workerWorkDate").value) {
+        document.getElementById("workerWorkDate").value = currentUser.workDate || DEFAULT_SCHEDULE.workDate;
+      }
+      if (!document.getElementById("workerWorkTime").value) {
+        document.getElementById("workerWorkTime").value = currentUser.workTime || DEFAULT_SCHEDULE.workTime;
+      }
 
       loadFloorQrInputs();
       updateActiveQrTargetPreview();
@@ -1857,7 +1820,7 @@
       document.getElementById("tabCoordFolder").classList.toggle("hidden", !isCoord);
       document.getElementById("tabUsers").classList.toggle("hidden", !isAdmin);
       document.getElementById("tabQr").classList.toggle("hidden", isStaff);
-      document.getElementById("tabCheckin").classList.toggle("hidden", isStaff);
+      document.getElementById("tabCheckin").classList.toggle("hidden", !isAdmin);
       document.getElementById("tabProfile").classList.remove("hidden");
 
       if (isStaff) {
@@ -1871,10 +1834,10 @@
     }
 
     window.switchTab = function (tabName) {
-      if (currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "STAFF") {
-        tabName = "profile";
-      }
-      if (currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "COORDINATOR" && tabName === "users") {
+      if (!currentUser) return;
+      const role = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
+      if (role === "STAFF") tabName = "profile";
+      if (role === "COORDINATOR" && (tabName === "users" || tabName === "checkin")) {
         tabName = "coordFolder";
       }
       const map = {
@@ -1941,10 +1904,7 @@
       animatedFloor = floorCode;
       const panel = document.getElementById("floorDetailPanel");
       panel.classList.remove("hidden");
-      const ptA = getTargetCoords(floorCode, "A");
-      const ptB = getTargetCoords(floorCode, "B");
-      document.getElementById("floorDetailTitle").textContent =
-        `Floor ${floorCode} • W: ${appState.zone.floorWidthM}m × H: ${appState.zone.floorHeightM}m • A:(${ptA.lat},${ptA.lng}) B:(${ptB.lat},${ptB.lng})`;
+      document.getElementById("floorDetailTitle").textContent = `Floor ${floorCode}`;
 
       const list = getVisibleStaffForCurrentUser().filter(u => String(u.floor) === String(floorCode));
       document.getElementById("floorDetailList").innerHTML = list.length
@@ -1953,10 +1913,10 @@
           return `
             <div class="user-row">
               <div>
-                <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId || u.docId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
-                <div class="small">Distance: ${u.distanceM || 0}m • Updated: ${u.updatedAt || "—"}</div>
+                <strong>${u.fullName}</strong> <span class="id-chip">ID ${u.staffId || u.docId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
+                <div class="small">${u.distanceM || 0}m • ${u.workDate || DEFAULT_SCHEDULE.workDate} • ${u.workTime || DEFAULT_SCHEDULE.workTime}</div>
               </div>
-              <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span>
+              <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT" : "STAY"}</span>
             </div>
           `;
         }).join("")
@@ -2013,7 +1973,7 @@
         return `
           <div class="qr-floor-card">
             <strong>${label}</strong>
-            <div class="small" style="margin-top:2px;">W: ${appState.zone.floorWidthM}m • H: ${appState.zone.floorHeightM}m • Limit: ${appState.zone.maxMeters}m</div>
+            <div class="small" style="margin-top:2px;">Limit ${appState.zone.maxMeters}m</div>
             <div class="qr-pair">${pairHtml.join("")}</div>
           </div>
         `;
@@ -2040,14 +2000,11 @@
       document.getElementById("deptCountOPERATION").textContent = `OPERATION: ${allUsersArr.filter(u => normalizeRole(u.role, u.username, u.staffId) !== "ADMIN" && normalizeDept(u.dept, u.username, u.staffId) === "OPERATION").length}`;
       document.getElementById("deptCountADMIN").textContent = `ADMIN: ${allUsersArr.filter(u => normalizeRole(u.role, u.username, u.staffId) === "ADMIN" || normalizeDept(u.dept, u.username, u.staffId) === "ADMIN").length}`;
 
-      document.getElementById("adminScheduleSummary").textContent =
-        `Saved Admin Schedule — Date: ${appState.adminSchedule.workDate} • Time: ${appState.adminSchedule.workTime} • Day Off: ${appState.adminSchedule.dayOff}`;
-
       document.getElementById("allFloorsQrSummary").innerHTML = FLOORS.map(f => {
         const a = getTargetCoords(f, "A");
         const b = getTargetCoords(f, "B");
-        return `<strong>Floor ${f}:</strong> A(${a.lat}, ${a.lng}) • B(${b.lat}, ${b.lng})`;
-      }).join(" &nbsp;|&nbsp; ");
+        return `<strong>F${f}:</strong> A(${a.lat},${a.lng}) B(${b.lat},${b.lng})`;
+      }).join(" • ");
 
       const adminAllBox = document.getElementById("adminAllStatusBox");
       if (isAdmin) {
@@ -2057,10 +2014,10 @@
           return `
             <div class="user-row">
               <div>
-                <strong>${u.fullName}</strong> <span class="id-chip">@${u.username}</span> <span class="id-chip">ID: ${u.staffId || u.docId}</span> <span class="dept-badge">${u.dept}</span>
-                <div class="small">Floor ${u.floor} • QR ${u.qrPoint || "A"} • Distance: ${u.role === "ADMIN" ? "0m (Admin)" : ((u.distanceM || 0) + "m")} • ${u.updatedAt || "—"}</div>
+                <strong>${u.fullName}</strong> <span class="id-chip">@${u.username}</span> <span class="id-chip">ID ${u.staffId || u.docId}</span> <span class="dept-badge">${u.dept}</span>
+                <div class="small">F${u.floor} QR ${u.qrPoint || "A"} • ${u.role === "ADMIN" ? "0m" : ((u.distanceM || 0) + "m")} • ${u.workDate || DEFAULT_SCHEDULE.workDate} (${u.workTime || DEFAULT_SCHEDULE.workTime})</div>
               </div>
-              <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span>
+              <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT" : "STAY"}</span>
             </div>
           `;
         }).join("");
@@ -2073,13 +2030,12 @@
       if (currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "STAFF" && activeAlerts.length > 0) {
         const top = activeAlerts[0];
         banner.style.display = "block";
-        banner.textContent = `ALERT: ${top.fullName} (${top.dept}, Floor ${top.floor}, QR ${top.qrPoint || "A"}) is ${top.distanceM}m outside the ${top.limitM}m standby zone (${top.time}).`;
+        banner.textContent = `${top.fullName} (${top.dept} • F${top.floor} QR ${top.qrPoint || "A"}) • ${top.distanceM}m/${top.limitM}m • ${top.time}`;
         alertsBox.classList.remove("hidden");
         document.getElementById("activeAlertsList").innerHTML = activeAlerts.map(a => `
           <div class="user-row">
             <div>
-              <strong>${a.fullName}</strong> <span class="dept-badge">${a.dept}</span> (Floor ${a.floor}, QR ${a.qrPoint || "A"}) — <span class="badge-alert">${a.distanceM}m</span> (limit ${a.limitM}m)
-              <div class="small">${a.time}</div>
+              <strong>${a.fullName}</strong> <span class="dept-badge">${a.dept}</span> F${a.floor} QR ${a.qrPoint || "A"} — <span class="badge-alert">${a.distanceM}m / ${a.limitM}m</span> • ${a.time}
             </div>
             <button type="button" class="btn-standby btn-sm" onclick="resolveAlert('${a.id}')">Resolve</button>
           </div>
@@ -2100,14 +2056,14 @@
             return `
               <div class="user-row">
                 <div>
-                  <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId || u.docId})
-                  <div class="small">${coordDept} • Floor ${u.floor} • QR ${u.qrPoint || "A"} • Distance: ${u.distanceM || 0}m</div>
+                  <strong>${u.fullName}</strong> (@${u.username} • ID ${u.staffId || u.docId})
+                  <div class="small">F${u.floor} QR ${u.qrPoint || "A"} • ${u.distanceM || 0}m</div>
                 </div>
-                <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY"}</span>
+                <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT" : "STAY"}</span>
               </div>
             `;
           }).join("")
-          : `<div class="small">No staff assigned to ${coordDept}.</div>`;
+          : `<div class="small">No staff in ${coordDept}.</div>`;
       }
 
       const listUsers = filteredUserKey && appState.users[filteredUserKey]
@@ -2121,8 +2077,8 @@
         return `
           <div class="user-row">
             <div>
-              <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId || u.docId})
-              <div class="small">${r} • ${d} • Floor ${u.floor} • <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span></div>
+              <strong>${u.fullName}</strong> (@${u.username} • ID ${u.staffId || u.docId})
+              <div class="small">${r} • ${d} • F${u.floor} • ${u.workDate || DEFAULT_SCHEDULE.workDate} • ${u.workTime || DEFAULT_SCHEDULE.workTime} • <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT" : "STAY"}</span></div>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button type="button" class="btn-primary btn-sm" onclick="prefillUserForEdit('${u.username}')">Edit</button>
@@ -2137,15 +2093,11 @@
         const r = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
         const d = r === "ADMIN" ? "ADMIN" : normalizeDept(currentUser.dept, currentUser.username, currentUser.staffId);
         const pt = getTargetCoords(currentUser.floor, currentUser.qrPoint);
-        const schedHtml = r === "ADMIN"
-          ? `<div class="small"><strong>Working Date:</strong> ${appState.adminSchedule.workDate} • <strong>Working Time:</strong> ${appState.adminSchedule.workTime} • <strong>Day Off:</strong> ${appState.adminSchedule.dayOff}</div>`
-          : "";
         document.getElementById("profileCardContent").innerHTML = `
-          <div><strong>Name:</strong> ${currentUser.fullName}</div>
-          <div class="small"><strong>Username:</strong> ${currentUser.username} • <strong>Staff ID:</strong> ${currentUser.staffId || currentUser.docId || "—"}</div>
-          <div class="small"><strong>Role:</strong> ${r} • <strong>Department:</strong> ${d} • <strong>Floor:</strong> ${currentUser.floor} (QR ${currentUser.qrPoint || "A"})</div>
-          ${schedHtml}
-          <div class="small"><strong>Target QR GPS:</strong> (${pt.lat}, ${pt.lng}) • <strong>Limit:</strong> ${appState.zone.maxMeters}m • <strong>Floor Size:</strong> ${appState.zone.floorWidthM}m W × ${appState.zone.floorHeightM}m H</div>
+          <div><strong>${currentUser.fullName}</strong> (@${currentUser.username} • ID ${currentUser.staffId || currentUser.docId || "—"})</div>
+          <div class="small">${r} • ${d} • F${currentUser.floor} QR ${currentUser.qrPoint || "A"}</div>
+          <div class="small"><strong>Work Date:</strong> ${currentUser.workDate || DEFAULT_SCHEDULE.workDate} • <strong>Work Time:</strong> ${currentUser.workTime || DEFAULT_SCHEDULE.workTime}</div>
+          <div class="small">QR GPS (${pt.lat}, ${pt.lng}) • Limit ${appState.zone.maxMeters}m</div>
         `;
       }
 
@@ -2156,7 +2108,7 @@
 
     function attachFirestoreListeners() {
       onSnapshot(collection(firestore, COL_USERS), snap => {
-        setSyncBadge(true, "Sync: Firestore Live");
+        setSyncBadge(true, "Sync: Live");
         const nextUsers = {};
         snap.forEach(docSnap => {
           const norm = normalizeUserDoc(docSnap.id, docSnap.data());
@@ -2168,10 +2120,10 @@
         refreshCurrentUserFromStore();
         saveLocalBackup();
         renderAll();
-      }, () => setSyncBadge(false, "Sync: Local Backup"));
+      }, () => setSyncBadge(false, "Sync: Local"));
 
       onSnapshot(collection(firestore, COL_STANDBY), snap => {
-        setSyncBadge(true, "Sync: Firestore Live");
+        setSyncBadge(true, "Sync: Live");
         snap.forEach(docSnap => {
           applyStandbyRecordDoc(docSnap.id, docSnap.data());
         });
@@ -2182,18 +2134,13 @@
           document.getElementById("floorWidth").value = appState.zone.floorWidthM;
           document.getElementById("floorHeight").value = appState.zone.floorHeightM;
         }
-        if (!document.activeElement || !["adminWorkDate", "adminWorkTime", "adminDayOff"].includes(document.activeElement.id)) {
-          document.getElementById("adminWorkDate").value = appState.adminSchedule.workDate;
-          document.getElementById("adminWorkTime").value = appState.adminSchedule.workTime;
-          document.getElementById("adminDayOff").value = appState.adminSchedule.dayOff;
-        }
         if (!document.activeElement || !["qrALat", "qrALng", "qrBLat", "qrBLng"].includes(document.activeElement.id)) {
           loadFloorQrInputs();
         }
         refreshCurrentUserFromStore();
         saveLocalBackup();
         renderAll();
-      }, () => setSyncBadge(false, "Sync: Local Backup"));
+      }, () => setSyncBadge(false, "Sync: Local"));
     }
 
     loadLocalBackup();
