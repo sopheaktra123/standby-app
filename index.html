@@ -461,6 +461,9 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="forceSyncBtn" class="btn-standby btn-sm" onclick="forceSyncFromCloud()">
+              <span>Sync Now</span>
+            </button>
             <button id="soundAlertsBtn" class="btn-primary btn-sm" onclick="enableAlerts()">
               <svg class="ico"><use href="#i-bell"></use></svg>
               <span id="soundBtnText">Sound &amp; Alerts</span>
@@ -508,7 +511,7 @@
           <span class="dept-pill" id="deptCountGEP">GEP: 0</span>
           <span class="dept-pill" id="deptCountOPERATION">OPERATION: 0</span>
           <span class="dept-pill" id="deptCountADMIN">ADMIN: 0</span>
-          <span id="cloudSyncBadge" class="sync-pill local-only">Sync: Connecting...</span>
+          <span id="cloudSyncBadge" class="sync-pill local-only">Sync: Connecting Firestore...</span>
         </div>
       </div>
 
@@ -635,7 +638,7 @@
         </div>
         <div class="btn-row">
           <button type="button" class="btn-primary btn-sm" onclick="useCurrentGpsAsZone()">Use Current GPS</button>
-          <button type="button" class="btn-standby btn-sm" onclick="saveZoneConfig()">Save Zone to Firebase</button>
+          <button type="button" class="btn-standby btn-sm" onclick="saveZoneConfig()">Save Zone to Firestore</button>
         </div>
 
         <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
@@ -692,9 +695,9 @@
 
         <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
 
-        <h2>Search User ID / Staff ID &amp; Edit Anything</h2>
+        <h2>Search User ID / Staff ID &amp; Edit Anything (app_users)</h2>
         <div class="search-row">
-          <input id="searchUserIdInput" type="text" placeholder="Search by User ID (e.g. pheaktra) or Staff ID (e.g. 168)" onkeydown="if(event.key==='Enter') searchUserById();" />
+          <input id="searchUserIdInput" type="text" placeholder="Search by User ID (e.g. pheaktra) or Staff ID (e.g. 123 / 168)" onkeydown="if(event.key==='Enter') searchUserById();" />
           <button type="button" class="btn-primary" onclick="searchUserById()">Search</button>
           <button type="button" class="btn-dark" onclick="clearUserSearch()">Clear</button>
         </div>
@@ -702,16 +705,16 @@
 
         <div class="coord-row">
           <div>
-            <label>User ID (Username)</label>
-            <input id="newUsername" type="text" placeholder="e.g. kge_coord" />
+            <label>User ID / Doc ID (Username)</label>
+            <input id="newUsername" type="text" placeholder="e.g. pheaktra or 123" />
           </div>
           <div>
             <label>Numeric Staff ID</label>
-            <input id="newStaffId" type="text" placeholder="e.g. 169" />
+            <input id="newStaffId" type="text" placeholder="e.g. 123" />
           </div>
           <div>
             <label>Full Name</label>
-            <input id="newFullName" type="text" placeholder="e.g. KGE Coordinator" />
+            <input id="newFullName" type="text" placeholder="e.g. Say Sopheaktra" />
           </div>
         </div>
         <div class="coord-row">
@@ -811,8 +814,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
-      getDatabase, ref, set, remove, push, update, onValue
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
@@ -824,6 +827,11 @@
       appId: "1:335352697921:web:8d2a02fb35b94aba53e2c0",
       measurementId: "G-QDMEZ5CMZB"
     };
+
+    const COL_USERS = "app_users";
+    const COL_STANDBY = "standby_records";
+    const DOC_CONFIG = "system_config";
+    const DOC_ALERTS = "active_alerts";
 
     const FLOORS = ["G", "1", "2", "3", "4", "5"];
     const DEFAULT_ZONE = {
@@ -1055,7 +1063,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const firestore = getFirestore(app);
 
     let appState = {
       zone: { ...DEFAULT_ZONE },
@@ -1071,20 +1079,120 @@
     let watchId = null;
     let audioCtx = null;
     let lastOutAlertTime = 0;
-    let firebaseConnected = false;
+    let firestoreConnected = false;
 
-    function setSyncBadge(isSynced) {
-      firebaseConnected = Boolean(isSynced);
+    function setSyncBadge(isSynced, customLabel = "") {
+      firestoreConnected = Boolean(isSynced);
       const badge = document.getElementById("cloudSyncBadge");
       if (!badge) return;
-      if (firebaseConnected) {
-        badge.textContent = "Sync: Firebase Live";
+      if (firestoreConnected) {
+        badge.textContent = customLabel || "Sync: Firestore Live";
         badge.classList.remove("local-only");
       } else {
-        badge.textContent = "Sync: Local Backup";
+        badge.textContent = customLabel || "Sync: Local Backup";
         badge.classList.add("local-only");
       }
     }
+
+    function normalizeUserDoc(docId, rawData) {
+      const d = rawData || {};
+      const key = String(d.username || docId || "").trim().toLowerCase() || String(docId);
+      const staffId = String(d.staffId || d.staff_id || d.id || (/^\d+$/.test(String(docId)) ? docId : "")).trim();
+      const fullName = String(d.fullName || d.full_name || d.name || key).trim();
+      const role = normalizeRole(d.role);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(d.dept || d.department);
+      const floor = FLOORS.includes(String(d.floor || "")) ? String(d.floor) : "G";
+      const qrPoint = ["A", "B"].includes(String(d.qrPoint || d.qr || "A").toUpperCase())
+        ? String(d.qrPoint || d.qr || "A").toUpperCase()
+        : "A";
+      const status = role === "ADMIN" ? "STANDBY" : (d.status || "STANDBY");
+      const distanceM = role === "ADMIN" ? 0 : (Number(d.distanceM ?? d.distance ?? 0) || 0);
+      const password = String(d.password || "1234");
+      const updatedAt = String(d.updatedAt || d.updated_at || "");
+
+      return {
+        docId: String(docId),
+        username: key,
+        staffId,
+        password,
+        fullName,
+        role,
+        dept,
+        floor,
+        qrPoint,
+        status,
+        distanceM,
+        updatedAt
+      };
+    }
+
+    function applyStandbyRecordDoc(docId, data) {
+      if (!data || typeof data !== "object") return;
+      if (docId === DOC_CONFIG) {
+        if (data.zone) appState.zone = { ...DEFAULT_ZONE, ...data.zone };
+        if (data.adminSchedule) appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...data.adminSchedule };
+        if (data.qrPoints) appState.qrPoints = normalizeQrPoints(data.qrPoints);
+      } else if (docId === DOC_ALERTS) {
+        appState.alerts = (data.alerts && typeof data.alerts === "object") ? data.alerts : data;
+      } else if (data.username || data.staffId || data.status || data.floor) {
+        const key = String(data.username || docId).trim().toLowerCase();
+        if (appState.users[key]) {
+          appState.users[key] = {
+            ...appState.users[key],
+            floor: FLOORS.includes(String(data.floor || "")) ? String(data.floor) : appState.users[key].floor,
+            qrPoint: data.qrPoint || appState.users[key].qrPoint || "A",
+            status: data.status || appState.users[key].status || "STANDBY",
+            distanceM: Number(data.distanceM ?? appState.users[key].distanceM ?? 0) || 0,
+            updatedAt: data.updatedAt || appState.users[key].updatedAt || ""
+          };
+        }
+      }
+    }
+
+    function refreshCurrentUserFromStore() {
+      if (!currentUser) return;
+      const match = Object.values(appState.users).find(
+        u => u.username === currentUser.username || (currentUser.staffId && String(u.staffId) === String(currentUser.staffId))
+      );
+      if (match) {
+        currentUser = {
+          ...match,
+          role: normalizeRole(match.role),
+          dept: normalizeDept(match.dept)
+        };
+        applySessionUi();
+      }
+    }
+
+    window.forceSyncFromCloud = async function () {
+      setSyncBadge(false, "Sync: Refreshing...");
+      try {
+        const [usersSnap, standbySnap] = await Promise.all([
+          getDocs(collection(firestore, COL_USERS)),
+          getDocs(collection(firestore, COL_STANDBY))
+        ]);
+
+        const nextUsers = {};
+        usersSnap.forEach(snapDoc => {
+          const norm = normalizeUserDoc(snapDoc.id, snapDoc.data());
+          nextUsers[norm.username] = norm;
+        });
+        if (Object.keys(nextUsers).length > 0) {
+          appState.users = nextUsers;
+        }
+
+        standbySnap.forEach(snapDoc => {
+          applyStandbyRecordDoc(snapDoc.id, snapDoc.data());
+        });
+
+        refreshCurrentUserFromStore();
+        saveLocalBackup();
+        renderAll();
+        setSyncBadge(true, "Sync: Firestore Live");
+      } catch (err) {
+        setSyncBadge(false, "Sync: Local Backup");
+      }
+    };
 
     function normalizeQrPoints(rawQr) {
       const base = buildDefaultQrPoints(appState.zone);
@@ -1176,16 +1284,24 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function syncConfigDocToFirestore() {
+      saveLocalBackup();
+      setDoc(doc(firestore, COL_STANDBY, DOC_CONFIG), {
+        zone: appState.zone,
+        adminSchedule: appState.adminSchedule,
+        qrPoints: appState.qrPoints
+      }, { merge: true })
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
+    }
+
     function syncAdminScheduleToStore(sched) {
       appState.adminSchedule = {
         workDate: String(sched.workDate || DEFAULT_ADMIN_SCHEDULE.workDate).trim(),
         workTime: String(sched.workTime || DEFAULT_ADMIN_SCHEDULE.workTime).trim(),
         dayOff: String(sched.dayOff || DEFAULT_ADMIN_SCHEDULE.dayOff).trim()
       };
-      saveLocalBackup();
-      set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule)
-        .then(() => setSyncBadge(true))
-        .catch(() => setSyncBadge(false));
+      syncConfigDocToFirestore();
     }
 
     function syncZoneToStore(newZone) {
@@ -1197,29 +1313,49 @@
         floorHeightM: Math.max(1, Number(newZone.floorHeightM) || 5),
         qrCountPerFloor: 2
       };
-      saveLocalBackup();
-      set(ref(db, "spscpv1/zone"), appState.zone)
-        .then(() => setSyncBadge(true))
-        .catch(() => setSyncBadge(false));
+      syncConfigDocToFirestore();
     }
 
     function syncQrPointsToStore() {
-      saveLocalBackup();
-      set(ref(db, "spscpv1/qrPoints"), appState.qrPoints)
-        .then(() => setSyncBadge(true))
-        .catch(() => setSyncBadge(false));
+      syncConfigDocToFirestore();
     }
 
     function syncUserToStore(usernameKey, userObj) {
+      const role = normalizeRole(userObj.role);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(userObj.dept);
+      const docId = String(userObj.docId || usernameKey).trim();
       const cleanUser = {
         ...userObj,
-        role: normalizeRole(userObj.role),
-        dept: normalizeRole(userObj.role) === "ADMIN" ? "ADMIN" : normalizeDept(userObj.dept),
-        status: normalizeRole(userObj.role) === "ADMIN" ? "STANDBY" : (userObj.status || "STANDBY")
+        docId,
+        username: String(userObj.username || usernameKey).trim().toLowerCase(),
+        role,
+        dept,
+        status: role === "ADMIN" ? "STANDBY" : (userObj.status || "STANDBY"),
+        distanceM: role === "ADMIN" ? 0 : (Number(userObj.distanceM) || 0)
       };
-      appState.users[usernameKey] = cleanUser;
+      appState.users[cleanUser.username] = cleanUser;
       saveLocalBackup();
-      set(ref(db, `spscpv1/users/${usernameKey}`), cleanUser)
+
+      setDoc(doc(firestore, COL_USERS, docId), cleanUser, { merge: true })
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
+
+      setDoc(doc(firestore, COL_STANDBY, `user_${cleanUser.username}`), {
+        username: cleanUser.username,
+        staffId: cleanUser.staffId || "",
+        fullName: cleanUser.fullName || cleanUser.username,
+        dept: cleanUser.dept,
+        floor: cleanUser.floor || "G",
+        qrPoint: cleanUser.qrPoint || "A",
+        status: cleanUser.status,
+        distanceM: cleanUser.distanceM,
+        updatedAt: cleanUser.updatedAt || ""
+      }, { merge: true }).catch(() => {});
+    }
+
+    function syncAlertsDocToFirestore() {
+      saveLocalBackup();
+      setDoc(doc(firestore, COL_STANDBY, DOC_ALERTS), { alerts: appState.alerts }, { merge: true })
         .then(() => setSyncBadge(true))
         .catch(() => setSyncBadge(false));
     }
@@ -1231,6 +1367,7 @@
       if (now - lastOutAlertTime < 15000) return;
       lastOutAlertTime = now;
 
+      const alertId = "alt_" + now;
       const alertEntry = {
         username: userObj.username,
         staffId: userObj.staffId || "",
@@ -1251,12 +1388,8 @@
         });
       }
 
-      const localId = "alt_" + now;
-      appState.alerts[localId] = alertEntry;
-      push(ref(db, "spscpv1/alerts"), alertEntry)
-        .then(() => setSyncBadge(true))
-        .catch(() => setSyncBadge(false));
-      saveLocalBackup();
+      appState.alerts[alertId] = alertEntry;
+      syncAlertsDocToFirestore();
       renderAll();
     }
 
@@ -1264,10 +1397,7 @@
       if (appState.alerts[alertId]) {
         appState.alerts[alertId].status = "RESOLVED";
       }
-      update(ref(db, `spscpv1/alerts/${alertId}`), { status: "RESOLVED" })
-        .then(() => setSyncBadge(true))
-        .catch(() => setSyncBadge(false));
-      saveLocalBackup();
+      syncAlertsDocToFirestore();
       renderAll();
     };
 
@@ -1405,7 +1535,7 @@
         floorHeightM: Number(document.getElementById("floorHeight").value)
       });
       renderAll();
-      alert("Zone saved to Firebase!");
+      alert("Zone saved to Firestore!");
     };
 
     window.loadFloorQrInputs = function () {
@@ -1468,6 +1598,7 @@
       const foundKey = Object.keys(appState.users).find(k => {
         const u = appState.users[k];
         return String(u.username || "").toLowerCase() === q ||
+               String(u.docId || "").toLowerCase() === q ||
                String(u.staffId || "").toLowerCase() === q ||
                String(u.username || "").toLowerCase().includes(q) ||
                String(u.staffId || "").toLowerCase().includes(q);
@@ -1483,7 +1614,7 @@
       filteredUserKey = foundKey;
       prefillUserForEdit(foundKey);
       const u = appState.users[foundKey];
-      fb.innerHTML = `<span class="badge-ok">Found ${u.fullName} (@${u.username} • ID: ${u.staffId}) — fields loaded below.</span>`;
+      fb.innerHTML = `<span class="badge-ok">Found ${u.fullName} (@${u.username} • ID: ${u.staffId || u.docId}) — fields loaded below.</span>`;
       renderAll();
     };
 
@@ -1506,12 +1637,13 @@
       const floor = document.getElementById("newFloor").value;
       const newPass = (document.getElementById("newPassword").value || "").trim();
 
-      if (!uname) return alert("Enter a User ID (username).");
+      if (!uname) return alert("Enter a User ID / Doc ID.");
 
       const prev = appState.users[uname] || {};
       syncUserToStore(uname, {
+        docId: prev.docId || uname,
         username: uname,
-        staffId: staffId || prev.staffId || String(Math.floor(100 + Math.random() * 899)),
+        staffId: staffId || prev.staffId || (/^\d+$/.test(uname) ? uname : String(Math.floor(100 + Math.random() * 899))),
         password: newPass || prev.password || "1234",
         fullName,
         role,
@@ -1524,7 +1656,7 @@
       });
 
       document.getElementById("searchUserFeedback").innerHTML =
-        `<span class="badge-ok">Saved @${uname} (${role} • ${dept} • Floor ${floor}).</span>`;
+        `<span class="badge-ok">Saved @${uname} (${role} • ${dept} • Floor ${floor}) in app_users.</span>`;
       document.getElementById("newUsername").value = "";
       document.getElementById("newStaffId").value = "";
       document.getElementById("newFullName").value = "";
@@ -1543,14 +1675,18 @@
 
     window.deleteUserAccount = function (unameKey) {
       if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      const target = appState.users[unameKey];
+      if (!target) return;
       if (unameKey === currentUser.username) {
         return alert("You cannot delete your active ADMIN account.");
       }
       if (filteredUserKey === unameKey) filteredUserKey = null;
+      const docIdToDelete = target.docId || unameKey;
       delete appState.users[unameKey];
-      remove(ref(db, `spscpv1/users/${unameKey}`))
+      deleteDoc(doc(firestore, COL_USERS, docIdToDelete))
         .then(() => setSyncBadge(true))
         .catch(() => setSyncBadge(false));
+      deleteDoc(doc(firestore, COL_STANDBY, `user_${unameKey}`)).catch(() => {});
       saveLocalBackup();
       renderAll();
     };
@@ -1561,7 +1697,7 @@
       if (!u) return;
       const r = normalizeRole(u.role);
       document.getElementById("newUsername").value = u.username;
-      document.getElementById("newStaffId").value = u.staffId || "";
+      document.getElementById("newStaffId").value = u.staffId || u.docId || "";
       document.getElementById("newFullName").value = u.fullName || "";
       document.getElementById("newRole").value = r;
       document.getElementById("newDept").value = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept);
@@ -1569,17 +1705,33 @@
       document.getElementById("newPassword").value = "";
     };
 
-    window.login = function () {
+    async function findUserForLogin(rawId) {
+      const localKey = Object.keys(appState.users).find(k => {
+        const u = appState.users[k];
+        return u.username.toLowerCase() === rawId ||
+               String(u.docId || "").toLowerCase() === rawId ||
+               String(u.staffId || "").toLowerCase() === rawId;
+      });
+      if (localKey) return appState.users[localKey];
+
+      try {
+        const directSnap = await getDoc(doc(firestore, COL_USERS, rawId));
+        if (directSnap.exists()) {
+          const norm = normalizeUserDoc(directSnap.id, directSnap.data());
+          appState.users[norm.username] = norm;
+          saveLocalBackup();
+          return norm;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    window.login = async function () {
       const rawId = (document.getElementById("loginUsername").value || "").trim().toLowerCase();
       const pass = (document.getElementById("loginPassword").value || "").trim();
       const errEl = document.getElementById("loginError");
 
-      const matchedKey = Object.keys(appState.users).find(k => {
-        const u = appState.users[k];
-        return u.username.toLowerCase() === rawId || String(u.staffId) === rawId;
-      });
-
-      const user = matchedKey ? appState.users[matchedKey] : null;
+      const user = await findUserForLogin(rawId);
       if (!user || pass !== String(user.password || "1234")) {
         errEl.textContent = "Invalid User ID / Staff ID or password.";
         return;
@@ -1612,7 +1764,7 @@
 
       document.getElementById("welcomeUser").textContent = currentUser.fullName;
       document.getElementById("headerUserId").textContent = `@${currentUser.username}`;
-      document.getElementById("headerStaffId").textContent = `ID: ${currentUser.staffId}`;
+      document.getElementById("headerStaffId").textContent = `ID: ${currentUser.staffId || currentUser.docId || "—"}`;
 
       const badge = document.getElementById("roleBadge");
       badge.textContent = role;
@@ -1754,7 +1906,7 @@
           return `
             <div class="user-row">
               <div>
-                <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
+                <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId || u.docId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
                 <div class="small">Distance: ${u.distanceM || 0}m • Updated: ${u.updatedAt || "—"}</div>
               </div>
               <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span>
@@ -1858,7 +2010,7 @@
           return `
             <div class="user-row">
               <div>
-                <strong>${u.fullName}</strong> <span class="id-chip">@${u.username}</span> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span>
+                <strong>${u.fullName}</strong> <span class="id-chip">@${u.username}</span> <span class="id-chip">ID: ${u.staffId || u.docId}</span> <span class="dept-badge">${u.dept}</span>
                 <div class="small">Floor ${u.floor} • QR ${u.qrPoint || "A"} • Distance: ${u.role === "ADMIN" ? "0m (Admin)" : ((u.distanceM || 0) + "m")} • ${u.updatedAt || "—"}</div>
               </div>
               <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span>
@@ -1901,7 +2053,7 @@
             return `
               <div class="user-row">
                 <div>
-                  <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId})
+                  <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId || u.docId})
                   <div class="small">${coordDept} • Floor ${u.floor} • QR ${u.qrPoint || "A"} • Distance: ${u.distanceM || 0}m</div>
                 </div>
                 <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY"}</span>
@@ -1922,7 +2074,7 @@
         return `
           <div class="user-row">
             <div>
-              <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId})
+              <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId || u.docId})
               <div class="small">${r} • ${d} • Floor ${u.floor} • <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY (STAY)"}</span></div>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -1943,7 +2095,7 @@
           : "";
         document.getElementById("profileCardContent").innerHTML = `
           <div><strong>Name:</strong> ${currentUser.fullName}</div>
-          <div class="small"><strong>Username:</strong> ${currentUser.username} • <strong>Staff ID:</strong> ${currentUser.staffId}</div>
+          <div class="small"><strong>Username:</strong> ${currentUser.username} • <strong>Staff ID:</strong> ${currentUser.staffId || currentUser.docId || "—"}</div>
           <div class="small"><strong>Role:</strong> ${r} • <strong>Department:</strong> ${d} • <strong>Floor:</strong> ${currentUser.floor} (QR ${currentUser.qrPoint || "A"})</div>
           ${schedHtml}
           <div class="small"><strong>Target QR GPS:</strong> (${pt.lat}, ${pt.lng}) • <strong>Limit:</strong> ${appState.zone.maxMeters}m • <strong>Floor Size:</strong> ${appState.zone.floorWidthM}m W × ${appState.zone.floorHeightM}m H</div>
@@ -1955,85 +2107,51 @@
       if (selectedFloor) openFloorDetail(selectedFloor);
     }
 
-    function attachFirebaseListeners() {
-      onValue(ref(db, "spscpv1/zone"), snap => {
-        setSyncBadge(true);
-        if (snap.exists()) {
-          appState.zone = { ...DEFAULT_ZONE, ...snap.val() };
-          if (!document.activeElement || !["zoneLat", "zoneLng", "zoneRadius", "floorWidth", "floorHeight"].includes(document.activeElement.id)) {
-            document.getElementById("zoneLat").value = appState.zone.lat;
-            document.getElementById("zoneLng").value = appState.zone.lng;
-            document.getElementById("zoneRadius").value = appState.zone.maxMeters;
-            document.getElementById("floorWidth").value = appState.zone.floorWidthM;
-            document.getElementById("floorHeight").value = appState.zone.floorHeightM;
-          }
-          saveLocalBackup();
-          renderAll();
-        } else {
-          set(ref(db, "spscpv1/zone"), appState.zone).catch(() => setSyncBadge(false));
+    function attachFirestoreListeners() {
+      onSnapshot(collection(firestore, COL_USERS), snap => {
+        setSyncBadge(true, "Sync: Firestore Live");
+        const nextUsers = {};
+        snap.forEach(docSnap => {
+          const norm = normalizeUserDoc(docSnap.id, docSnap.data());
+          nextUsers[norm.username] = norm;
+        });
+        if (Object.keys(nextUsers).length > 0) {
+          appState.users = nextUsers;
         }
-      }, () => setSyncBadge(false));
-
-      onValue(ref(db, "spscpv1/adminSchedule"), snap => {
-        setSyncBadge(true);
-        if (snap.exists()) {
-          appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...snap.val() };
-          if (!document.activeElement || !["adminWorkDate", "adminWorkTime", "adminDayOff"].includes(document.activeElement.id)) {
-            document.getElementById("adminWorkDate").value = appState.adminSchedule.workDate;
-            document.getElementById("adminWorkTime").value = appState.adminSchedule.workTime;
-            document.getElementById("adminDayOff").value = appState.adminSchedule.dayOff;
-          }
-          saveLocalBackup();
-          renderAll();
-        } else {
-          set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule).catch(() => setSyncBadge(false));
-        }
-      }, () => setSyncBadge(false));
-
-      onValue(ref(db, "spscpv1/qrPoints"), snap => {
-        setSyncBadge(true);
-        if (snap.exists()) {
-          appState.qrPoints = normalizeQrPoints(snap.val());
-          if (!document.activeElement || !["qrALat", "qrALng", "qrBLat", "qrBLng"].includes(document.activeElement.id)) {
-            loadFloorQrInputs();
-          }
-          saveLocalBackup();
-          renderAll();
-        } else {
-          set(ref(db, "spscpv1/qrPoints"), appState.qrPoints).catch(() => setSyncBadge(false));
-        }
-      }, () => setSyncBadge(false));
-
-      onValue(ref(db, "spscpv1/users"), snap => {
-        setSyncBadge(true);
-        if (snap.exists()) {
-          appState.users = snap.val();
-          if (currentUser && appState.users[currentUser.username]) {
-            const refreshed = appState.users[currentUser.username];
-            currentUser = {
-              ...refreshed,
-              role: normalizeRole(refreshed.role),
-              dept: normalizeDept(refreshed.dept)
-            };
-            applySessionUi();
-          }
-          saveLocalBackup();
-          renderAll();
-        } else {
-          set(ref(db, "spscpv1/users"), appState.users).catch(() => setSyncBadge(false));
-        }
-      }, () => setSyncBadge(false));
-
-      onValue(ref(db, "spscpv1/alerts"), snap => {
-        setSyncBadge(true);
-        appState.alerts = snap.exists() ? snap.val() : {};
+        refreshCurrentUserFromStore();
         saveLocalBackup();
         renderAll();
-      }, () => setSyncBadge(false));
+      }, () => setSyncBadge(false, "Sync: Local Backup"));
+
+      onSnapshot(collection(firestore, COL_STANDBY), snap => {
+        setSyncBadge(true, "Sync: Firestore Live");
+        snap.forEach(docSnap => {
+          applyStandbyRecordDoc(docSnap.id, docSnap.data());
+        });
+        if (!document.activeElement || !["zoneLat", "zoneLng", "zoneRadius", "floorWidth", "floorHeight"].includes(document.activeElement.id)) {
+          document.getElementById("zoneLat").value = appState.zone.lat;
+          document.getElementById("zoneLng").value = appState.zone.lng;
+          document.getElementById("zoneRadius").value = appState.zone.maxMeters;
+          document.getElementById("floorWidth").value = appState.zone.floorWidthM;
+          document.getElementById("floorHeight").value = appState.zone.floorHeightM;
+        }
+        if (!document.activeElement || !["adminWorkDate", "adminWorkTime", "adminDayOff"].includes(document.activeElement.id)) {
+          document.getElementById("adminWorkDate").value = appState.adminSchedule.workDate;
+          document.getElementById("adminWorkTime").value = appState.adminSchedule.workTime;
+          document.getElementById("adminDayOff").value = appState.adminSchedule.dayOff;
+        }
+        if (!document.activeElement || !["qrALat", "qrALng", "qrBLat", "qrBLng"].includes(document.activeElement.id)) {
+          loadFloorQrInputs();
+        }
+        refreshCurrentUserFromStore();
+        saveLocalBackup();
+        renderAll();
+      }, () => setSyncBadge(false, "Sync: Local Backup"));
     }
 
     loadLocalBackup();
-    attachFirebaseListeners();
+    attachFirestoreListeners();
+    forceSyncFromCloud();
 
     const params = new URLSearchParams(window.location.search);
     const qrFloor = params.get("floor");
