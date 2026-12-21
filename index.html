@@ -210,8 +210,10 @@
 
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; animation: pulseRing 2s infinite; }
 
-    .dept-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--slate-200); }
+    .dept-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--slate-200); align-items: center; }
     .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; }
+    .sync-pill { margin-left: auto; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .sync-pill.local-only { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 
     .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .search-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
@@ -452,6 +454,7 @@
           <span class="dept-pill" id="deptCountGEP">GEP: 0</span>
           <span class="dept-pill" id="deptCountOPERATION">OPERATION: 0</span>
           <span class="dept-pill" id="deptCountADMIN">ADMIN: 0</span>
+          <span id="cloudSyncBadge" class="sync-pill local-only">Sync: Connecting...</span>
         </div>
       </div>
 
@@ -786,7 +789,6 @@
       dayOff: "Sunday"
     };
 
-    // Pure JS QR Code generator (Byte mode, Version 1-4, EC Level L) -> PNG data URL
     const QRGenerator = (() => {
       const EXP = new Uint8Array(256);
       const LOG = new Uint8Array(256);
@@ -822,10 +824,10 @@
       }
 
       const SPECS = [
-        { ver: 1, size: 21, totalBytes: 26, ecBytes: 7, align: [] },
-        { ver: 2, size: 25, totalBytes: 44, ecBytes: 10, align: [18] },
-        { ver: 3, size: 29, totalBytes: 70, ecBytes: 15, align: [22] },
-        { ver: 4, size: 33, totalBytes: 100, ecBytes: 20, align: [26] }
+        { ver: 1, size: 21, totalBytes: 26, ecBytes: 7 },
+        { ver: 2, size: 25, totalBytes: 44, ecBytes: 10 },
+        { ver: 3, size: 29, totalBytes: 70, ecBytes: 15 },
+        { ver: 4, size: 33, totalBytes: 100, ecBytes: 20 }
       ];
 
       function buildMatrix(text) {
@@ -836,7 +838,7 @@
         const pushBits = (val, len) => {
           for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
         };
-        pushBits(0b0100, 4); // byte mode
+        pushBits(0b0100, 4);
         pushBits(bytes.length, 8);
         for (const b of bytes) pushBits(b, 8);
         pushBits(0, Math.min(4, dataCap * 8 - bits.length));
@@ -885,7 +887,6 @@
         grid[n - 8][8] = true;
         isFunc[n - 8][8] = true;
 
-        // Reserve format info areas
         for (let i = 0; i < 9; i++) {
           if (i < n) { isFunc[8][i] = true; isFunc[i][8] = true; }
           if (n - 1 - i >= 0) { isFunc[8][n - 1 - i] = true; isFunc[n - 1 - i][8] = true; }
@@ -913,7 +914,6 @@
           up = !up;
         }
 
-        // Format info for EC Level L (01) and Mask 0 (000) -> 0b01000
         const fmtData = 0b01000;
         let rem = fmtData << 10;
         const poly = 0b10100110111;
@@ -1019,6 +1019,20 @@
     let watchId = null;
     let audioCtx = null;
     let lastOutAlertTime = 0;
+    let firebaseConnected = false;
+
+    function setSyncBadge(isSynced) {
+      firebaseConnected = Boolean(isSynced);
+      const badge = document.getElementById("cloudSyncBadge");
+      if (!badge) return;
+      if (firebaseConnected) {
+        badge.textContent = "Sync: Firebase Live";
+        badge.classList.remove("local-only");
+      } else {
+        badge.textContent = "Sync: Local Backup";
+        badge.classList.add("local-only");
+      }
+    }
 
     function normalizeQrPoints(rawQr) {
       const base = buildDefaultQrPoints(appState.zone);
@@ -1044,6 +1058,16 @@
         return { lat: Number(pt.lat), lng: Number(pt.lng), floor: f, qr: q };
       }
       return { lat: Number(appState.zone.lat), lng: Number(appState.zone.lng), floor: f, qr: q };
+    }
+
+    function updateActiveQrTargetPreview() {
+      const infoEl = document.getElementById("activeQrTargetInfo");
+      if (!infoEl) return;
+      const f = document.getElementById("checkinFloor")?.value || "G";
+      const q = document.getElementById("checkinQrPoint")?.value || "A";
+      const pt = getTargetCoords(f, q);
+      infoEl.textContent =
+        `Target: Floor ${pt.floor} • QR ${pt.qr} (${pt.lat}, ${pt.lng}) • Limit: ${appState.zone.maxMeters}m • Floor Size: ${appState.zone.floorWidthM}m × ${appState.zone.floorHeightM}m`;
     }
 
     function loadLocalBackup() {
@@ -1107,7 +1131,9 @@
         dayOff: String(sched.dayOff || DEFAULT_ADMIN_SCHEDULE.dayOff).trim()
       };
       saveLocalBackup();
-      set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule).catch(() => {});
+      set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule)
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
     }
 
     function syncZoneToStore(newZone) {
@@ -1120,12 +1146,16 @@
         qrCountPerFloor: 2
       };
       saveLocalBackup();
-      set(ref(db, "spscpv1/zone"), appState.zone).catch(() => {});
+      set(ref(db, "spscpv1/zone"), appState.zone)
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
     }
 
     function syncQrPointsToStore() {
       saveLocalBackup();
-      set(ref(db, "spscpv1/qrPoints"), appState.qrPoints).catch(() => {});
+      set(ref(db, "spscpv1/qrPoints"), appState.qrPoints)
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
     }
 
     function syncUserToStore(usernameKey, userObj) {
@@ -1137,7 +1167,9 @@
       };
       appState.users[usernameKey] = cleanUser;
       saveLocalBackup();
-      set(ref(db, `spscpv1/users/${usernameKey}`), cleanUser).catch(() => {});
+      set(ref(db, `spscpv1/users/${usernameKey}`), cleanUser)
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
     }
 
     function pushLeaveAlert(userObj, distMeters) {
@@ -1169,7 +1201,9 @@
 
       const localId = "alt_" + now;
       appState.alerts[localId] = alertEntry;
-      push(ref(db, "spscpv1/alerts"), alertEntry).catch(() => {});
+      push(ref(db, "spscpv1/alerts"), alertEntry)
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
       saveLocalBackup();
       renderAll();
     }
@@ -1178,7 +1212,9 @@
       if (appState.alerts[alertId]) {
         appState.alerts[alertId].status = "RESOLVED";
       }
-      update(ref(db, `spscpv1/alerts/${alertId}`), { status: "RESOLVED" }).catch(() => {});
+      update(ref(db, `spscpv1/alerts/${alertId}`), { status: "RESOLVED" })
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
       saveLocalBackup();
       renderAll();
     };
@@ -1366,7 +1402,6 @@
       alert(`Saved QR A and QR B coordinates for Floor ${f}!`);
     };
 
-    // ADMIN ONLY: Search by User ID or Staff ID and load into form to edit anything
     window.searchUserById = function () {
       if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
       const q = (document.getElementById("searchUserIdInput").value || "").trim().toLowerCase();
@@ -1461,7 +1496,9 @@
       }
       if (filteredUserKey === unameKey) filteredUserKey = null;
       delete appState.users[unameKey];
-      remove(ref(db, `spscpv1/users/${unameKey}`)).catch(() => {});
+      remove(ref(db, `spscpv1/users/${unameKey}`))
+        .then(() => setSyncBadge(true))
+        .catch(() => setSyncBadge(false));
       saveLocalBackup();
       renderAll();
     };
@@ -1604,6 +1641,7 @@
         btn.classList.toggle("active", btn.id === "tab" + tabName.charAt(0).toUpperCase() + tabName.slice(1));
       });
       if (tabName === "qr") renderQrCards();
+      updateActiveQrTargetPreview();
     };
 
     function getVisibleStaffForCurrentUser() {
@@ -1737,7 +1775,6 @@
         return `<strong>Floor ${f}:</strong> A(${a.lat}, ${a.lng}) • B(${b.lat}, ${b.lng})`;
       }).join(" &nbsp;|&nbsp; ");
 
-      // Admin full list of who stays vs who left zone
       const adminAllBox = document.getElementById("adminAllStatusBox");
       if (isAdmin) {
         adminAllBox.classList.remove("hidden");
@@ -1856,15 +1893,14 @@
         `;
       }
 
-      if (document.getElementById("checkinFloor")) {
-        updateActiveQrTargetPreview();
-      }
+      updateActiveQrTargetPreview();
       renderQrCards();
       if (selectedFloor) openFloorDetail(selectedFloor);
     }
 
     function attachFirebaseListeners() {
       onValue(ref(db, "spscpv1/zone"), snap => {
+        setSyncBadge(true);
         if (snap.exists()) {
           appState.zone = { ...DEFAULT_ZONE, ...snap.val() };
           if (!document.activeElement || !["zoneLat", "zoneLng", "zoneRadius", "floorWidth", "floorHeight"].includes(document.activeElement.id)) {
@@ -1877,11 +1913,12 @@
           saveLocalBackup();
           renderAll();
         } else {
-          set(ref(db, "spscpv1/zone"), appState.zone).catch(() => {});
+          set(ref(db, "spscpv1/zone"), appState.zone).catch(() => setSyncBadge(false));
         }
-      });
+      }, () => setSyncBadge(false));
 
       onValue(ref(db, "spscpv1/adminSchedule"), snap => {
+        setSyncBadge(true);
         if (snap.exists()) {
           appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...snap.val() };
           if (!document.activeElement || !["adminWorkDate", "adminWorkTime", "adminDayOff"].includes(document.activeElement.id)) {
@@ -1892,11 +1929,12 @@
           saveLocalBackup();
           renderAll();
         } else {
-          set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule).catch(() => {});
+          set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule).catch(() => setSyncBadge(false));
         }
-      });
+      }, () => setSyncBadge(false));
 
       onValue(ref(db, "spscpv1/qrPoints"), snap => {
+        setSyncBadge(true);
         if (snap.exists()) {
           appState.qrPoints = normalizeQrPoints(snap.val());
           if (!document.activeElement || !["qrALat", "qrALng", "qrBLat", "qrBLng"].includes(document.activeElement.id)) {
@@ -1905,11 +1943,12 @@
           saveLocalBackup();
           renderAll();
         } else {
-          set(ref(db, "spscpv1/qrPoints"), appState.qrPoints).catch(() => {});
+          set(ref(db, "spscpv1/qrPoints"), appState.qrPoints).catch(() => setSyncBadge(false));
         }
-      });
+      }, () => setSyncBadge(false));
 
       onValue(ref(db, "spscpv1/users"), snap => {
+        setSyncBadge(true);
         if (snap.exists()) {
           appState.users = snap.val();
           if (currentUser && appState.users[currentUser.username]) {
@@ -1924,15 +1963,16 @@
           saveLocalBackup();
           renderAll();
         } else {
-          set(ref(db, "spscpv1/users"), appState.users).catch(() => {});
+          set(ref(db, "spscpv1/users"), appState.users).catch(() => setSyncBadge(false));
         }
-      });
+      }, () => setSyncBadge(false));
 
       onValue(ref(db, "spscpv1/alerts"), snap => {
+        setSyncBadge(true);
         appState.alerts = snap.exists() ? snap.val() : {};
         saveLocalBackup();
         renderAll();
-      });
+      }, () => setSyncBadge(false));
     }
 
     loadLocalBackup();
