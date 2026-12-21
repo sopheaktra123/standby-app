@@ -213,10 +213,12 @@
     .dept-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--slate-200); }
     .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; }
 
-    .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .qr-coord-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 12px; margin-top: 10px; }
     h1, h2, h3 { margin: 0 0 10px; }
     h2 { font-size: 17px; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
-    label { display: block; margin-top: 11px; font-weight: 700; font-size: 13px; color: var(--slate-700); }
+    h3 { font-size: 14px; font-weight: 800; color: var(--navy-800); margin-top: 4px; }
+    label { display: block; margin-top: 10px; font-weight: 700; font-size: 13px; color: var(--slate-700); }
 
     input, select {
       width: 100%;
@@ -295,7 +297,6 @@
     .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
     .user-row:last-child { border-bottom: none; }
     .badge-ok { color: var(--ok); font-weight: 700; }
-    .badge-off { color: #475569; font-weight: 700; }
     .badge-alert { color: var(--alert); font-weight: 700; }
     .small { font-size: 12px; color: var(--slate-500); margin-top: 6px; }
     .hidden { display: none !important; }
@@ -304,10 +305,12 @@
     .tab-btn { flex: 1; min-width: 120px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(8px); color: #0f172a; margin-top: 0; padding: 10px 12px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.7); }
     .tab-btn.active { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(13, 43, 78, 0.25); }
 
-    .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; margin-top: 6px; color: #334155; }
-    .qr-floor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
-    .qr-floor-card { background: #ffffff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px; text-align: center; }
-    .qr-img { width: 128px; height: 128px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; margin: 8px auto; display: block; }
+    .qr-link-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px; font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; margin-top: 6px; color: #334155; }
+    .qr-floor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    .qr-floor-card { background: #ffffff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px; }
+    .qr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; text-align: center; }
+    .qr-subcard { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; }
+    .qr-img { width: 104px; height: 104px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; margin: 6px auto; display: block; }
     .profile-box { background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
 
     @media print {
@@ -348,7 +351,7 @@
           <div class="input-icon" aria-hidden="true">
             <svg class="ico ico-lg"><use href="#i-user"></use></svg>
           </div>
-          <input id="loginUsername" type="text" placeholder="User ID or Numeric Staff ID (e.g. pheaktra or 168)" autocomplete="username" />
+          <input id="loginUsername" type="text" placeholder="User ID or Numeric Staff ID" autocomplete="username" />
         </div>
 
         <div class="input-group">
@@ -363,7 +366,7 @@
             <input id="rememberMe" type="checkbox" checked />
             <span>Remember me</span>
           </label>
-          <span class="help-link" onclick="alert('Default Admin: pheaktra / 1234 (Staff ID: 168). Saved zone, staff, and alerts are synced to Firebase (test-a8b1b).')">Need help?</span>
+          <span class="help-link" onclick="alert('Enter your assigned User ID or Staff ID and password to access SPSCPV1.')">Need help?</span>
         </div>
 
         <div id="loginError" class="small" style="color:#b91c1c; font-weight:700; text-align:center;"></div>
@@ -460,7 +463,7 @@
         </button>
         <button id="tabQr" class="tab-btn" onclick="switchTab('qr')">
           <svg class="ico"><use href="#i-qr"></use></svg>
-          <span>QR Floor Links</span>
+          <span>QR Floor Links (2/Floor)</span>
         </button>
         <button id="tabCheckin" class="tab-btn" onclick="switchTab('checkin')">
           <svg class="ico"><use href="#i-timer"></use></svg>
@@ -500,25 +503,91 @@
 
       <!-- MANAGE STAFF & ZONE -->
       <div id="usersSection" class="card hidden">
-        <h2>Building Standby Zone &amp; Radius</h2>
+        <h2>Building Standby Zone, Width &amp; Height</h2>
         <div class="coord-row">
           <div>
-            <label>Center Latitude</label>
+            <label>Fallback Center Latitude</label>
             <input id="zoneLat" type="number" step="any" />
           </div>
           <div>
-            <label>Center Longitude</label>
+            <label>Fallback Center Longitude</label>
             <input id="zoneLng" type="number" step="any" />
           </div>
           <div>
-            <label>Max Radius (meters)</label>
-            <input id="zoneRadius" type="number" min="5" max="5000" step="1" />
+            <label>Radius Limit (meters)</label>
+            <input id="zoneRadius" type="number" min="1" max="5000" step="1" />
+          </div>
+        </div>
+        <div class="coord-row">
+          <div>
+            <label>Floor Width (meters)</label>
+            <input id="floorWidth" type="number" min="1" max="500" step="1" />
+          </div>
+          <div>
+            <label>Floor Height (meters)</label>
+            <input id="floorHeight" type="number" min="1" max="100" step="0.5" />
+          </div>
+          <div>
+            <label>QR Zones per Floor</label>
+            <input id="qrPerFloor" type="number" value="2" readonly />
           </div>
         </div>
         <div class="btn-row">
           <button type="button" class="btn-primary btn-sm" onclick="useCurrentGpsAsZone()">Use Current GPS</button>
           <button type="button" class="btn-standby btn-sm" onclick="saveZoneConfig()">Save Zone to Firebase</button>
         </div>
+
+        <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
+
+        <h2>Per-Floor QR A &amp; QR B GPS Coordinates</h2>
+        <label>Select Floor to Configure QR A &amp; QR B</label>
+        <select id="qrConfigFloor" onchange="loadFloorQrInputs()">
+          <option value="G">Ground Floor (G)</option>
+          <option value="1">Floor 1</option>
+          <option value="2">Floor 2</option>
+          <option value="3">Floor 3</option>
+          <option value="4">Floor 4</option>
+          <option value="5">Floor 5</option>
+        </select>
+
+        <div class="qr-coord-box">
+          <h3>QR A Coordinates</h3>
+          <div class="coord-row">
+            <div>
+              <label>QR A Latitude</label>
+              <input id="qrALat" type="number" step="any" />
+            </div>
+            <div>
+              <label>QR A Longitude</label>
+              <input id="qrALng" type="number" step="any" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary btn-sm" onclick="fillQrFromCurrentGps('A')">Use My GPS for QR A</button>
+          </div>
+        </div>
+
+        <div class="qr-coord-box">
+          <h3>QR B Coordinates</h3>
+          <div class="coord-row">
+            <div>
+              <label>QR B Latitude</label>
+              <input id="qrBLat" type="number" step="any" />
+            </div>
+            <div>
+              <label>QR B Longitude</label>
+              <input id="qrBLng" type="number" step="any" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary btn-sm" onclick="fillQrFromCurrentGps('B')">Use My GPS for QR B</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-standby btn-sm" onclick="saveFloorQrCoords()">Save QR A &amp; B Coordinates</button>
+        </div>
+        <div id="allFloorsQrSummary" class="small" style="margin-top:10px;"></div>
 
         <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
 
@@ -571,27 +640,40 @@
         <div id="staffAccountsList" style="margin-top:14px;"></div>
       </div>
 
-      <!-- QR FLOOR LINKS -->
+      <!-- QR FLOOR LINKS (2 PER FLOOR) -->
       <div id="qrSection" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2>Floor Check-In QR Codes (G – 5)</h2>
+          <h2>Floor Check-In QR Codes (2 QR per Floor, G – 5)</h2>
           <button type="button" class="btn-dark btn-sm" onclick="window.print()">Print QR Sheet</button>
         </div>
+        <div class="small" style="margin-top:0;">Each QR link checks distance against that floor's saved QR A or QR B GPS coordinates.</div>
         <div id="qrCardsGrid" class="qr-floor-grid"></div>
       </div>
 
       <!-- MY CHECK-IN -->
       <div id="checkinSection" class="card hidden">
         <h2>My Live GPS Standby</h2>
-        <label>Select Floor</label>
-        <select id="checkinFloor">
-          <option value="G">Ground Floor (G)</option>
-          <option value="1">Floor 1</option>
-          <option value="2">Floor 2</option>
-          <option value="3">Floor 3</option>
-          <option value="4">Floor 4</option>
-          <option value="5">Floor 5</option>
-        </select>
+        <div class="coord-row">
+          <div>
+            <label>Select Floor</label>
+            <select id="checkinFloor" onchange="updateActiveQrTargetPreview()">
+              <option value="G">Ground Floor (G)</option>
+              <option value="1">Floor 1</option>
+              <option value="2">Floor 2</option>
+              <option value="3">Floor 3</option>
+              <option value="4">Floor 4</option>
+              <option value="5">Floor 5</option>
+            </select>
+          </div>
+          <div>
+            <label>Scanned / Selected QR Point</label>
+            <select id="checkinQrPoint" onchange="updateActiveQrTargetPreview()">
+              <option value="A">QR Point A</option>
+              <option value="B">QR Point B</option>
+            </select>
+          </div>
+        </div>
+        <div id="activeQrTargetInfo" class="small"></div>
 
         <div class="btn-row">
           <button type="button" class="btn-standby" onclick="startGpsWatch()">Start Live GPS Standby</button>
@@ -601,7 +683,7 @@
 
         <div id="gpsLiveStatus" class="profile-box" style="margin-top:14px;">
           <div><strong>GPS Status:</strong> <span id="gpsStateText">Idle</span></div>
-          <div class="small" id="gpsDetailText">Press "Start Live GPS Standby" to track your distance from the building zone.</div>
+          <div class="small" id="gpsDetailText">Press "Start Live GPS Standby" to track your distance from the selected QR point.</div>
         </div>
       </div>
 
@@ -631,7 +713,26 @@
     };
 
     const FLOORS = ["G", "1", "2", "3", "4", "5"];
-    const DEFAULT_ZONE = { lat: 11.5235, lng: 104.8765, maxMeters: 50 };
+    const DEFAULT_ZONE = {
+      lat: 11.5235,
+      lng: 104.8765,
+      maxMeters: 7,
+      floorWidthM: 15,
+      floorHeightM: 5,
+      qrCountPerFloor: 2
+    };
+
+    function buildDefaultQrPoints(zone) {
+      const map = {};
+      FLOORS.forEach(f => {
+        map[f] = {
+          A: { lat: zone.lat, lng: zone.lng },
+          B: { lat: zone.lat, lng: zone.lng }
+        };
+      });
+      return map;
+    }
+
     const DEFAULT_USERS = {
       pheaktra: {
         username: "pheaktra",
@@ -641,6 +742,7 @@
         role: "ADMIN",
         dept: "Operation",
         floor: "1",
+        qrPoint: "A",
         status: "STANDBY",
         distanceM: 0,
         updatedAt: ""
@@ -652,6 +754,7 @@
 
     let appState = {
       zone: { ...DEFAULT_ZONE },
+      qrPoints: buildDefaultQrPoints(DEFAULT_ZONE),
       users: { ...DEFAULT_USERS },
       alerts: {}
     };
@@ -661,12 +764,39 @@
     let audioCtx = null;
     let lastOutAlertTime = 0;
 
+    function normalizeQrPoints(rawQr) {
+      const base = buildDefaultQrPoints(appState.zone);
+      if (!rawQr || typeof rawQr !== "object") return base;
+      FLOORS.forEach(f => {
+        const floorObj = rawQr[f] || {};
+        ["A", "B"].forEach(q => {
+          const pt = floorObj[q] || {};
+          base[f][q] = {
+            lat: Number.isFinite(Number(pt.lat)) ? Number(pt.lat) : appState.zone.lat,
+            lng: Number.isFinite(Number(pt.lng)) ? Number(pt.lng) : appState.zone.lng
+          };
+        });
+      });
+      return base;
+    }
+
+    function getTargetCoords(floorCode, qrPoint) {
+      const f = FLOORS.includes(String(floorCode)) ? String(floorCode) : "G";
+      const q = ["A", "B"].includes(String(qrPoint).toUpperCase()) ? String(qrPoint).toUpperCase() : "A";
+      const pt = appState.qrPoints?.[f]?.[q];
+      if (pt && Number.isFinite(Number(pt.lat)) && Number.isFinite(Number(pt.lng))) {
+        return { lat: Number(pt.lat), lng: Number(pt.lng), floor: f, qr: q };
+      }
+      return { lat: Number(appState.zone.lat), lng: Number(appState.zone.lng), floor: f, qr: q };
+    }
+
     function loadLocalBackup() {
       try {
         const raw = localStorage.getItem("spscpv1_db_backup");
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.zone) appState.zone = { ...DEFAULT_ZONE, ...parsed.zone };
+          appState.qrPoints = normalizeQrPoints(parsed.qrPoints);
           if (parsed.users && Object.keys(parsed.users).length) appState.users = parsed.users;
           if (parsed.alerts) appState.alerts = parsed.alerts;
         }
@@ -717,10 +847,18 @@
       appState.zone = {
         lat: Number(newZone.lat),
         lng: Number(newZone.lng),
-        maxMeters: Math.max(5, Number(newZone.maxMeters) || 50)
+        maxMeters: Math.max(1, Number(newZone.maxMeters) || 7),
+        floorWidthM: Math.max(1, Number(newZone.floorWidthM) || 15),
+        floorHeightM: Math.max(1, Number(newZone.floorHeightM) || 5),
+        qrCountPerFloor: 2
       };
       saveLocalBackup();
       set(ref(db, "spscpv1/zone"), appState.zone).catch(() => {});
+    }
+
+    function syncQrPointsToStore() {
+      saveLocalBackup();
+      set(ref(db, "spscpv1/qrPoints"), appState.qrPoints).catch(() => {});
     }
 
     function syncUserToStore(usernameKey, userObj) {
@@ -740,8 +878,9 @@
         fullName: userObj.fullName || userObj.username,
         dept: userObj.dept || "Operation",
         floor: userObj.floor || "G",
+        qrPoint: userObj.qrPoint || "A",
         distanceM: Math.round(distMeters),
-        limitM: Number(appState.zone.maxMeters || 50),
+        limitM: Number(appState.zone.maxMeters || 7),
         time: new Date().toLocaleTimeString(),
         status: "ACTIVE"
       };
@@ -749,7 +888,7 @@
       playAlertBeep();
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("SPSCPV1 Standby Zone Alert", {
-          body: `${alertEntry.fullName} (Floor ${alertEntry.floor}) is ${alertEntry.distanceM}m outside the ${alertEntry.limitM}m zone.`
+          body: `${alertEntry.fullName} (Floor ${alertEntry.floor}, QR ${alertEntry.qrPoint}) is ${alertEntry.distanceM}m outside the ${alertEntry.limitM}m limit.`
         });
       }
 
@@ -774,9 +913,10 @@
       if (!existing) return;
 
       const dist = Math.round(distanceM);
-      const limit = Number(appState.zone.maxMeters || 50);
+      const limit = Number(appState.zone.maxMeters || 7);
       const leftZone = dist > limit;
       const nextStatus = leftZone ? "LEFT_ZONE" : "STANDBY";
+      const target = getTargetCoords(existing.floor, existing.qrPoint);
 
       const updatedUser = {
         ...existing,
@@ -797,7 +937,7 @@
         : `<span class="badge-ok">IN STANDBY ZONE (${dist}m / ${limit}m)</span>`;
 
       document.getElementById("gpsDetailText").textContent =
-        `Coords: ${lat.toFixed(6)}, ${lng.toFixed(6)} • Distance: ${dist}m • Updated: ${updatedUser.updatedAt}`;
+        `Floor ${target.floor} • QR ${target.qr} (${target.lat}, ${target.lng}) • Distance: ${dist}m • Updated: ${updatedUser.updatedAt}`;
 
       if (leftZone) {
         pushLeaveAlert(updatedUser, dist);
@@ -805,11 +945,22 @@
       renderAll();
     }
 
+    window.updateActiveQrTargetPreview = function () {
+      const f = document.getElementById("checkinFloor").value;
+      const q = document.getElementById("checkinQrPoint").value;
+      const target = getTargetCoords(f, q);
+      document.getElementById("activeQrTargetInfo").textContent =
+        `Checking against Floor ${target.floor} — QR ${target.qr}: (${target.lat}, ${target.lng}) within ${appState.zone.maxMeters}m`;
+    };
+
     window.startGpsWatch = function () {
       if (!currentUser) return;
       const chosenFloor = document.getElementById("checkinFloor").value;
-      syncUserToStore(currentUser.username, { ...currentUser, floor: chosenFloor });
+      const chosenQr = document.getElementById("checkinQrPoint").value;
+      syncUserToStore(currentUser.username, { ...currentUser, floor: chosenFloor, qrPoint: chosenQr });
       currentUser.floor = chosenFloor;
+      currentUser.qrPoint = chosenQr;
+      updateActiveQrTargetPreview();
 
       if (!navigator.geolocation) {
         document.getElementById("gpsStateText").innerHTML = `<span class="badge-alert">GPS Unavailable</span>`;
@@ -822,12 +973,8 @@
       watchId = navigator.geolocation.watchPosition(
         pos => {
           const { latitude, longitude } = pos.coords;
-          const dist = haversineMeters(
-            latitude,
-            longitude,
-            Number(appState.zone.lat),
-            Number(appState.zone.lng)
-          );
+          const target = getTargetCoords(chosenFloor, chosenQr);
+          const dist = haversineMeters(latitude, longitude, target.lat, target.lng);
           evaluateDistanceAndUpdate(currentUser.username, latitude, longitude, dist);
         },
         err => {
@@ -847,13 +994,21 @@
 
     window.testSimulateLeaveZone = function (extraMeters = 7) {
       if (!currentUser) return;
+      const chosenFloor = document.getElementById("checkinFloor").value;
+      const chosenQr = document.getElementById("checkinQrPoint").value;
+      syncUserToStore(currentUser.username, { ...currentUser, floor: chosenFloor, qrPoint: chosenQr });
+      currentUser.floor = chosenFloor;
+      currentUser.qrPoint = chosenQr;
+
       const offset = Math.max(1, Number(extraMeters) || 7);
-      const limit = Number(appState.zone.maxMeters || 50);
+      const limit = Number(appState.zone.maxMeters || 7);
       const simulatedDist = limit + offset;
+      const target = getTargetCoords(chosenFloor, chosenQr);
+
       evaluateDistanceAndUpdate(
         currentUser.username,
-        Number(appState.zone.lat) + 0.0001,
-        Number(appState.zone.lng) + 0.0001,
+        target.lat + 0.0001,
+        target.lng + 0.0001,
         simulatedDist
       );
     };
@@ -870,10 +1025,57 @@
       syncZoneToStore({
         lat: Number(document.getElementById("zoneLat").value),
         lng: Number(document.getElementById("zoneLng").value),
-        maxMeters: Number(document.getElementById("zoneRadius").value)
+        maxMeters: Number(document.getElementById("zoneRadius").value),
+        floorWidthM: Number(document.getElementById("floorWidth").value),
+        floorHeightM: Number(document.getElementById("floorHeight").value)
       });
       renderAll();
       alert("Zone saved to Firebase!");
+    };
+
+    window.loadFloorQrInputs = function () {
+      const f = document.getElementById("qrConfigFloor").value;
+      const ptA = getTargetCoords(f, "A");
+      const ptB = getTargetCoords(f, "B");
+      document.getElementById("qrALat").value = ptA.lat;
+      document.getElementById("qrALng").value = ptA.lng;
+      document.getElementById("qrBLat").value = ptB.lat;
+      document.getElementById("qrBLng").value = ptB.lng;
+    };
+
+    window.fillQrFromCurrentGps = function (qrCode) {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        if (qrCode === "A") {
+          document.getElementById("qrALat").value = lat;
+          document.getElementById("qrALng").value = lng;
+        } else {
+          document.getElementById("qrBLat").value = lat;
+          document.getElementById("qrBLng").value = lng;
+        }
+      });
+    };
+
+    window.saveFloorQrCoords = function () {
+      const f = document.getElementById("qrConfigFloor").value;
+      const aLat = Number(document.getElementById("qrALat").value);
+      const aLng = Number(document.getElementById("qrALng").value);
+      const bLat = Number(document.getElementById("qrBLat").value);
+      const bLng = Number(document.getElementById("qrBLng").value);
+
+      if (!Number.isFinite(aLat) || !Number.isFinite(aLng) || !Number.isFinite(bLat) || !Number.isFinite(bLng)) {
+        return alert("Please enter valid latitude and longitude for both QR A and QR B.");
+      }
+
+      appState.qrPoints[f] = {
+        A: { lat: aLat, lng: aLng },
+        B: { lat: bLat, lng: bLng }
+      };
+      syncQrPointsToStore();
+      renderAll();
+      alert(`Saved QR A and QR B coordinates for Floor ${f}!`);
     };
 
     window.addOrUpdateUser = function () {
@@ -895,6 +1097,7 @@
         role,
         dept,
         floor,
+        qrPoint: prev.qrPoint || "A",
         status: prev.status || "STANDBY",
         distanceM: prev.distanceM || 0,
         updatedAt: prev.updatedAt || new Date().toLocaleTimeString()
@@ -918,7 +1121,7 @@
 
       const user = matchedKey ? appState.users[matchedKey] : null;
       if (!user || pass !== String(user.password || "1234")) {
-        errEl.textContent = "Invalid User ID / Staff ID or password. (Default Admin: pheaktra / 1234)";
+        errEl.textContent = "Invalid User ID / Staff ID or password.";
         return;
       }
 
@@ -957,9 +1160,14 @@
 
       document.getElementById("headerDeptBadge").textContent = currentUser.dept;
       document.getElementById("checkinFloor").value = currentUser.floor || "1";
+      document.getElementById("checkinQrPoint").value = currentUser.qrPoint || "A";
       document.getElementById("zoneLat").value = appState.zone.lat;
       document.getElementById("zoneLng").value = appState.zone.lng;
       document.getElementById("zoneRadius").value = appState.zone.maxMeters;
+      document.getElementById("floorWidth").value = appState.zone.floorWidthM;
+      document.getElementById("floorHeight").value = appState.zone.floorHeightM;
+      loadFloorQrInputs();
+      updateActiveQrTargetPreview();
 
       const isAdminOrBoss = currentUser.role === "ADMIN" || currentUser.role === "BOSS";
       document.getElementById("tabUsers").classList.toggle("hidden", !isAdminOrBoss);
@@ -986,15 +1194,18 @@
       selectedFloor = floorCode;
       const panel = document.getElementById("floorDetailPanel");
       panel.classList.remove("hidden");
+      const ptA = getTargetCoords(floorCode, "A");
+      const ptB = getTargetCoords(floorCode, "B");
       document.getElementById("floorDetailTitle").textContent =
-        floorCode === "G" ? "Ground Floor (G) Staff" : `Floor ${floorCode} Staff`;
+        (floorCode === "G" ? "Ground Floor (G)" : `Floor ${floorCode}`) +
+        ` • W: ${appState.zone.floorWidthM}m × H: ${appState.zone.floorHeightM}m • A:(${ptA.lat},${ptA.lng}) B:(${ptB.lat},${ptB.lng})`;
 
       const list = Object.values(appState.users).filter(u => String(u.floor) === String(floorCode));
       document.getElementById("floorDetailList").innerHTML = list.length
         ? list.map(u => `
           <div class="user-row">
             <div>
-              <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span>
+              <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
               <div class="small">Distance: ${u.distanceM || 0}m • Updated: ${u.updatedAt || "—"}</div>
             </div>
             <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status || "STANDBY"}</span>
@@ -1012,13 +1223,24 @@
       const baseUrl = window.location.href.split("#")[0].split("?")[0];
       document.getElementById("qrCardsGrid").innerHTML = FLOORS.map(f => {
         const label = f === "G" ? "Ground Floor (G)" : `Floor ${f}`;
-        const url = `${baseUrl}?floor=${encodeURIComponent(f)}`;
-        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(url)}`;
+        const pairHtml = ["A", "B"].map(q => {
+          const pt = getTargetCoords(f, q);
+          const url = `${baseUrl}?floor=${encodeURIComponent(f)}&qr=${encodeURIComponent(q)}`;
+          const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(url)}`;
+          return `
+            <div class="qr-subcard">
+              <strong>QR ${q}</strong>
+              <div class="small" style="margin-top:2px;">(${pt.lat}, ${pt.lng})</div>
+              <img class="qr-img" src="${qrSrc}" alt="${label} QR ${q}" />
+              <div class="qr-link-box">${url}</div>
+            </div>
+          `;
+        });
         return `
           <div class="qr-floor-card">
             <strong>${label}</strong>
-            <img class="qr-img" src="${qrSrc}" alt="${label} QR" />
-            <div class="qr-link-box">${url}</div>
+            <div class="small" style="margin-top:2px;">W: ${appState.zone.floorWidthM}m • H: ${appState.zone.floorHeightM}m • Limit: ${appState.zone.maxMeters}m</div>
+            <div class="qr-pair">${pairHtml.join("")}</div>
           </div>
         `;
       }).join("");
@@ -1044,17 +1266,23 @@
       document.getElementById("deptCountGEP").textContent = `GEP: ${staffArr.filter(u => u.dept === "GEP").length}`;
       document.getElementById("deptCountOperation").textContent = `Operation: ${staffArr.filter(u => u.dept === "Operation").length}`;
 
+      document.getElementById("allFloorsQrSummary").innerHTML = FLOORS.map(f => {
+        const a = getTargetCoords(f, "A");
+        const b = getTargetCoords(f, "B");
+        return `<strong>Floor ${f}:</strong> A(${a.lat}, ${a.lng}) • B(${b.lat}, ${b.lng})`;
+      }).join(" &nbsp;|&nbsp; ");
+
       const banner = document.getElementById("alertBanner");
       const alertsBox = document.getElementById("activeAlertsBox");
       if (activeAlerts.length > 0) {
         const top = activeAlerts[0];
         banner.style.display = "block";
-        banner.textContent = `ALERT: ${top.fullName} (Floor ${top.floor}) is ${top.distanceM}m outside the ${top.limitM}m standby zone (${top.time}).`;
+        banner.textContent = `ALERT: ${top.fullName} (Floor ${top.floor}, QR ${top.qrPoint || "A"}) is ${top.distanceM}m outside the ${top.limitM}m standby zone (${top.time}).`;
         alertsBox.classList.remove("hidden");
         document.getElementById("activeAlertsList").innerHTML = activeAlerts.map(a => `
           <div class="user-row">
             <div>
-              <strong>${a.fullName}</strong> (Floor ${a.floor}) — <span class="badge-alert">${a.distanceM}m</span> (limit ${a.limitM}m)
+              <strong>${a.fullName}</strong> (Floor ${a.floor}, QR ${a.qrPoint || "A"}) — <span class="badge-alert">${a.distanceM}m</span> (limit ${a.limitM}m)
               <div class="small">${a.time}</div>
             </div>
             <button type="button" class="btn-standby btn-sm" onclick="resolveAlert('${a.id}')">Resolve</button>
@@ -1074,9 +1302,10 @@
               <span>${title}</span>
               <span class="dept-badge">${list.length}</span>
             </div>
+            <div class="small" style="margin-top:2px;">W: ${appState.zone.floorWidthM}m • H: ${appState.zone.floorHeightM}m • 2 QR</div>
             ${list.slice(0, 3).map(u => `
               <div class="staff-line">
-                <span>${u.fullName}</span>
+                <span>${u.fullName} (QR ${u.qrPoint || "A"})</span>
                 <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status === "LEFT_ZONE" ? "LEFT" : "OK"}</span>
               </div>
             `).join("") || `<div class="small">No staff on floor</div>`}
@@ -1088,21 +1317,26 @@
         <div class="user-row">
           <div>
             <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId})
-            <div class="small">${u.role} • ${u.dept} • Floor ${u.floor} • ${u.distanceM || 0}m</div>
+            <div class="small">${u.role} • ${u.dept} • Floor ${u.floor} (QR ${u.qrPoint || "A"}) • ${u.distanceM || 0}m</div>
           </div>
           <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status || "STANDBY"}</span>
         </div>
       `).join("");
 
       if (currentUser) {
+        const pt = getTargetCoords(currentUser.floor, currentUser.qrPoint);
         document.getElementById("profileCardContent").innerHTML = `
           <div><strong>Name:</strong> ${currentUser.fullName}</div>
           <div class="small"><strong>Username:</strong> ${currentUser.username} • <strong>Staff ID:</strong> ${currentUser.staffId}</div>
-          <div class="small"><strong>Role:</strong> ${currentUser.role} • <strong>Department:</strong> ${currentUser.dept} • <strong>Floor:</strong> ${currentUser.floor}</div>
-          <div class="small"><strong>Zone Limit:</strong> ${appState.zone.maxMeters}m from (${appState.zone.lat}, ${appState.zone.lng})</div>
+          <div class="small"><strong>Role:</strong> ${currentUser.role} • <strong>Department:</strong> ${currentUser.dept} • <strong>Floor:</strong> ${currentUser.floor} (QR ${currentUser.qrPoint || "A"})</div>
+          <div class="small"><strong>Target QR GPS:</strong> (${pt.lat}, ${pt.lng}) • <strong>Limit:</strong> ${appState.zone.maxMeters}m • <strong>Floor Size:</strong> ${appState.zone.floorWidthM}m W × ${appState.zone.floorHeightM}m H</div>
         `;
       }
 
+      if (document.getElementById("checkinFloor")) {
+        updateActiveQrTargetPreview();
+      }
+      renderQrCards();
       if (selectedFloor) openFloorDetail(selectedFloor);
     }
 
@@ -1110,15 +1344,30 @@
       onValue(ref(db, "spscpv1/zone"), snap => {
         if (snap.exists()) {
           appState.zone = { ...DEFAULT_ZONE, ...snap.val() };
-          if (!document.activeElement || !["zoneLat", "zoneLng", "zoneRadius"].includes(document.activeElement.id)) {
+          if (!document.activeElement || !["zoneLat", "zoneLng", "zoneRadius", "floorWidth", "floorHeight"].includes(document.activeElement.id)) {
             document.getElementById("zoneLat").value = appState.zone.lat;
             document.getElementById("zoneLng").value = appState.zone.lng;
             document.getElementById("zoneRadius").value = appState.zone.maxMeters;
+            document.getElementById("floorWidth").value = appState.zone.floorWidthM;
+            document.getElementById("floorHeight").value = appState.zone.floorHeightM;
           }
           saveLocalBackup();
           renderAll();
         } else {
           set(ref(db, "spscpv1/zone"), appState.zone).catch(() => {});
+        }
+      });
+
+      onValue(ref(db, "spscpv1/qrPoints"), snap => {
+        if (snap.exists()) {
+          appState.qrPoints = normalizeQrPoints(snap.val());
+          if (!document.activeElement || !["qrALat", "qrALng", "qrBLat", "qrBLng"].includes(document.activeElement.id)) {
+            loadFloorQrInputs();
+          }
+          saveLocalBackup();
+          renderAll();
+        } else {
+          set(ref(db, "spscpv1/qrPoints"), appState.qrPoints).catch(() => {});
         }
       });
 
@@ -1143,14 +1392,20 @@
     }
 
     loadLocalBackup();
-    renderQrCards();
     attachFirebaseListeners();
 
     const params = new URLSearchParams(window.location.search);
     const qrFloor = params.get("floor");
+    const qrPoint = params.get("qr");
     if (qrFloor && FLOORS.includes(qrFloor)) {
       document.getElementById("checkinFloor").value = qrFloor;
+      document.getElementById("qrConfigFloor").value = qrFloor;
     }
+    if (qrPoint && ["A", "B"].includes(qrPoint.toUpperCase())) {
+      document.getElementById("checkinQrPoint").value = qrPoint.toUpperCase();
+    }
+    loadFloorQrInputs();
+    updateActiveQrTargetPreview();
 
     const savedSessionUser = localStorage.getItem("spscpv1_session_user");
     if (savedSessionUser && appState.users[savedSessionUser]) {
