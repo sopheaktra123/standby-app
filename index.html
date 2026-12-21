@@ -72,7 +72,7 @@
       animation: bgShift 16s ease infinite;
     }
 
-    .container { max-width: 900px; margin: 0 auto; }
+    .container { max-width: 920px; margin: 0 auto; }
     .anim-enter { animation: fadeSlideUp 0.36s var(--ease-out) both; }
 
     .ico { width: 16px; height: 16px; display: inline-block; vertical-align: -2px; flex-shrink: 0; fill: currentColor; }
@@ -258,13 +258,13 @@
     .btn-dark { background: linear-gradient(135deg, var(--navy-800), var(--navy-900)); }
     .btn-primary { background: linear-gradient(135deg, #3b82f6, var(--blue)); }
     .btn-warn { background: linear-gradient(135deg, #f59e0b, var(--amber)); }
-    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; margin: 0; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; margin: 0; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .btn-row button { margin-top: 6px; }
 
     .role-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .role-main { background: #fef3c7; color: #92400e; }
-    .role-boss { background: #dbeafe; color: #1d4ed8; }
+    .role-coord { background: #dbeafe; color: #1d4ed8; }
     .role-staff { background: #dcfce7; color: #15803d; }
     .dept-badge { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #1e293b; }
     .id-chip { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -315,7 +315,7 @@
 
     @media print {
       body { background: #ffffff !important; padding: 0 !important; animation: none !important; }
-      #loginView, #dashboardHeaderCard, #alertBanner, #appTabs, #monitorSection, #deptFolderSection, #usersSection, #checkinSection, #profileSection { display: none !important; }
+      #loginView, #dashboardHeaderCard, #alertBanner, #appTabs, #monitorSection, #coordFolderSection, #usersSection, #checkinSection, #profileSection { display: none !important; }
       #qrSection { display: block !important; box-shadow: none !important; border: none !important; }
     }
   </style>
@@ -345,7 +345,7 @@
 
       <div class="glass-card">
         <h1 class="login-title">WELCOME TO SPSCPV1</h1>
-        <div class="login-sub">ADMIN • BOSS (KGE / GEP / OPERATION) • STAFF</div>
+        <div class="login-sub">ADMIN • COORDINATOR (KGE / GEP / OPERATION) • STAFF</div>
 
         <div class="input-group">
           <div class="input-icon" aria-hidden="true">
@@ -447,6 +447,7 @@
           <span class="dept-pill" id="deptCountKGE">KGE: 0</span>
           <span class="dept-pill" id="deptCountGEP">GEP: 0</span>
           <span class="dept-pill" id="deptCountOPERATION">OPERATION: 0</span>
+          <span class="dept-pill" id="deptCountADMIN">ADMIN: 0</span>
         </div>
       </div>
 
@@ -457,9 +458,9 @@
           <svg class="ico"><use href="#i-board"></use></svg>
           <span>Live Floor Board</span>
         </button>
-        <button id="tabDeptFolder" class="tab-btn" onclick="switchTab('deptFolder')">
+        <button id="tabCoordFolder" class="tab-btn" onclick="switchTab('coordFolder')">
           <svg class="ico"><use href="#i-building"></use></svg>
-          <span id="deptFolderTabLabel">Dept Folder</span>
+          <span id="coordFolderTabLabel">Dept Folder</span>
         </button>
         <button id="tabUsers" class="tab-btn" onclick="switchTab('users')">
           <svg class="ico"><use href="#i-users"></use></svg>
@@ -479,7 +480,7 @@
         </button>
       </div>
 
-      <!-- LIVE FLOOR BOARD (ADMIN & BOSS) -->
+      <!-- LIVE FLOOR BOARD -->
       <div id="monitorSection" class="card anim-enter">
         <h2>
           <svg class="ico ico-lg"><use href="#i-board"></use></svg>
@@ -505,61 +506,41 @@
         </div>
       </div>
 
-      <!-- DEPARTMENT FOLDER (MANAGER / BOSS CONTROL FOR OWN DEPARTMENT) -->
-      <div id="deptFolderSection" class="card hidden">
-        <h2 id="deptFolderHeading">Department Manager Folder</h2>
-        <div id="deptFolderDesc" class="small" style="margin-top:0;">
-          Manage staff, permissions, and passwords inside your department.
+      <!-- COORDINATOR DEPARTMENT FOLDER (VIEW ONLY: STANDBY / LEFT ZONE FOR OWN DEPT STAFF) -->
+      <div id="coordFolderSection" class="card hidden">
+        <h2 id="coordFolderHeading">Department Coordinator Folder</h2>
+        <div id="coordFolderDesc" class="small" style="margin-top:0;">
+          View standby and leave-zone status for staff in your department only (read-only).
         </div>
-
-        <div class="qr-coord-box">
-          <h3>Add / Update Staff in My Department</h3>
-          <div class="coord-row">
-            <div>
-              <label>Username</label>
-              <input id="mgrUsername" type="text" placeholder="e.g. dara" />
-            </div>
-            <div>
-              <label>Numeric Staff ID</label>
-              <input id="mgrStaffId" type="text" placeholder="e.g. 170" />
-            </div>
-            <div>
-              <label>Full Name</label>
-              <input id="mgrFullName" type="text" placeholder="e.g. Chan Dara" />
-            </div>
-          </div>
-          <div class="coord-row">
-            <div>
-              <label>Role / Permission</label>
-              <select id="mgrRole">
-                <option value="STAFF">STAFF (Profile Only)</option>
-                <option value="BOSS">BOSS (Department Manager)</option>
-              </select>
-            </div>
-            <div>
-              <label>Floor</label>
-              <select id="mgrFloor">
-                <option value="G">Ground Floor (G)</option>
-                <option value="1">Floor 1</option>
-                <option value="2">Floor 2</option>
-                <option value="3">Floor 3</option>
-                <option value="4">Floor 4</option>
-                <option value="5">Floor 5</option>
-              </select>
-            </div>
-            <div>
-              <label>Password (leave blank to keep)</label>
-              <input id="mgrPassword" type="password" placeholder="New password" />
-            </div>
-          </div>
-          <button type="button" class="btn-standby" onclick="saveDeptStaff()">Save Department Staff</button>
-        </div>
-
-        <div id="deptStaffList" style="margin-top:14px;"></div>
+        <div id="coordStaffList" style="margin-top:12px;"></div>
       </div>
 
       <!-- ADMIN & ZONE CONTROL (ADMIN ONLY) -->
       <div id="usersSection" class="card hidden">
+        <h2>Admin Account Working Date, Working Time &amp; Day Off</h2>
+        <div class="qr-coord-box">
+          <div class="coord-row">
+            <div>
+              <label>Admin Working Date</label>
+              <input id="adminWorkDate" type="date" />
+            </div>
+            <div>
+              <label>Admin Working Time</label>
+              <input id="adminWorkTime" type="text" placeholder="e.g. 07:30 - 17:00" />
+            </div>
+            <div>
+              <label>Admin Day Off</label>
+              <input id="adminDayOff" type="text" placeholder="e.g. Sunday" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-standby btn-sm" onclick="saveAdminSchedule()">Save Admin Schedule</button>
+          </div>
+          <div id="adminScheduleSummary" class="small"></div>
+        </div>
+
+        <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
+
         <h2>Building Standby Zone, Width &amp; Height</h2>
         <div class="coord-row">
           <div>
@@ -648,11 +629,11 @@
 
         <hr style="margin:18px 0; border:none; border-top:1px solid var(--slate-200);" />
 
-        <h2>All Users — Permissions, Department &amp; Password Control</h2>
+        <h2>Admin User Management — Add, Delete &amp; Reset Password</h2>
         <div class="coord-row">
           <div>
             <label>Username</label>
-            <input id="newUsername" type="text" placeholder="e.g. kge_mgr" />
+            <input id="newUsername" type="text" placeholder="e.g. kge_coord" />
           </div>
           <div>
             <label>Numeric Staff ID</label>
@@ -660,15 +641,15 @@
           </div>
           <div>
             <label>Full Name</label>
-            <input id="newFullName" type="text" placeholder="e.g. KGE Manager" />
+            <input id="newFullName" type="text" placeholder="e.g. KGE Coordinator" />
           </div>
         </div>
         <div class="coord-row">
           <div>
-            <label>Permission Role</label>
+            <label>Role</label>
             <select id="newRole">
               <option value="STAFF">STAFF (Profile Only)</option>
-              <option value="BOSS">BOSS (Department Manager)</option>
+              <option value="COORDINATOR">COORDINATOR (Dept View Only)</option>
               <option value="ADMIN">ADMIN (Full Control)</option>
             </select>
           </div>
@@ -678,6 +659,7 @@
               <option value="KGE">KGE</option>
               <option value="GEP">GEP</option>
               <option value="OPERATION">OPERATION</option>
+              <option value="ADMIN">ADMIN</option>
             </select>
           </div>
           <div>
@@ -692,11 +674,11 @@
             </select>
           </div>
           <div>
-            <label>Password (leave blank to keep)</label>
-            <input id="newPassword" type="password" placeholder="Set or change password" />
+            <label>Password / Reset Password</label>
+            <input id="newPassword" type="text" placeholder="Set or reset password" />
           </div>
         </div>
-        <button type="button" class="btn-dark" onclick="addOrUpdateUser()">Save User &amp; Permissions</button>
+        <button type="button" class="btn-dark" onclick="addOrUpdateUser()">Save User</button>
 
         <div id="staffAccountsList" style="margin-top:14px;"></div>
       </div>
@@ -752,22 +734,6 @@
       <div id="profileSection" class="card hidden">
         <h2>My Profile</h2>
         <div id="profileCardContent" class="profile-box"></div>
-
-        <div class="qr-coord-box">
-          <h3>Change My Password</h3>
-          <div class="coord-row">
-            <div>
-              <label>New Password</label>
-              <input id="selfNewPassword" type="password" placeholder="Enter new password" />
-            </div>
-            <div>
-              <label>Confirm New Password</label>
-              <input id="selfConfirmPassword" type="password" placeholder="Confirm new password" />
-            </div>
-          </div>
-          <button type="button" class="btn-dark btn-sm" onclick="changeOwnPassword()">Update Password</button>
-          <div id="selfPasswordMsg" class="small"></div>
-        </div>
       </div>
     </div>
   </div>
@@ -775,7 +741,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
-      getDatabase, ref, set, push, update, onValue
+      getDatabase, ref, set, remove, push, update, onValue
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const firebaseConfig = {
@@ -790,7 +756,7 @@
     };
 
     const FLOORS = ["G", "1", "2", "3", "4", "5"];
-    const DEPTS = ["KGE", "GEP", "OPERATION"];
+    const DEPTS = ["KGE", "GEP", "OPERATION", "ADMIN"];
     const DEFAULT_ZONE = {
       lat: 11.5235,
       lng: 104.8765,
@@ -799,18 +765,24 @@
       floorHeightM: 5,
       qrCountPerFloor: 2
     };
+    const DEFAULT_ADMIN_SCHEDULE = {
+      workDate: "2026-12-21",
+      workTime: "07:30 - 17:00",
+      dayOff: "Sunday"
+    };
 
     function normalizeDept(deptVal) {
       const clean = String(deptVal || "OPERATION").trim().toUpperCase();
       if (clean === "KGE") return "KGE";
       if (clean === "GEP") return "GEP";
+      if (clean === "ADMIN") return "ADMIN";
       return "OPERATION";
     }
 
     function normalizeRole(roleVal) {
       const clean = String(roleVal || "STAFF").trim().toUpperCase();
       if (clean === "ADMIN") return "ADMIN";
-      if (clean === "BOSS") return "BOSS";
+      if (clean === "COORDINATOR" || clean === "BOSS") return "COORDINATOR";
       return "STAFF";
     }
 
@@ -832,7 +804,7 @@
         password: "1234",
         fullName: "Say Sopheaktra",
         role: "ADMIN",
-        dept: "OPERATION",
+        dept: "ADMIN",
         floor: "1",
         qrPoint: "A",
         status: "STANDBY",
@@ -846,6 +818,7 @@
 
     let appState = {
       zone: { ...DEFAULT_ZONE },
+      adminSchedule: { ...DEFAULT_ADMIN_SCHEDULE },
       qrPoints: buildDefaultQrPoints(DEFAULT_ZONE),
       users: { ...DEFAULT_USERS },
       alerts: {}
@@ -888,6 +861,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.zone) appState.zone = { ...DEFAULT_ZONE, ...parsed.zone };
+          if (parsed.adminSchedule) appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...parsed.adminSchedule };
           appState.qrPoints = normalizeQrPoints(parsed.qrPoints);
           if (parsed.users && Object.keys(parsed.users).length) appState.users = parsed.users;
           if (parsed.alerts) appState.alerts = parsed.alerts;
@@ -935,6 +909,16 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function syncAdminScheduleToStore(sched) {
+      appState.adminSchedule = {
+        workDate: String(sched.workDate || DEFAULT_ADMIN_SCHEDULE.workDate).trim(),
+        workTime: String(sched.workTime || DEFAULT_ADMIN_SCHEDULE.workTime).trim(),
+        dayOff: String(sched.dayOff || DEFAULT_ADMIN_SCHEDULE.dayOff).trim()
+      };
+      saveLocalBackup();
+      set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule).catch(() => {});
+    }
+
     function syncZoneToStore(newZone) {
       appState.zone = {
         lat: Number(newZone.lat),
@@ -966,7 +950,6 @@
     }
 
     function pushLeaveAlert(userObj, distMeters) {
-      // ADMIN is exempt from zone-exit catches so others never catch or monitor Admin
       if (normalizeRole(userObj.role) === "ADMIN") return;
 
       const now = Date.now();
@@ -1114,6 +1097,17 @@
       );
     };
 
+    window.saveAdminSchedule = function () {
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      syncAdminScheduleToStore({
+        workDate: document.getElementById("adminWorkDate").value,
+        workTime: document.getElementById("adminWorkTime").value,
+        dayOff: document.getElementById("adminDayOff").value
+      });
+      renderAll();
+      alert("Admin working schedule saved!");
+    };
+
     window.useCurrentGpsAsZone = function () {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(pos => {
@@ -1123,6 +1117,7 @@
     };
 
     window.saveZoneConfig = function () {
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
       syncZoneToStore({
         lat: Number(document.getElementById("zoneLat").value),
         lng: Number(document.getElementById("zoneLng").value),
@@ -1160,6 +1155,7 @@
     };
 
     window.saveFloorQrCoords = function () {
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
       const f = document.getElementById("qrConfigFloor").value;
       const aLat = Number(document.getElementById("qrALat").value);
       const aLng = Number(document.getElementById("qrALng").value);
@@ -1179,50 +1175,16 @@
       alert(`Saved QR A and QR B coordinates for Floor ${f}!`);
     };
 
-    // BOSS saves staff in their own department only
-    window.saveDeptStaff = function () {
-      if (!currentUser || normalizeRole(currentUser.role) !== "BOSS") return;
-      const mgrDept = normalizeDept(currentUser.dept);
-      const uname = (document.getElementById("mgrUsername").value || "").trim().toLowerCase();
-      const staffId = (document.getElementById("mgrStaffId").value || "").trim();
-      const fullName = (document.getElementById("mgrFullName").value || "").trim() || uname;
-      const role = normalizeRole(document.getElementById("mgrRole").value);
-      const safeRole = role === "ADMIN" ? "STAFF" : role;
-      const floor = document.getElementById("mgrFloor").value;
-      const newPass = (document.getElementById("mgrPassword").value || "").trim();
-
-      if (!uname) return alert("Enter a username.");
-
-      const prev = appState.users[uname] || {};
-      syncUserToStore(uname, {
-        username: uname,
-        staffId: staffId || prev.staffId || String(Math.floor(100 + Math.random() * 899)),
-        password: newPass || prev.password || "1234",
-        fullName,
-        role: safeRole,
-        dept: mgrDept,
-        floor,
-        qrPoint: prev.qrPoint || "A",
-        status: prev.status || "STANDBY",
-        distanceM: prev.distanceM || 0,
-        updatedAt: prev.updatedAt || new Date().toLocaleTimeString()
-      });
-
-      document.getElementById("mgrUsername").value = "";
-      document.getElementById("mgrStaffId").value = "";
-      document.getElementById("mgrFullName").value = "";
-      document.getElementById("mgrPassword").value = "";
-      renderAll();
-    };
-
-    // ADMIN creates/updates any user, role, dept, floor, or password
+    // ADMIN ONLY: Add / Update user & set/reset password
     window.addOrUpdateUser = function () {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") {
+        return alert("Only ADMIN can add or update users.");
+      }
       const uname = (document.getElementById("newUsername").value || "").trim().toLowerCase();
       const staffId = (document.getElementById("newStaffId").value || "").trim();
       const fullName = (document.getElementById("newFullName").value || "").trim() || uname;
       const role = normalizeRole(document.getElementById("newRole").value);
-      const dept = normalizeDept(document.getElementById("newDept").value);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(document.getElementById("newDept").value);
       const floor = document.getElementById("newFloor").value;
       const newPass = (document.getElementById("newPassword").value || "").trim();
 
@@ -1250,48 +1212,39 @@
       renderAll();
     };
 
-    window.prefillUserForEdit = function (unameKey, isDeptFolder = false) {
+    // ADMIN ONLY: Reset a user's password
+    window.resetUserPassword = function (unameKey) {
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
       const u = appState.users[unameKey];
       if (!u) return;
-      if (isDeptFolder) {
-        document.getElementById("mgrUsername").value = u.username;
-        document.getElementById("mgrStaffId").value = u.staffId || "";
-        document.getElementById("mgrFullName").value = u.fullName || "";
-        document.getElementById("mgrRole").value = normalizeRole(u.role) === "BOSS" ? "BOSS" : "STAFF";
-        document.getElementById("mgrFloor").value = u.floor || "1";
-        document.getElementById("mgrPassword").value = "";
-      } else {
-        document.getElementById("newUsername").value = u.username;
-        document.getElementById("newStaffId").value = u.staffId || "";
-        document.getElementById("newFullName").value = u.fullName || "";
-        document.getElementById("newRole").value = normalizeRole(u.role);
-        document.getElementById("newDept").value = normalizeDept(u.dept);
-        document.getElementById("newFloor").value = u.floor || "1";
-        document.getElementById("newPassword").value = "";
-      }
+      const inputPass = (document.getElementById("newPassword").value || "").trim() || "1234";
+      syncUserToStore(unameKey, { ...u, password: inputPass });
+      alert(`Password for @${unameKey} reset to "${inputPass}".`);
     };
 
-    window.changeOwnPassword = function () {
-      if (!currentUser) return;
-      const p1 = (document.getElementById("selfNewPassword").value || "").trim();
-      const p2 = (document.getElementById("selfConfirmPassword").value || "").trim();
-      const msgEl = document.getElementById("selfPasswordMsg");
-
-      if (p1.length < 4) {
-        msgEl.innerHTML = `<span class="badge-alert">Password must be at least 4 characters.</span>`;
-        return;
+    // ADMIN ONLY: Delete a user
+    window.deleteUserAccount = function (unameKey) {
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (unameKey === currentUser.username) {
+        return alert("You cannot delete your active ADMIN account.");
       }
-      if (p1 !== p2) {
-        msgEl.innerHTML = `<span class="badge-alert">Passwords do not match.</span>`;
-        return;
-      }
+      delete appState.users[unameKey];
+      remove(ref(db, `spscpv1/users/${unameKey}`)).catch(() => {});
+      saveLocalBackup();
+      renderAll();
+    };
 
-      const updated = { ...appState.users[currentUser.username], password: p1 };
-      syncUserToStore(currentUser.username, updated);
-      currentUser = { ...updated };
-      document.getElementById("selfNewPassword").value = "";
-      document.getElementById("selfConfirmPassword").value = "";
-      msgEl.innerHTML = `<span class="badge-ok">Password updated.</span>`;
+    window.prefillUserForEdit = function (unameKey) {
+      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      const u = appState.users[unameKey];
+      if (!u) return;
+      document.getElementById("newUsername").value = u.username;
+      document.getElementById("newStaffId").value = u.staffId || "";
+      document.getElementById("newFullName").value = u.fullName || "";
+      document.getElementById("newRole").value = normalizeRole(u.role);
+      document.getElementById("newDept").value = normalizeDept(u.dept);
+      document.getElementById("newFloor").value = u.floor || "1";
+      document.getElementById("newPassword").value = "";
     };
 
     window.login = function () {
@@ -1333,7 +1286,7 @@
     function applySessionUi() {
       if (!currentUser) return;
       const role = normalizeRole(currentUser.role);
-      const dept = normalizeDept(currentUser.dept);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(currentUser.dept);
 
       document.getElementById("welcomeUser").textContent = currentUser.fullName;
       document.getElementById("headerUserId").textContent = `@${currentUser.username}`;
@@ -1343,21 +1296,25 @@
       badge.textContent = role;
       badge.className = "role-badge " + (
         role === "ADMIN" ? "role-main" :
-        role === "BOSS" ? "role-boss" : "role-staff"
+        role === "COORDINATOR" ? "role-coord" : "role-staff"
       );
 
       document.getElementById("headerDeptBadge").textContent = dept;
       document.getElementById("scopeLabel").textContent =
         role === "ADMIN"
-          ? "• Full Admin Access (KGE, GEP, OPERATION • Unmonitored)"
-          : role === "BOSS"
-            ? `• Department Manager Folder: ${dept}`
+          ? `• Dept: ADMIN • Work: ${appState.adminSchedule.workDate} (${appState.adminSchedule.workTime}) • Day Off: ${appState.adminSchedule.dayOff}`
+          : role === "COORDINATOR"
+            ? `• Coordinator View: ${dept} Staff Standby / Leave Zone`
             : `• Staff Profile View (${dept})`;
 
-      document.getElementById("deptFolderTabLabel").textContent = `${dept} Folder`;
-      document.getElementById("deptFolderHeading").textContent = `${dept} Department Manager Folder`;
-      document.getElementById("deptFolderDesc").textContent =
-        `Manage staff accounts, roles, and passwords inside ${dept} only.`;
+      document.getElementById("coordFolderTabLabel").textContent = `${dept} Staff`;
+      document.getElementById("coordFolderHeading").textContent = `${dept} Coordinator Folder`;
+      document.getElementById("coordFolderDesc").textContent =
+        `Showing standby and leave-zone status for ${dept} staff only.`;
+
+      document.getElementById("adminWorkDate").value = appState.adminSchedule.workDate;
+      document.getElementById("adminWorkTime").value = appState.adminSchedule.workTime;
+      document.getElementById("adminDayOff").value = appState.adminSchedule.dayOff;
 
       document.getElementById("checkinFloor").value = currentUser.floor || "1";
       document.getElementById("checkinQrPoint").value = currentUser.qrPoint || "A";
@@ -1371,16 +1328,16 @@
       loadFloorQrInputs();
       updateActiveQrTargetPreview();
 
-      // Permission tabs by role:
-      // STAFF -> ONLY "My Profile"
-      // BOSS  -> "Live Floor Board", "Dept Folder", "QR Floor Links", "My Check-In", "My Profile"
-      // ADMIN -> All tabs including "Admin & Zone"
+      // Permission tabs:
+      // STAFF       -> ONLY "My Profile"
+      // COORDINATOR -> "Live Floor Board", "Dept Staff", "QR Floor Links", "My Check-In", "My Profile" (no add/delete/reset)
+      // ADMIN       -> All tabs including "Admin & Zone"
       const isAdmin = role === "ADMIN";
-      const isBoss = role === "BOSS";
+      const isCoord = role === "COORDINATOR";
       const isStaff = role === "STAFF";
 
       document.getElementById("tabMonitor").classList.toggle("hidden", isStaff);
-      document.getElementById("tabDeptFolder").classList.toggle("hidden", !isBoss);
+      document.getElementById("tabCoordFolder").classList.toggle("hidden", !isCoord);
       document.getElementById("tabUsers").classList.toggle("hidden", !isAdmin);
       document.getElementById("tabQr").classList.toggle("hidden", isStaff);
       document.getElementById("tabCheckin").classList.toggle("hidden", isStaff);
@@ -1388,8 +1345,8 @@
 
       if (isStaff) {
         switchTab("profile");
-      } else if (isBoss) {
-        switchTab("deptFolder");
+      } else if (isCoord) {
+        switchTab("coordFolder");
       } else {
         switchTab("monitor");
       }
@@ -1399,9 +1356,12 @@
       if (currentUser && normalizeRole(currentUser.role) === "STAFF") {
         tabName = "profile";
       }
+      if (currentUser && normalizeRole(currentUser.role) === "COORDINATOR" && tabName === "users") {
+        tabName = "coordFolder";
+      }
       const map = {
         monitor: "monitorSection",
-        deptFolder: "deptFolderSection",
+        coordFolder: "coordFolderSection",
         users: "usersSection",
         qr: "qrSection",
         checkin: "checkinSection",
@@ -1421,7 +1381,7 @@
         return {
           ...u,
           role: r,
-          dept: normalizeDept(u.dept),
+          dept: r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept),
           status: r === "ADMIN" ? "STANDBY" : (u.status || "STANDBY"),
           distanceM: r === "ADMIN" ? 0 : (u.distanceM || 0)
         };
@@ -1431,12 +1391,8 @@
       const role = normalizeRole(currentUser.role);
       const dept = normalizeDept(currentUser.dept);
 
-      if (role === "ADMIN") {
-        // Admin sees all staff; non-admin catches are tracked, while Admin is always shown as STANDBY
-        return allUsers;
-      }
-      if (role === "BOSS") {
-        // Department manager sees their own department's staff (excluding ADMIN catches)
+      if (role === "ADMIN") return allUsers;
+      if (role === "COORDINATOR") {
         return allUsers.filter(u => u.dept === dept && u.role !== "ADMIN");
       }
       return [];
@@ -1454,7 +1410,7 @@
           const targetUser = appState.users[a.username];
           if (targetUser && normalizeRole(targetUser.role) === "ADMIN") return false;
           if (role === "ADMIN") return true;
-          if (role === "BOSS") return a.dept === dept;
+          if (role === "COORDINATOR") return a.dept === dept;
           return false;
         })
         .reverse();
@@ -1478,7 +1434,7 @@
               <strong>${u.fullName}</strong> <span class="id-chip">ID: ${u.staffId}</span> <span class="dept-badge">${u.dept}</span> <span class="id-chip">QR ${u.qrPoint || "A"}</span>
               <div class="small">Distance: ${u.distanceM || 0}m • Updated: ${u.updatedAt || "—"}</div>
             </div>
-            <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status || "STANDBY"}</span>
+            <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status === "LEFT_ZONE" ? "LEFT ZONE" : "STANDBY"}</span>
           </div>
         `).join("")
         : `<div class="small">No visible staff on this floor.</div>`;
@@ -1533,6 +1489,10 @@
       document.getElementById("deptCountKGE").textContent = `KGE: ${allUsersArr.filter(u => normalizeDept(u.dept) === "KGE").length}`;
       document.getElementById("deptCountGEP").textContent = `GEP: ${allUsersArr.filter(u => normalizeDept(u.dept) === "GEP").length}`;
       document.getElementById("deptCountOPERATION").textContent = `OPERATION: ${allUsersArr.filter(u => normalizeDept(u.dept) === "OPERATION").length}`;
+      document.getElementById("deptCountADMIN").textContent = `ADMIN: ${allUsersArr.filter(u => normalizeDept(u.dept) === "ADMIN" || normalizeRole(u.role) === "ADMIN").length}`;
+
+      document.getElementById("adminScheduleSummary").textContent =
+        `Saved Admin Schedule — Date: ${appState.adminSchedule.workDate} • Time: ${appState.adminSchedule.workTime} • Day Off: ${appState.adminSchedule.dayOff}`;
 
       document.getElementById("allFloorsQrSummary").innerHTML = FLOORS.map(f => {
         const a = getTargetCoords(f, "A");
@@ -1574,46 +1534,47 @@
             ${list.slice(0, 3).map(u => `
               <div class="staff-line">
                 <span>${u.fullName} (${u.dept})</span>
-                <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status === "LEFT_ZONE" ? "LEFT" : "OK"}</span>
+                <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status === "LEFT_ZONE" ? "LEFT ZONE" : "STANDBY"}</span>
               </div>
             `).join("") || `<div class="small">No visible staff on floor</div>`}
           </button>
         `;
       }).join("");
 
-      // BOSS department folder list
-      if (currentUser && normalizeRole(currentUser.role) === "BOSS") {
-        const mgrDept = normalizeDept(currentUser.dept);
-        const deptUsers = allUsersArr.filter(u => normalizeDept(u.dept) === mgrDept && normalizeRole(u.role) !== "ADMIN");
-        document.getElementById("deptStaffList").innerHTML = deptUsers.length
-          ? deptUsers.map(u => `
-            <div class="user-row">
-              <div>
-                <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId})
-                <div class="small">${normalizeRole(u.role)} • ${mgrDept} • Floor ${u.floor} • ${u.distanceM || 0}m</div>
+      // COORDINATOR folder: read-only standby / leave-zone list for own department
+      if (currentUser && normalizeRole(currentUser.role) === "COORDINATOR") {
+        const coordDept = normalizeDept(currentUser.dept);
+        const deptUsers = allUsersArr.filter(u => normalizeDept(u.dept) === coordDept && normalizeRole(u.role) !== "ADMIN");
+        document.getElementById("coordStaffList").innerHTML = deptUsers.length
+          ? deptUsers.map(u => {
+            const isLeft = u.status === "LEFT_ZONE";
+            return `
+              <div class="user-row">
+                <div>
+                  <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId})
+                  <div class="small">${coordDept} • Floor ${u.floor} • QR ${u.qrPoint || "A"} • Distance: ${u.distanceM || 0}m</div>
+                </div>
+                <span class="${isLeft ? "badge-alert" : "badge-ok"}">${isLeft ? "LEFT ZONE" : "STANDBY"}</span>
               </div>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status || "STANDBY"}</span>
-                <button type="button" class="btn-primary btn-sm" onclick="prefillUserForEdit('${u.username}', true)">Edit / Password</button>
-              </div>
-            </div>
-          `).join("")
-          : `<div class="small">No staff in ${mgrDept} yet.</div>`;
+            `;
+          }).join("")
+          : `<div class="small">No staff assigned to ${coordDept}.</div>`;
       }
 
-      // ADMIN all users list
+      // ADMIN users list: Edit, Reset Password, Delete
       document.getElementById("staffAccountsList").innerHTML = allUsersArr.map(u => {
         const r = normalizeRole(u.role);
-        const d = normalizeDept(u.dept);
+        const d = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept);
         return `
           <div class="user-row">
             <div>
               <strong>${u.fullName}</strong> (@${u.username} • ID: ${u.staffId})
-              <div class="small">${r} • ${d} • Floor ${u.floor} • ${r === "ADMIN" ? "Unmonitored" : ((u.distanceM || 0) + "m")}</div>
+              <div class="small">${r} • ${d} • Floor ${u.floor} • ${r === "ADMIN" ? "STANDBY (Unmonitored)" : (u.status || "STANDBY")}</div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span class="badge-ok">${r === "ADMIN" ? "STANDBY" : (u.status || "STANDBY")}</span>
-              <button type="button" class="btn-primary btn-sm" onclick="prefillUserForEdit('${u.username}', false)">Edit / Password</button>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn-primary btn-sm" onclick="prefillUserForEdit('${u.username}')">Edit</button>
+              <button type="button" class="btn-warn btn-sm" onclick="resetUserPassword('${u.username}')">Reset Pass</button>
+              ${u.username !== "pheaktra" ? `<button type="button" class="btn-leave btn-sm" onclick="deleteUserAccount('${u.username}')">Delete</button>` : ""}
             </div>
           </div>
         `;
@@ -1621,12 +1582,16 @@
 
       if (currentUser) {
         const r = normalizeRole(currentUser.role);
-        const d = normalizeDept(currentUser.dept);
+        const d = r === "ADMIN" ? "ADMIN" : normalizeDept(currentUser.dept);
         const pt = getTargetCoords(currentUser.floor, currentUser.qrPoint);
+        const schedHtml = r === "ADMIN"
+          ? `<div class="small"><strong>Working Date:</strong> ${appState.adminSchedule.workDate} • <strong>Working Time:</strong> ${appState.adminSchedule.workTime} • <strong>Day Off:</strong> ${appState.adminSchedule.dayOff}</div>`
+          : "";
         document.getElementById("profileCardContent").innerHTML = `
           <div><strong>Name:</strong> ${currentUser.fullName}</div>
           <div class="small"><strong>Username:</strong> ${currentUser.username} • <strong>Staff ID:</strong> ${currentUser.staffId}</div>
           <div class="small"><strong>Role:</strong> ${r} • <strong>Department:</strong> ${d} • <strong>Floor:</strong> ${currentUser.floor} (QR ${currentUser.qrPoint || "A"})</div>
+          ${schedHtml}
           <div class="small"><strong>Target QR GPS:</strong> (${pt.lat}, ${pt.lng}) • <strong>Limit:</strong> ${appState.zone.maxMeters}m • <strong>Floor Size:</strong> ${appState.zone.floorWidthM}m W × ${appState.zone.floorHeightM}m H</div>
         `;
       }
@@ -1653,6 +1618,21 @@
           renderAll();
         } else {
           set(ref(db, "spscpv1/zone"), appState.zone).catch(() => {});
+        }
+      });
+
+      onValue(ref(db, "spscpv1/adminSchedule"), snap => {
+        if (snap.exists()) {
+          appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...snap.val() };
+          if (!document.activeElement || !["adminWorkDate", "adminWorkTime", "adminDayOff"].includes(document.activeElement.id)) {
+            document.getElementById("adminWorkDate").value = appState.adminSchedule.workDate;
+            document.getElementById("adminWorkTime").value = appState.adminSchedule.workTime;
+            document.getElementById("adminDayOff").value = appState.adminSchedule.dayOff;
+          }
+          saveLocalBackup();
+          renderAll();
+        } else {
+          set(ref(db, "spscpv1/adminSchedule"), appState.adminSchedule).catch(() => {});
         }
       });
 
