@@ -985,7 +985,7 @@
     <div id="appView" class="hidden">
       <div id="liveAlertBanner" class="hidden" style="background:rgba(239,68,68,0.16); border:1.5px solid #ef4444; color:#fecaca; border-radius:16px; padding:12px 16px; margin-bottom:14px; font-weight:700; animation:goldRingPulse 2s infinite;"></div>
 
-      <!-- ADMIN & BOSS WORKSPACE (ONLY ONE ACTIVE PAGE SHOWN AT A TIME) -->
+      <!-- ADMIN & SUPERVISOR WORKSPACE -->
       <div id="adminBossWorkspace" class="hidden">
         <div class="active-page-header anim-card">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1136,7 +1136,7 @@
           </div>
         </div>
 
-        <!-- PAGE 3: FLOORS (ADD CUSTOM FLOOR / DELETE FLOOR / SYNC ALL) & ZONES -->
+        <!-- PAGE 3: FLOORS & ZONES -->
         <div id="page-zones" class="single-page-panel hidden">
           <div class="bento-card anim-card">
             <h2 style="margin:0 0 10px; font-size:17px; color:var(--gold-bright);">
@@ -1147,7 +1147,7 @@
             </div>
 
             <div class="split-two-col">
-              <form onsubmit="handleAddCustomFloor(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
+              <form id="addFloorForm" onsubmit="handleAddCustomFloor(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
                 <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បន្ថែមជាន់ / ជាន់ផ្ទាល់ខ្លួន • Add / Custom Floor</div>
                 <label for="newFloorCode">កូដជាន់ខ្លី • Short Code (ឧ. FL 4, ROOF, B1) *</label>
                 <input id="newFloorCode" type="text" required />
@@ -1181,7 +1181,7 @@
               <span>គ្រប់គ្រងតំបន់យាម • Duty Zones Manager</span>
             </h2>
             <div class="split-two-col">
-              <form onsubmit="handleCreateZone(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
+              <form id="createZoneForm" onsubmit="handleCreateZone(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
                 <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បង្កើតតំបន់ថ្មី • Create Zone</div>
                 <label for="znKhmerName">ឈ្មោះតំបន់ខ្មែរ • Khmer Zone Name *</label>
                 <input id="znKhmerName" type="text" required />
@@ -1221,7 +1221,7 @@
                   <svg class="ico ico-lg"><use href="#i-calendar"></use></svg>
                   <span>កាលវិភាគប្រចាំសប្តាហ៍ • Weekly Duty Roster</span>
                 </h2>
-                <div class="small">ចុច (+) ឬ អូសឈ្មោះបុគ្គលិក (Drag &amp; Drop) ឬ កំណត់តួនាទីផ្ទាល់</div>
+                <div id="rosterScopeNote" class="small">ចុច (+) ឬ អូសឈ្មោះបុគ្គលិក (Drag &amp; Drop) ឬ កំណត់តួនាទីផ្ទាល់</div>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn-primary-grad" style="margin:0; padding:7px 12px; font-size:12px;" onclick="openBatchAssignModal()">⚡ Batch Assign</button>
@@ -1288,8 +1288,9 @@
               </h2>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <input id="staffTableSearch" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី, ID..." oninput="renderStaffDirectory()" style="width:230px; margin:0;" />
-                <select id="staffDeptFilter" onchange="renderStaffDirectory()" style="width:140px; margin:0;">
+                <select id="staffDeptFilter" onchange="renderStaffDirectory()" style="width:165px; margin:0;">
                   <option value="ALL">គ្រប់ផ្នែក • All Depts</option>
+                  <option value="Admin">Admin</option>
                   <option value="KGE">KGE</option>
                   <option value="GEP">GEP</option>
                   <option value="Operation">Operation</option>
@@ -1313,14 +1314,15 @@
                   <option value="Department Supervisor">Department Supervisor • ប្រធានផ្នែក</option>
                   <option value="System Administrator">System Administrator • អ្នកគ្រប់គ្រងប្រព័ន្ធ</option>
                 </select>
-                <label for="stRole">សិទ្ធិប្រព័ន្ធ • System Role *</label>
+                <label id="lblStRole" for="stRole">សិទ្ធិប្រព័ន្ធ • System Role *</label>
                 <select id="stRole">
                   <option value="STAFF">STAFF</option>
-                  <option value="BOSS">BOSS</option>
+                  <option value="BOSS">BOSS (Supervisor)</option>
                   <option value="MAIN_ADMIN">ADMIN</option>
                 </select>
                 <label for="stDept">ផ្នែក • Department *</label>
                 <select id="stDept">
+                  <option value="Admin">Admin</option>
                   <option value="KGE">KGE</option>
                   <option value="GEP">GEP</option>
                   <option value="Operation" selected>Operation</option>
@@ -1495,7 +1497,7 @@
     </div>
   </div>
 
-  <!-- ADMIN EDIT STAFF & POSITION MODAL -->
+  <!-- EDIT STAFF & POSITION MODAL -->
   <div id="editStaffModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditStaffModal()">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1523,12 +1525,13 @@
         <label for="editRole">សិទ្ធិប្រព័ន្ធ • System Role *</label>
         <select id="editRole">
           <option value="STAFF">STAFF</option>
-          <option value="BOSS">BOSS</option>
+          <option value="BOSS">BOSS (Supervisor)</option>
           <option value="MAIN_ADMIN">ADMIN</option>
         </select>
 
         <label for="editDept">ផ្នែក • Department *</label>
         <select id="editDept">
+          <option value="Admin">Admin</option>
           <option value="KGE">KGE</option>
           <option value="GEP">GEP</option>
           <option value="Operation">Operation</option>
@@ -1612,17 +1615,18 @@
 
   <script>
   (() => {
-    const STORAGE_ZONE_KEY = "spscpv1_chumpou1_zone_v4";
-    const STORAGE_FLOORS_KEY = "spscpv1_chumpou1_floors_v4";
-    const STORAGE_STAFF_KEY = "spscpv1_chumpou1_staff_v4";
-    const STORAGE_ZONES_KEY = "spscpv1_chumpou1_zones_v4";
-    const STORAGE_ROSTER_KEY = "spscpv1_chumpou1_roster_v4";
-    const STORAGE_INC_KEY = "spscpv1_chumpou1_incidents_v4";
-    const STORAGE_ANALYTICS_KEY = "spscpv1_chumpou1_analytics_v4";
-    const STORAGE_LANG_KEY = "spscpv1_chumpou1_lang_v4";
+    const STORAGE_ZONE_KEY = "spscpv1_chumpou1_zone_v5";
+    const STORAGE_FLOORS_KEY = "spscpv1_chumpou1_floors_v5";
+    const STORAGE_STAFF_KEY = "spscpv1_chumpou1_staff_v5";
+    const STORAGE_ZONES_KEY = "spscpv1_chumpou1_zones_v5";
+    const STORAGE_ROSTER_KEY = "spscpv1_chumpou1_roster_v5";
+    const STORAGE_INC_KEY = "spscpv1_chumpou1_incidents_v5";
+    const STORAGE_ANALYTICS_KEY = "spscpv1_chumpou1_analytics_v5";
+    const STORAGE_LANG_KEY = "spscpv1_chumpou1_lang_v5";
     const CHECK_INTERVAL_MS = 60 * 1000;
     const AUTO_SYNC_INTERVAL_MS = 2500;
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    const DEPARTMENTS = ["Admin", "KGE", "GEP", "Operation"];
 
     const DEFAULT_FLOORS = [
       { code: "FL G", name: "ជាន់ផ្ទាល់ដី • Ground Floor" },
@@ -1794,13 +1798,13 @@
     ];
 
     const DEFAULT_STAFF = [
-      { userId: "pheaktra", staffId: "168", khName: "សេ ភក្ត្រា", fullName: "Say Sopheaktra", position: "System Administrator", role: "MAIN_ADMIN", department: "Operation", floor: "FL G", status: "STANDBY", password: "" },
+      { userId: "pheaktra", staffId: "168", khName: "សេ ភក្ត្រា", fullName: "Say Sopheaktra", position: "System Administrator", role: "MAIN_ADMIN", department: "Admin", floor: "FL G", status: "STANDBY", password: "" },
       { userId: "pom.sokray", staffId: "5021", khName: "ប៉ុម សុក្រ័យ", fullName: "Pom Sokray", position: "Floor Standby Guard", role: "STAFF", department: "KGE", floor: "FL G", status: "STANDBY", password: "" },
       { userId: "sean.leakana", staffId: "5022", khName: "ស៊ាន លក្ខណា", fullName: "Sean Leakana", position: "ICT Instructor", role: "STAFF", department: "KGE", floor: "FL 1", status: "STANDBY", password: "" },
       { userId: "hak.sisovath", staffId: "5026", khName: "ហាក់ ស៊ីសុវត្ថិ", fullName: "HAK Sisovath", position: "Campus Duty Coordinator", role: "STAFF", department: "KGE", floor: "FL 2", status: "STANDBY", password: "" },
       { userId: "sal.kannytha", staffId: "5037", khName: "សាល កន្និដ្ឋា", fullName: "Sal Kannytha", position: "Graphic Designer & Marketing", role: "STAFF", department: "GEP", floor: "FL G", status: "STANDBY", password: "" },
       { userId: "thao.voleak", staffId: "5016", khName: "ថៅ វល័ក្ខ", fullName: "THAO Voleak", position: "Floor Standby Guard", role: "STAFF", department: "KGE", floor: "FL 1", status: "STANDBY", password: "" },
-      { userId: "boss_op", staffId: "201", khName: "ប្រធានផ្នែកប្រតិបត្តិការ", fullName: "Operation Boss", position: "Department Supervisor", role: "BOSS", department: "Operation", floor: "FL G", status: "STANDBY", password: "" },
+      { userId: "boss_op", staffId: "201", khName: "ប្រធានផ្នែកប្រតិបត្តិការ", fullName: "Operation Supervisor", position: "Department Supervisor", role: "BOSS", department: "Operation", floor: "FL G", status: "STANDBY", password: "" },
       { userId: "staff_op", staffId: "301", khName: "បុគ្គលិកប្រតិបត្តិការ", fullName: "Operation Staff", position: "Floor Standby Guard", role: "STAFF", department: "Operation", floor: "FL 1", status: "STANDBY", password: "" }
     ];
 
@@ -1811,6 +1815,7 @@
         title: "អវត្តមានយាមតាម (No-Show Guard Alert)",
         desc: "តំបន់ Zone C - Laboratory គ្មានអ្នកយាមតាមការសង្កេតការណ៍។ ត្រូវការអ្នកជំនួសបន្ទាន់!",
         zone: "Zone C - Laboratory",
+        department: "KGE",
         reporter: "RET Theara",
         resolved: false
       },
@@ -1820,6 +1825,7 @@
         title: "អវត្តមានយាមតាម (No-Show Guard Alert)",
         desc: "តំបន់ Zone A - Football Pitch គ្មានអ្នកយាមតាមការសង្កេតការណ៍។ ត្រូវការអ្នកជំនួសបន្ទាន់!",
         zone: "Zone A - Football Pitch",
+        department: "Operation",
         reporter: "Say Sopheaktra",
         resolved: false
       }
@@ -1897,6 +1903,22 @@
     const isBoss = () => Boolean(currentUser && normalizeRole(currentUser.role) === "BOSS");
     const isStaff = () => Boolean(currentUser && normalizeRole(currentUser.role) === "STAFF");
 
+    function getScopedStaffList() {
+      const all = getStaffList();
+      if (isAdmin()) return all;
+      if (isBoss()) return all.filter((s) => s.department === currentUser.department && normalizeRole(s.role) === "STAFF");
+      return all.filter((s) => s.userId === currentUser?.userId);
+    }
+
+    function canManageTargetStaff(target) {
+      if (!target) return false;
+      if (isAdmin()) return true;
+      if (isBoss()) {
+        return target.department === currentUser.department && normalizeRole(target.role) === "STAFF";
+      }
+      return false;
+    }
+
     function loadJson(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
     }
@@ -1955,12 +1977,14 @@
 
     /* CLEAR & RESTORE ANALYTICS */
     function clearAnalyticsData() {
+      if (!isAdmin()) return;
       setAnalyticsData(EMPTY_ANALYTICS);
       renderAttendanceChart();
       renderAllViews();
     }
 
     function restoreSampleAnalytics() {
+      if (!isAdmin()) return;
       setAnalyticsData(DEFAULT_ANALYTICS);
       renderAttendanceChart();
       renderAllViews();
@@ -1996,7 +2020,52 @@
       renderAllViews();
     }
 
-    /* SYNC ALL SELECTS, FILTERS, MAP, ZONES, STAFF, ROSTER & QR TOGETHER */
+    function syncDepartmentDropdowns() {
+      const stDeptSel = document.getElementById("stDept");
+      const editDeptSel = document.getElementById("editDept");
+      const filterDeptSel = document.getElementById("staffDeptFilter");
+
+      if (isBoss()) {
+        if (stDeptSel) {
+          stDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department}</option>`;
+          stDeptSel.value = currentUser.department;
+          stDeptSel.disabled = true;
+        }
+        if (editDeptSel) {
+          editDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department}</option>`;
+          editDeptSel.value = currentUser.department;
+          editDeptSel.disabled = true;
+        }
+        if (filterDeptSel) {
+          filterDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department} (My Dept Only)</option>`;
+          filterDeptSel.value = currentUser.department;
+          filterDeptSel.disabled = true;
+        }
+      } else {
+        if (stDeptSel) {
+          stDeptSel.disabled = false;
+          const prev = stDeptSel.value;
+          stDeptSel.innerHTML = DEPARTMENTS.map((d) => `<option value="${d}">${d}</option>`).join("");
+          stDeptSel.value = DEPARTMENTS.includes(prev) ? prev : "Operation";
+        }
+        if (editDeptSel) {
+          editDeptSel.disabled = false;
+          const prev = editDeptSel.value;
+          editDeptSel.innerHTML = DEPARTMENTS.map((d) => `<option value="${d}">${d}</option>`).join("");
+          if (DEPARTMENTS.includes(prev)) editDeptSel.value = prev;
+        }
+        if (filterDeptSel) {
+          filterDeptSel.disabled = false;
+          const prev = filterDeptSel.value;
+          filterDeptSel.innerHTML = [
+            `<option value="ALL">គ្រប់ផ្នែក • All Depts</option>`,
+            ...DEPARTMENTS.map((d) => `<option value="${d}">${d}</option>`)
+          ].join("");
+          if (prev === "ALL" || DEPARTMENTS.includes(prev)) filterDeptSel.value = prev;
+        }
+      }
+    }
+
     function syncFloorDropdownsEverywhere() {
       const floors = getFloorsList();
       if (buildingFloorFilter !== "ALL" && !floors.some((f) => f.code === buildingFloorFilter)) {
@@ -2132,19 +2201,54 @@
 
     function applyRoleLockdown() {
       const admin = isAdmin(), boss = isBoss(), staff = isStaff();
-      document.getElementById("addStaffForm")?.classList.toggle("hidden", !admin);
+
+      // Admin-only global controls
+      document.getElementById("btnClearAnalytics")?.classList.toggle("hidden", !admin);
+      document.getElementById("btnRestoreAnalytics")?.classList.toggle("hidden", !admin);
+      document.getElementById("addFloorForm")?.classList.toggle("hidden", !admin);
+      document.getElementById("createZoneForm")?.classList.toggle("hidden", !admin);
+
+      // Staff add form: Admin can add any role/dept; Supervisor can add STAFF in their own dept only
+      document.getElementById("addStaffForm")?.classList.toggle("hidden", !(admin || boss));
+      const stRoleSel = document.getElementById("stRole");
+      if (stRoleSel) {
+        if (boss) {
+          stRoleSel.innerHTML = `<option value="STAFF">STAFF</option>`;
+          stRoleSel.value = "STAFF";
+          stRoleSel.disabled = true;
+        } else {
+          stRoleSel.innerHTML = `
+            <option value="STAFF">STAFF</option>
+            <option value="BOSS">BOSS (Supervisor)</option>
+            <option value="MAIN_ADMIN">ADMIN</option>`;
+          stRoleSel.disabled = false;
+        }
+      }
+
+      // Anchor & catch radius: Admin only
       ["cfgCatchMeters", "cfgLat", "cfgLng", "btnCaptureGpsAnchor"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.disabled = !admin;
       });
+
       const noteEl = document.getElementById("anchorPermissionNote");
       if (noteEl) {
         noteEl.textContent = admin
-          ? "ADMIN Access: Set GPS anchor coordinates, custom catch meters, add/delete floors, edit staff & assign positions."
+          ? "ADMIN Access: Full control across all departments (Admin, KGE, GEP, Operation), floors, zones, roster & QR anchors."
           : boss
-            ? `BOSS Access (${currentUser.department}): Monitor & assign within your department.`
+            ? `Supervisor Access (${currentUser.department}): You can view & control STAFF belonging to the ${currentUser.department} department only.`
             : "STAFF Access: View-only profile & QR Scan.";
       }
+
+      const rosterNote = document.getElementById("rosterScopeNote");
+      if (rosterNote) {
+        rosterNote.textContent = admin
+          ? "ADMIN Mode: Assign & manage staff across all departments (Admin, KGE, GEP, Operation)."
+          : boss
+            ? `Supervisor Mode (${currentUser.department}): You can assign & manage STAFF from ${currentUser.department} only.`
+            : "";
+      }
+
       document.getElementById("adminBossWorkspace")?.classList.toggle("hidden", staff);
       document.getElementById("staffWorkspace")?.classList.toggle("hidden", !staff);
       document.getElementById("topNavLinks")?.classList.toggle("hidden", staff);
@@ -2175,8 +2279,8 @@
 
       const initials = (currentUser.fullName || "SP").split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
       document.getElementById("userInitialsCircle").textContent = initials;
-      document.getElementById("hdrUserName").textContent = currentUser.fullName;
-      document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : currentUser.role;
+      document.getElementById("hdrUserName").textContent = `${currentUser.fullName} (${currentUser.department})`;
+      document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : "SUPERVISOR";
 
       applyRoleLockdown();
       openPage("overview");
@@ -2269,12 +2373,14 @@
       renderIncidents();
     }
     function clearResolvedIncidents() {
+      if (!isAdmin()) return;
       setIncidentsList(getIncidentsList().filter((it) => !it.resolved));
       renderIncidents();
     }
 
     function renderIncidents() {
-      const list = getIncidentsList();
+      const all = getIncidentsList();
+      const list = isAdmin() ? all : all.filter((i) => !i.department || i.department === currentUser?.department);
       const openCount = list.filter((i) => !i.resolved).length;
       const resCount = list.filter((i) => i.resolved).length;
       document.getElementById("openIncCount").textContent = String(openCount);
@@ -2297,6 +2403,7 @@
               <span style="background:rgba(251,191,36,0.16); color:var(--gold-bright); border:1px solid var(--gold-border); padding:2px 8px; border-radius:999px;">
                 ${inc.resolved ? "Resolved" : "High • ខ្ពស់"}
               </span>
+              <span class="floor-g-chip">${inc.department || "Operation"}</span>
               <span class="small">${inc.time}</span>
             </div>
             <div style="font-size:15px; font-weight:700; color:var(--gold-bright); margin-top:6px;">● ${inc.title}</div>
@@ -2388,7 +2495,7 @@
 
     function renderCampusMap() {
       const floors = getFloorsList();
-      const staff = getStaffList();
+      const staff = isAdmin() ? getStaffList() : getStaffList().filter((s) => s.department === currentUser?.department);
       const zones = getZonesList();
       const q = (document.getElementById("mapRosterSearch")?.value || "").trim().toLowerCase();
 
@@ -2405,15 +2512,15 @@
 
       const rosterBox = document.getElementById("mapRosterList");
       if (rosterBox) {
-        const filtered = staff.filter((s) => !q || [s.fullName, s.khName, s.position, s.userId, s.staffId].some((v) => String(v || "").toLowerCase().includes(q)));
-        rosterBox.innerHTML = filtered.slice(0, 6).map((s) => `
+        const filtered = staff.filter((s) => !q || [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
+        rosterBox.innerHTML = filtered.slice(0, 8).map((s) => `
           <div style="background:rgba(16,32,66,0.9); border:1px solid var(--gold-border); border-radius:12px; padding:9px 10px; margin-bottom:7px; display:flex; gap:8px; align-items:center;">
             <span style="width:28px; height:28px; border-radius:50%; background:var(--gold-soft); border:1px solid var(--gold-border); color:var(--gold-bright); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">
               ${(s.fullName || "ST").slice(0, 2).toUpperCase()}
             </span>
             <div style="min-width:0; flex:1;">
               <div style="font-size:12px; font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.fullName}</div>
-              <div class="small" style="margin:0;">${s.position || s.department} • ${s.floor || "FL G"}</div>
+              <div class="small" style="margin:0;">${s.department} • ${s.position || "Staff"} • ${s.floor || "FL G"}</div>
             </div>
           </div>`).join("");
       }
@@ -2464,12 +2571,20 @@
       const q = (document.getElementById("staffTableSearch")?.value || "").trim().toLowerCase();
       const deptF = document.getElementById("staffDeptFilter")?.value || "ALL";
       let list = getStaffList();
-      if (isBoss()) list = list.filter((s) => s.department === currentUser.department);
-      else if (deptF !== "ALL") list = list.filter((s) => s.department === deptF);
-      if (q) list = list.filter((s) => [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
+
+      if (isBoss()) {
+        list = list.filter((s) => s.department === currentUser.department && normalizeRole(s.role) === "STAFF");
+      } else if (deptF !== "ALL") {
+        list = list.filter((s) => s.department === deptF);
+      }
+
+      if (q) {
+        list = list.filter((s) => [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
+      }
 
       tbody.innerHTML = list.map((s, idx) => {
-        const canEdit = isAdmin() || (isBoss() && s.department === currentUser.department && s.role !== "MAIN_ADMIN");
+        const canEdit = canManageTargetStaff(s);
+        const canDelete = isAdmin() && s.userId !== "pheaktra";
         return `
           <tr style="border-bottom:1px solid rgba(251,191,36,0.12);">
             <td style="padding:9px 10px; font-weight:700;">${idx + 1}</td>
@@ -2479,14 +2594,14 @@
             </td>
             <td style="padding:9px 10px;">
               <span class="pos-chip">${s.position || "Staff"}</span>
-              <div class="small" style="margin-top:3px;">${s.floor || "FL G"} • ${normalizeRole(s.role) === "MAIN_ADMIN" ? "ADMIN" : normalizeRole(s.role)}</div>
+              <div class="small" style="margin-top:3px;">${s.floor || "FL G"} • ${normalizeRole(s.role) === "MAIN_ADMIN" ? "ADMIN" : (normalizeRole(s.role) === "BOSS" ? "SUPERVISOR" : "STAFF")}</div>
             </td>
             <td style="padding:9px 10px;"><span class="floor-g-chip">${s.department}</span></td>
             <td style="padding:9px 10px; color:${s.status === "LEFT_ZONE" ? "#f87171" : "#4ade80"}; font-weight:700;">${s.status || "STANDBY"}</td>
             <td style="padding:9px 10px; white-space:nowrap;">
               ${canEdit
                 ? `<button type="button" class="btn-dark-pill" onclick="openEditStaffModal('${s.userId}')">✏️ Edit</button>
-                   ${isAdmin() && s.userId !== "pheaktra" ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteStaffRow('${s.userId}')">🗑</button>` : ""}`
+                   ${canDelete ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteStaffRow('${s.userId}')">🗑</button>` : ""}`
                 : `<span class="small">View only</span>`}
             </td>
           </tr>`;
@@ -2494,16 +2609,34 @@
     }
 
     function openEditStaffModal(userId) {
-      if (!isAdmin() && !isBoss()) return;
-      syncFloorDropdownsEverywhere();
       const st = getStaffList().find((s) => s.userId === userId);
-      if (!st) return;
+      if (!st || !canManageTargetStaff(st)) {
+        alert("Access denied: You can only control staff within your own department.");
+        return;
+      }
+      syncFloorDropdownsEverywhere();
+      syncDepartmentDropdowns();
+
       document.getElementById("editOriginalUserId").value = st.userId;
       document.getElementById("editKhName").value = st.khName || "";
       document.getElementById("editFullName").value = st.fullName || "";
       document.getElementById("editPosition").value = st.position || "Floor Standby Guard";
-      document.getElementById("editRole").value = normalizeRole(st.role);
-      document.getElementById("editDept").value = st.department || "Operation";
+
+      const editRoleSel = document.getElementById("editRole");
+      if (isBoss()) {
+        editRoleSel.innerHTML = `<option value="STAFF">STAFF</option>`;
+        editRoleSel.value = "STAFF";
+        editRoleSel.disabled = true;
+      } else {
+        editRoleSel.innerHTML = `
+          <option value="STAFF">STAFF</option>
+          <option value="BOSS">BOSS (Supervisor)</option>
+          <option value="MAIN_ADMIN">ADMIN</option>`;
+        editRoleSel.value = normalizeRole(st.role);
+        editRoleSel.disabled = false;
+      }
+
+      document.getElementById("editDept").value = isBoss() ? currentUser.department : (st.department || "Operation");
       document.getElementById("editFloor").value = st.floor || (getFloorsList()[0]?.code || "FL G");
       document.getElementById("editUserId").value = st.userId || "";
       document.getElementById("editStaffId").value = String(st.staffId || "");
@@ -2518,22 +2651,21 @@
 
     function saveEditedStaff(ev) {
       ev.preventDefault();
-      if (!isAdmin() && !isBoss()) return;
       const origId = document.getElementById("editOriginalUserId").value;
+      const list = getStaffList();
+      const idx = list.findIndex((s) => s.userId === origId);
+      if (idx === -1 || !canManageTargetStaff(list[idx])) return;
+
       const khName = document.getElementById("editKhName").value.trim();
       const fullName = document.getElementById("editFullName").value.trim();
       const position = document.getElementById("editPosition").value;
-      const role = normalizeRole(document.getElementById("editRole").value);
-      const department = document.getElementById("editDept").value;
+      const role = isBoss() ? "STAFF" : normalizeRole(document.getElementById("editRole").value);
+      const department = isBoss() ? currentUser.department : document.getElementById("editDept").value;
       const floor = document.getElementById("editFloor").value;
       const userId = document.getElementById("editUserId").value.trim().toLowerCase();
       const staffId = document.getElementById("editStaffId").value.trim();
       const status = document.getElementById("editStatus").value;
       const newPw = document.getElementById("editPassword").value.trim();
-
-      const list = getStaffList();
-      const idx = list.findIndex((s) => s.userId === origId);
-      if (idx === -1) return;
 
       const updated = {
         ...list[idx],
@@ -2546,15 +2678,14 @@
       const roster = getRosterAssignments();
       Object.keys(roster).forEach((k) => {
         if (Array.isArray(roster[k])) {
-          roster[k] = roster[k].map((entry) => (entry.userId === origId ? { ...entry, userId, name: fullName, position } : entry));
+          roster[k] = roster[k].map((entry) => (entry.userId === origId ? { ...entry, userId, name: fullName, position, department } : entry));
         }
       });
       setRosterAssignments(roster);
 
       if (currentUser && currentUser.userId === origId) {
         currentUser = { ...updated };
-        document.getElementById("hdrUserName").textContent = currentUser.fullName;
-        document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : currentUser.role;
+        document.getElementById("hdrUserName").textContent = `${currentUser.fullName} (${currentUser.department})`;
       }
 
       closeEditStaffModal();
@@ -2562,19 +2693,20 @@
     }
 
     function setStaffPositionInline(userId, newPos) {
-      if (!isAdmin() && !isBoss()) return;
+      const target = getStaffList().find((s) => s.userId === userId);
+      if (!target || !canManageTargetStaff(target)) return;
       setStaffList(getStaffList().map((s) => (s.userId === userId ? { ...s, position: newPos } : s)));
       renderAllViews();
     }
 
     function handleAddStaff(ev) {
       ev.preventDefault();
-      if (!isAdmin()) return;
+      if (!isAdmin() && !isBoss()) return;
       const khName = document.getElementById("stKhmerName").value.trim();
       const fullName = document.getElementById("stEnglishName").value.trim();
       const position = document.getElementById("stPosition").value;
-      const role = normalizeRole(document.getElementById("stRole").value);
-      const department = document.getElementById("stDept").value;
+      const role = isBoss() ? "STAFF" : normalizeRole(document.getElementById("stRole").value);
+      const department = isBoss() ? currentUser.department : document.getElementById("stDept").value;
       const floor = document.getElementById("stFloor").value;
       const userId = document.getElementById("stUserId").value.trim().toLowerCase();
       const staffId = document.getElementById("stStaffId").value.trim();
@@ -2588,12 +2720,13 @@
       list.push({ userId, staffId, khName, fullName, position, role, department, floor, status: "STANDBY", password });
       setStaffList(list);
       document.getElementById("addStaffForm").reset();
-      if (msg) { msg.style.color = "#4ade80"; msg.textContent = `Added ${fullName} (${position}).`; }
+      syncDepartmentDropdowns();
+      if (msg) { msg.style.color = "#4ade80"; msg.textContent = `Added ${fullName} (${department} • ${position}).`; }
       renderAllViews();
     }
 
     function deleteStaffRow(userId) {
-      if (!isAdmin()) return;
+      if (!isAdmin() || userId === "pheaktra") return;
       setStaffList(getStaffList().filter((s) => s.userId !== userId));
       renderAllViews();
     }
@@ -2640,7 +2773,8 @@
       document.getElementById("weekRangeLabel").textContent = `សប្តាហ៍ ${startDay}/10 - ${startDay + 4}/10`;
 
       const zones = getZonesList().slice(0, 6);
-      const staff = getStaffList();
+      const allStaff = getStaffList();
+      const manageableStaff = getScopedStaffList();
       const assignments = getRosterAssignments();
       const filterQ = (document.getElementById("rosterStaffFilter")?.value || "").trim().toLowerCase();
 
@@ -2652,79 +2786,123 @@
             const list = Array.isArray(assignments[key]) ? assignments[key] : [];
             return `
               <td ondragover="event.preventDefault()" ondrop="handleDropToCell(event, '${z.id}', '${day}')">
-                ${list.map((entry, idx) => `
-                  <div class="assigned-chip ${entry.noShow ? "noshow-chip" : ""}" draggable="true" ondragstart="handleDragStart(event, '${entry.userId}', '${key}', ${idx})">
-                    <span>${entry.name}${entry.position ? ` • ${entry.position}` : ""}</span>
-                    <button type="button" style="background:none; color:inherit; padding:0; margin:0; font-size:11px;" onclick="removeAssignment('${key}', ${idx})">✕</button>
-                  </div>`).join("")}
+                ${list.map((entry, idx) => {
+                  const targetObj = allStaff.find((s) => s.userId === entry.userId) || { department: entry.department, role: "STAFF" };
+                  const allowModify = canManageTargetStaff(targetObj);
+                  return `
+                    <div class="assigned-chip ${entry.noShow ? "noshow-chip" : ""}" draggable="${allowModify ? "true" : "false"}" ondragstart="handleDragStart(event, '${entry.userId}', '${key}', ${idx})">
+                      <span>${entry.name} (${entry.department || targetObj.department || ""})</span>
+                      ${allowModify ? `<button type="button" style="background:none; color:inherit; padding:0; margin:0; font-size:11px;" onclick="removeAssignment('${key}', ${idx})">✕</button>` : ""}
+                    </div>`;
+                }).join("")}
                 <button type="button" class="drop-slot-btn" onclick="quickAssignFirstAvailable('${z.id}', '${day}')">+ Assign</button>
               </td>`;
           }).join("")}
         </tr>`).join("");
 
-      const poolStaff = staff.filter((s) => !filterQ || [s.fullName, s.khName, s.position, s.staffId].some((v) => String(v || "").toLowerCase().includes(filterQ)));
+      const poolStaff = manageableStaff.filter((s) => !filterQ || [s.fullName, s.khName, s.position, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(filterQ)));
       pool.innerHTML = poolStaff.map((s) => `
         <div class="dragger-card" draggable="true" ondragstart="handleDragStart(event, '${s.userId}', '', -1)">
           <div style="min-width:0; flex:1;">
             <div style="font-size:12px; font-weight:700; color:#f8fafc;">${s.fullName}</div>
-            <div class="small" style="margin:0;">${s.khName} • ${s.department}</div>
-            ${isAdmin() ? `
-              <select aria-label="Position for ${s.fullName}" onchange="setStaffPositionInline('${s.userId}', this.value)" style="margin-top:5px; padding:4px 7px; font-size:11px;">
-                <option value="ICT Instructor" ${(s.position || "") === "ICT Instructor" ? "selected" : ""}>ICT Instructor</option>
-                <option value="Graphic Designer & Marketing" ${(s.position || "") === "Graphic Designer & Marketing" ? "selected" : ""}>Graphic Designer &amp; Marketing</option>
-                <option value="Campus Duty Coordinator" ${(s.position || "") === "Campus Duty Coordinator" ? "selected" : ""}>Campus Duty Coordinator</option>
-                <option value="Floor Standby Guard" ${(s.position || "") === "Floor Standby Guard" ? "selected" : ""}>Floor Standby Guard</option>
-                <option value="Department Supervisor" ${(s.position || "") === "Department Supervisor" ? "selected" : ""}>Department Supervisor</option>
-                <option value="System Administrator" ${(s.position || "") === "System Administrator" ? "selected" : ""}>System Administrator</option>
-              </select>` : `<div class="pos-chip">${s.position || "Staff"}</div>`}
+            <div class="small" style="margin:0;">${s.khName} • <strong style="color:var(--gold-bright);">${s.department}</strong></div>
+            <select aria-label="Position for ${s.fullName}" onchange="setStaffPositionInline('${s.userId}', this.value)" style="margin-top:5px; padding:4px 7px; font-size:11px;">
+              <option value="ICT Instructor" ${(s.position || "") === "ICT Instructor" ? "selected" : ""}>ICT Instructor</option>
+              <option value="Graphic Designer & Marketing" ${(s.position || "") === "Graphic Designer & Marketing" ? "selected" : ""}>Graphic Designer &amp; Marketing</option>
+              <option value="Campus Duty Coordinator" ${(s.position || "") === "Campus Duty Coordinator" ? "selected" : ""}>Campus Duty Coordinator</option>
+              <option value="Floor Standby Guard" ${(s.position || "") === "Floor Standby Guard" ? "selected" : ""}>Floor Standby Guard</option>
+              <option value="Department Supervisor" ${(s.position || "") === "Department Supervisor" ? "selected" : ""}>Department Supervisor</option>
+              <option value="System Administrator" ${(s.position || "") === "System Administrator" ? "selected" : ""}>System Administrator</option>
+            </select>
           </div>
           <span class="small" style="margin:0; color:var(--gold-bright);">ID:${s.staffId}</span>
         </div>`).join("");
     }
 
-    function handleDragStart(ev, userId, fromKey, fromIdx) { ev.dataTransfer.setData("text/plain", JSON.stringify({ userId, fromKey, fromIdx })); }
+    function handleDragStart(ev, userId, fromKey, fromIdx) {
+      const target = getStaffList().find((s) => s.userId === userId);
+      if (!target || !canManageTargetStaff(target)) {
+        ev.preventDefault();
+        return;
+      }
+      ev.dataTransfer.setData("text/plain", JSON.stringify({ userId, fromKey, fromIdx }));
+    }
+
     function handleDropToCell(ev, zoneId, day) {
       ev.preventDefault();
       try {
         const data = JSON.parse(ev.dataTransfer.getData("text/plain"));
         const st = getStaffList().find((s) => s.userId === data.userId);
-        if (!st) return;
+        if (!st || !canManageTargetStaff(st)) return;
         const assignments = getRosterAssignments();
-        if (data.fromKey && Array.isArray(assignments[data.fromKey]) && data.fromIdx >= 0) assignments[data.fromKey].splice(data.fromIdx, 1);
+        if (data.fromKey && Array.isArray(assignments[data.fromKey]) && data.fromIdx >= 0) {
+          assignments[data.fromKey].splice(data.fromIdx, 1);
+        }
         const targetKey = `${zoneId}__${day}`;
         if (!Array.isArray(assignments[targetKey])) assignments[targetKey] = [];
-        assignments[targetKey].push({ userId: st.userId, name: st.fullName, position: st.position || "", noShow: st.status === "LEFT_ZONE" });
+        assignments[targetKey].push({
+          userId: st.userId,
+          name: st.fullName,
+          position: st.position || "",
+          department: st.department || "",
+          noShow: st.status === "LEFT_ZONE"
+        });
         setRosterAssignments(assignments);
         renderWeeklyRoster();
       } catch (_) {}
     }
+
     function handleDropToDelete(ev) {
       ev.preventDefault();
       try {
         const data = JSON.parse(ev.dataTransfer.getData("text/plain"));
+        const st = getStaffList().find((s) => s.userId === data.userId);
+        if (!st || !canManageTargetStaff(st)) return;
         if (data.fromKey && data.fromIdx >= 0) removeAssignment(data.fromKey, data.fromIdx);
       } catch (_) {}
     }
+
     function removeAssignment(key, idx) {
       const assignments = getRosterAssignments();
-      if (Array.isArray(assignments[key])) { assignments[key].splice(idx, 1); setRosterAssignments(assignments); renderWeeklyRoster(); }
+      if (!Array.isArray(assignments[key])) return;
+      const entry = assignments[key][idx];
+      const st = entry ? getStaffList().find((s) => s.userId === entry.userId) : null;
+      if (entry && st && !canManageTargetStaff(st)) {
+        alert("Access denied: You can only modify assignments for staff in your own department.");
+        return;
+      }
+      assignments[key].splice(idx, 1);
+      setRosterAssignments(assignments);
+      renderWeeklyRoster();
     }
+
     function quickAssignFirstAvailable(zoneId, day) {
-      const firstStaff = getStaffList()[1] || getStaffList()[0];
-      if (!firstStaff) return;
+      const candidates = getScopedStaffList();
+      const firstStaff = candidates[0];
+      if (!firstStaff) {
+        alert("No staff available in your department to assign.");
+        return;
+      }
       const assignments = getRosterAssignments();
       const key = `${zoneId}__${day}`;
       if (!Array.isArray(assignments[key])) assignments[key] = [];
-      assignments[key].push({ userId: firstStaff.userId, name: firstStaff.fullName, position: firstStaff.position || "", noShow: false });
+      assignments[key].push({
+        userId: firstStaff.userId,
+        name: firstStaff.fullName,
+        position: firstStaff.position || "",
+        department: firstStaff.department || "",
+        noShow: false
+      });
       setRosterAssignments(assignments);
       renderWeeklyRoster();
     }
 
     function openBatchAssignModal() {
+      const candidates = getScopedStaffList();
       const zSel = document.getElementById("batchZoneSelect");
       const sSel = document.getElementById("batchStaffSelect");
       if (zSel) zSel.innerHTML = getZonesList().map((z) => `<option value="${z.id}">${z.id} — ${z.khName}</option>`).join("");
-      if (sSel) sSel.innerHTML = getStaffList().map((s) => `<option value="${s.userId}">${s.fullName} (${s.position || s.department})</option>`).join("");
+      if (sSel) sSel.innerHTML = candidates.map((s) => `<option value="${s.userId}">${s.fullName} (${s.department} • ${s.position || "Staff"})</option>`).join("");
       document.getElementById("batchAssignModal")?.classList.remove("hidden");
     }
     function closeBatchAssignModal() { document.getElementById("batchAssignModal")?.classList.add("hidden"); }
@@ -2733,12 +2911,18 @@
       const userId = document.getElementById("batchStaffSelect")?.value;
       const checkedDays = Array.from(document.querySelectorAll("#batchDaysCheckboxes input:checked")).map((c) => c.value);
       const st = getStaffList().find((s) => s.userId === userId);
-      if (!zoneId || !st || checkedDays.length === 0) return;
+      if (!zoneId || !st || !canManageTargetStaff(st) || checkedDays.length === 0) return;
       const assignments = getRosterAssignments();
       checkedDays.forEach((d) => {
         const key = `${zoneId}__${d}`;
         if (!Array.isArray(assignments[key])) assignments[key] = [];
-        assignments[key].push({ userId: st.userId, name: st.fullName, position: st.position || "", noShow: false });
+        assignments[key].push({
+          userId: st.userId,
+          name: st.fullName,
+          position: st.position || "",
+          department: st.department || "",
+          noShow: false
+        });
       });
       setRosterAssignments(assignments);
       closeBatchAssignModal();
@@ -2897,7 +3081,7 @@
         id: `INC_${Date.now()}`, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         title: "ការរាយការណ៍សុវត្ថិភាពបន្ទាន់ • Safety Report",
         desc: `Reported by ${currentUser.fullName} (${currentUser.khName}) on ${currentUser.floor}.`,
-        zone: currentUser.floor, reporter: currentUser.fullName, resolved: false
+        zone: currentUser.floor, department: currentUser.department || "Operation", reporter: currentUser.fullName, resolved: false
       });
       setIncidentsList(list);
       alert("Safety incident submitted");
@@ -2922,7 +3106,7 @@
     }
 
     function updateTopStats() {
-      const staff = getStaffList();
+      const staff = isAdmin() ? getStaffList() : getStaffList().filter((s) => s.department === currentUser?.department);
       const floors = getFloorsList();
       document.getElementById("kpi1Val").textContent = String(staff.length);
       document.getElementById("kpi2Val").textContent = String(staff.filter((s) => (s.status || "STANDBY") !== "LEFT_ZONE").length);
@@ -2931,6 +3115,8 @@
     }
 
     function renderAllViews() {
+      applyRoleLockdown();
+      syncDepartmentDropdowns();
       syncFloorDropdownsEverywhere();
       updateTopStats();
       renderAttendanceChart();
