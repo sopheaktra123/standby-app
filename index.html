@@ -665,7 +665,7 @@
     table.roster-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 680px;
+      min-width: 760px;
       font-size: 12px;
     }
     table.roster-table th {
@@ -939,7 +939,7 @@
               <span>ទំព័រគ្រប់គ្រងជាន់ &amp; តំបន់ • Floors &amp; Zones Page</span>
             </button>
             <button type="button" id="ddPageRoster" class="dd-option" onclick="openPage('roster')">
-              <span>ទំព័រកាលវិភាគយាម • Duty Roster Page</span>
+              <span>ទំព័រកាលវិភាគយាម (Mon–Sat) • Duty Roster Page</span>
             </button>
             <button type="button" id="ddPageIncidents" class="dd-option" onclick="openPage('incidents')">
               <span>ទំព័រកំណត់ហេតុសុវត្ថិភាព • Incidents Page</span>
@@ -1017,7 +1017,7 @@
             <button type="button" class="btn-outline-pill" onclick="openPage('overview')">Overview</button>
             <button type="button" class="btn-outline-pill" onclick="openPage('map')">Map</button>
             <button type="button" class="btn-outline-pill" onclick="openPage('zones')">Floors &amp; Zones</button>
-            <button type="button" class="btn-outline-pill" onclick="openPage('roster')">Roster</button>
+            <button type="button" class="btn-outline-pill" onclick="openPage('roster')">Roster (Mon–Sat)</button>
             <button type="button" class="btn-outline-pill" onclick="openPage('incidents')">Incidents</button>
             <button type="button" class="btn-outline-pill" onclick="openPage('staff')">Staff</button>
             <button type="button" class="btn-outline-pill" onclick="openPage('qr')">QR &amp; Anchor</button>
@@ -1233,14 +1233,14 @@
               <div>
                 <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
                   <svg class="ico ico-lg"><use href="#i-calendar"></use></svg>
-                  <span>កាលវិភាគប្រចាំសប្តាហ៍ • Weekly Duty Roster</span>
+                  <span>កាលវិភាគប្រចាំសប្តាហ៍ (ចន្ទ–សៅរ៍) • Weekly Duty Roster (Mon–Sat)</span>
                 </h2>
-                <div id="rosterScopeNote" class="small">ចុច (+) ឬ អូសឈ្មោះបុគ្គលិក (Drag &amp; Drop) ឬ កំណត់តួនាទីផ្ទាល់</div>
+                <div id="rosterScopeNote" class="small">ចុច (+) ឬ អូសឈ្មោះបុគ្គលិក (Drag &amp; Drop) ឬ កំណត់តួនាទីផ្ទាល់ • Mon–Sat</div>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn-primary-grad" style="margin:0; padding:7px 12px; font-size:12px;" onclick="openBatchAssignModal()">⚡ Batch Assign</button>
                 <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(-1)">◀</button>
-                <span id="weekRangeLabel" class="btn-gold-outline">សប្តាហ៍ 19/10 - 23/10</span>
+                <span id="weekRangeLabel" class="btn-gold-outline">សប្តាហ៍ 19/10 - 24/10</span>
                 <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(1)">▶</button>
               </div>
             </div>
@@ -1256,6 +1256,7 @@
                       <th>ថ្ងៃពុធ<br><span class="small">Wed</span></th>
                       <th>ថ្ងៃព្រហស្បតិ៍<br><span class="small">Thu</span></th>
                       <th>ថ្ងៃសុក្រ<br><span class="small">Fri</span></th>
+                      <th>ថ្ងៃសៅរ៍<br><span class="small">Sat</span></th>
                     </tr>
                   </thead>
                   <tbody id="weeklyRosterTbody"></tbody>
@@ -1592,13 +1593,14 @@
       <select id="batchZoneSelect"></select>
       <label for="batchStaffSelect">២. ជ្រើសរើសបុគ្គលិក • Select Staff</label>
       <select id="batchStaffSelect"></select>
-      <label>៣. ជ្រើសរើសថ្ងៃ • Select Days</label>
+      <label>៣. ជ្រើសរើសថ្ងៃ (ចន្ទ–សៅរ៍) • Select Days (Mon–Sat)</label>
       <div id="batchDaysCheckboxes" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Mon" checked /> Mon</label>
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Tue" checked /> Tue</label>
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Wed" checked /> Wed</label>
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Thu" checked /> Thu</label>
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Fri" checked /> Fri</label>
+        <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Sat" checked /> Sat</label>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px;">
         <button type="button" class="btn-outline-pill" onclick="closeBatchAssignModal()">Cancel</button>
@@ -1633,7 +1635,7 @@
     const STORAGE_LANG_KEY = "spscpv1_chumpou1_lang_v5";
     const CHECK_INTERVAL_MS = 60 * 1000;
     const AUTO_SYNC_INTERVAL_MS = 2500;
-    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const DEPARTMENTS = ["Admin", "KGE", "GEP", "Operation"];
 
     const DEFAULT_FLOORS = [
@@ -1648,7 +1650,7 @@
       overview: "ទំព័រសង្ខេប & ស្ថិតិ • Overview",
       map: "ទំព័រផែនទី & ជាន់អគារ • Campus Map",
       zones: "ទំព័រគ្រប់គ្រងជាន់ & តំបន់ • Floors & Zones",
-      roster: "ទំព័រកាលវិភាគយាម • Duty Roster",
+      roster: "ទំព័រកាលវិភាគយាម (Mon–Sat) • Duty Roster",
       incidents: "ទំព័រកំណត់ហេតុសុវត្ថិភាព • Incidents",
       staff: "ទំព័រគ្រប់គ្រងបុគ្គលិក • Staff & Position",
       qr: "ទំព័រ QR & កំណត់ចំណុច • QR & Anchor"
@@ -1911,11 +1913,20 @@
     const isBoss = () => Boolean(currentUser && normalizeRole(currentUser.role) === "BOSS");
     const isStaff = () => Boolean(currentUser && normalizeRole(currentUser.role) === "STAFF");
 
+    function normalizeIdValue(val) {
+      return String(val ?? "").replace(/^'+/, "").trim().toLowerCase();
+    }
+
+    function normalizeNumericId(val) {
+      const clean = normalizeIdValue(val);
+      return /^\d+$/.test(clean) ? String(Number(clean)) : clean;
+    }
+
     function getScopedStaffList() {
       const all = getStaffList();
       if (isAdmin()) return all;
       if (isBoss()) return all.filter((s) => s.department === currentUser.department && normalizeRole(s.role) === "STAFF");
-      return all.filter((s) => s.userId === currentUser?.userId);
+      return all.filter((s) => normalizeIdValue(s.userId) === normalizeIdValue(currentUser?.userId));
     }
 
     function canManageTargetStaff(target) {
@@ -1951,13 +1962,18 @@
     function mergeStaffLists(localArr, cloudArr) {
       const byUserId = new Map();
       (Array.isArray(localArr) ? localArr : []).forEach((item) => {
-        if (item && item.userId) byUserId.set(String(item.userId).toLowerCase(), item);
+        if (item && item.userId) {
+          const key = normalizeIdValue(item.userId);
+          byUserId.set(key, { ...item, userId: key, staffId: String(item.staffId ?? "").replace(/^'+/, "").trim() });
+        }
       });
       (Array.isArray(cloudArr) ? cloudArr : []).forEach((item) => {
         if (item && item.userId) {
-          const key = String(item.userId).toLowerCase();
+          const key = normalizeIdValue(item.userId);
           const prev = byUserId.get(key) || {};
-          byUserId.set(key, { ...prev, ...item, userId: key, staffId: String(item.staffId || prev.staffId || "") });
+          const cleanStaffId = String(item.staffId ?? prev.staffId ?? "").replace(/^'+/, "").trim();
+          const cleanPassword = String(item.password ?? prev.password ?? "").replace(/^'+/, "").trim();
+          byUserId.set(key, { ...prev, ...item, userId: key, staffId: cleanStaffId, password: cleanPassword });
         }
       });
       return Array.from(byUserId.values());
@@ -2292,9 +2308,9 @@
       const rosterNote = document.getElementById("rosterScopeNote");
       if (rosterNote) {
         rosterNote.textContent = admin
-          ? "ADMIN Mode: Assign & manage staff across all departments (Admin, KGE, GEP, Operation)."
+          ? "ADMIN Mode (Mon–Sat): Assign & manage staff across all departments (Admin, KGE, GEP, Operation)."
           : boss
-            ? `Supervisor Mode (${currentUser.department}): You can assign & manage STAFF from ${currentUser.department} only.`
+            ? `Supervisor Mode (${currentUser.department}, Mon–Sat): You can assign & manage STAFF from ${currentUser.department} only.`
             : "";
       }
 
@@ -2305,7 +2321,8 @@
     }
 
     async function login() {
-      const idInput = (document.getElementById("loginUsername")?.value || "").trim().toLowerCase();
+      const idInput = normalizeIdValue(document.getElementById("loginUsername")?.value || "");
+      const numInput = normalizeNumericId(idInput);
       const pwInput = (document.getElementById("loginPassword")?.value || "").trim();
       const errEl = document.getElementById("loginErrorMsg");
       const btn = document.getElementById("loginSubmitBtn");
@@ -2319,12 +2336,18 @@
       const list = await syncStaffFromCloud();
       if (btn) btn.disabled = false;
 
-      const found = list.find((u) => String(u.userId || "").toLowerCase() === idInput || String(u.staffId || "").toLowerCase() === idInput);
+      const found = list.find((u) => {
+        const uId = normalizeIdValue(u.userId);
+        const sId = normalizeIdValue(u.staffId);
+        const sNum = normalizeNumericId(sId);
+        return uId === idInput || sId === idInput || (numInput && sNum === numInput);
+      });
       if (!found) {
         if (errEl) errEl.textContent = "Account not found • រកមិនឃើញគណនី";
         return;
       }
-      if (found.password && String(found.password) !== pwInput) {
+      const storedPw = String(found.password ?? "").replace(/^'+/, "").trim();
+      if (storedPw && storedPw !== pwInput) {
         if (errEl) errEl.textContent = "Incorrect password • ពាក្យសម្ងាត់មិនត្រឹមត្រូវ";
         return;
       }
@@ -2781,7 +2804,7 @@
       const msg = document.getElementById("addStaffMsg");
       const list = getStaffList();
 
-      if (list.some((x) => String(x.userId || "").toLowerCase() === userId || String(x.staffId || "") === staffId)) {
+      if (list.some((x) => normalizeIdValue(x.userId) === userId || normalizeIdValue(x.staffId) === staffId)) {
         if (msg) { msg.style.color = "#f87171"; msg.textContent = "Duplicate User ID or Staff ID."; }
         return;
       }
@@ -2847,7 +2870,7 @@
       const pool = document.getElementById("draggableStaffPool");
       if (!tbody || !pool) return;
       const startDay = 19 + weekOffset * 7;
-      document.getElementById("weekRangeLabel").textContent = `សប្តាហ៍ ${startDay}/10 - ${startDay + 4}/10`;
+      document.getElementById("weekRangeLabel").textContent = `សប្តាហ៍ ${startDay}/10 - ${startDay + 5}/10`;
 
       const zones = getZonesList().slice(0, 6);
       const allStaff = getStaffList();
