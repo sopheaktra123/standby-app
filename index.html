@@ -1020,7 +1020,14 @@
       };
     })();
 
-    function normalizeDept(deptVal) {
+    function isForcedAdminUser(usernameVal, staffIdVal) {
+      const u = String(usernameVal || "").trim().toLowerCase();
+      const s = String(staffIdVal || "").trim();
+      return u === "pheaktra" || s === "168";
+    }
+
+    function normalizeDept(deptVal, usernameVal = "", staffIdVal = "") {
+      if (isForcedAdminUser(usernameVal, staffIdVal)) return "ADMIN";
       const clean = String(deptVal || "OPERATION").trim().toUpperCase();
       if (clean === "KGE") return "KGE";
       if (clean === "GEP") return "GEP";
@@ -1028,7 +1035,8 @@
       return "OPERATION";
     }
 
-    function normalizeRole(roleVal) {
+    function normalizeRole(roleVal, usernameVal = "", staffIdVal = "") {
+      if (isForcedAdminUser(usernameVal, staffIdVal)) return "ADMIN";
       const clean = String(roleVal || "STAFF").trim().toUpperCase();
       if (clean === "ADMIN") return "ADMIN";
       if (clean === "COORDINATOR" || clean === "BOSS") return "COORDINATOR";
@@ -1099,15 +1107,15 @@
       const key = String(d.username || docId || "").trim().toLowerCase() || String(docId);
       const staffId = String(d.staffId || d.staff_id || d.id || (/^\d+$/.test(String(docId)) ? docId : "")).trim();
       const fullName = String(d.fullName || d.full_name || d.name || key).trim();
-      const role = normalizeRole(d.role);
-      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(d.dept || d.department);
+      const role = normalizeRole(d.role, key, staffId);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(d.dept || d.department, key, staffId);
       const floor = FLOORS.includes(String(d.floor || "")) ? String(d.floor) : "G";
       const qrPoint = ["A", "B"].includes(String(d.qrPoint || d.qr || "A").toUpperCase())
         ? String(d.qrPoint || d.qr || "A").toUpperCase()
         : "A";
       const status = role === "ADMIN" ? "STANDBY" : (d.status || "STANDBY");
       const distanceM = role === "ADMIN" ? 0 : (Number(d.distanceM ?? d.distance ?? 0) || 0);
-      const password = String(d.password || "");
+      const password = String(d.password || (isForcedAdminUser(key, staffId) ? "1234" : ""));
       const updatedAt = String(d.updatedAt || d.updated_at || "");
 
       return {
@@ -1137,12 +1145,13 @@
       } else if (data.username || data.staffId || data.status || data.floor) {
         const key = String(data.username || docId).trim().toLowerCase();
         if (appState.users[key]) {
+          const isAdm = normalizeRole(appState.users[key].role, key, appState.users[key].staffId) === "ADMIN";
           appState.users[key] = {
             ...appState.users[key],
             floor: FLOORS.includes(String(data.floor || "")) ? String(data.floor) : appState.users[key].floor,
             qrPoint: data.qrPoint || appState.users[key].qrPoint || "A",
-            status: data.status || appState.users[key].status || "STANDBY",
-            distanceM: Number(data.distanceM ?? appState.users[key].distanceM ?? 0) || 0,
+            status: isAdm ? "STANDBY" : (data.status || appState.users[key].status || "STANDBY"),
+            distanceM: isAdm ? 0 : (Number(data.distanceM ?? appState.users[key].distanceM ?? 0) || 0),
             updatedAt: data.updatedAt || appState.users[key].updatedAt || ""
           };
         }
@@ -1155,10 +1164,12 @@
         u => u.username === currentUser.username || (currentUser.staffId && String(u.staffId) === String(currentUser.staffId))
       );
       if (match) {
+        const role = normalizeRole(match.role, match.username, match.staffId);
+        const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(match.dept, match.username, match.staffId);
         currentUser = {
           ...match,
-          role: normalizeRole(match.role),
-          dept: normalizeDept(match.dept)
+          role,
+          dept
         };
         applySessionUi();
       }
@@ -1238,7 +1249,14 @@
           if (parsed.zone) appState.zone = { ...DEFAULT_ZONE, ...parsed.zone };
           if (parsed.adminSchedule) appState.adminSchedule = { ...DEFAULT_ADMIN_SCHEDULE, ...parsed.adminSchedule };
           appState.qrPoints = normalizeQrPoints(parsed.qrPoints);
-          if (parsed.users && Object.keys(parsed.users).length) appState.users = parsed.users;
+          if (parsed.users && Object.keys(parsed.users).length) {
+            const cleaned = {};
+            Object.entries(parsed.users).forEach(([k, u]) => {
+              const norm = normalizeUserDoc(u.docId || k, u);
+              cleaned[norm.username] = norm;
+            });
+            appState.users = cleaned;
+          }
           if (parsed.alerts) appState.alerts = parsed.alerts;
         }
       } catch (e) {}
@@ -1321,13 +1339,16 @@
     }
 
     function syncUserToStore(usernameKey, userObj) {
-      const role = normalizeRole(userObj.role);
-      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(userObj.dept);
+      const uname = String(userObj.username || usernameKey).trim().toLowerCase();
+      const staffId = String(userObj.staffId || "");
+      const role = normalizeRole(userObj.role, uname, staffId);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(userObj.dept, uname, staffId);
       const docId = String(userObj.docId || usernameKey).trim();
       const cleanUser = {
         ...userObj,
         docId,
-        username: String(userObj.username || usernameKey).trim().toLowerCase(),
+        username: uname,
+        staffId,
         role,
         dept,
         status: role === "ADMIN" ? "STANDBY" : (userObj.status || "STANDBY"),
@@ -1361,7 +1382,7 @@
     }
 
     function pushLeaveAlert(userObj, distMeters) {
-      if (normalizeRole(userObj.role) === "ADMIN") return;
+      if (normalizeRole(userObj.role, userObj.username, userObj.staffId) === "ADMIN") return;
 
       const now = Date.now();
       if (now - lastOutAlertTime < 15000) return;
@@ -1372,7 +1393,7 @@
         username: userObj.username,
         staffId: userObj.staffId || "",
         fullName: userObj.fullName || userObj.username,
-        dept: normalizeDept(userObj.dept),
+        dept: normalizeDept(userObj.dept, userObj.username, userObj.staffId),
         floor: userObj.floor || "G",
         qrPoint: userObj.qrPoint || "A",
         distanceM: Math.round(distMeters),
@@ -1405,7 +1426,7 @@
       const existing = appState.users[userKey];
       if (!existing) return;
 
-      const isAdminUser = normalizeRole(existing.role) === "ADMIN";
+      const isAdminUser = normalizeRole(existing.role, existing.username, existing.staffId) === "ADMIN";
       const dist = isAdminUser ? 0 : Math.round(distanceM);
       const limit = Number(appState.zone.maxMeters || 7);
       const leftZone = !isAdminUser && dist > limit;
@@ -1414,6 +1435,8 @@
 
       const updatedUser = {
         ...existing,
+        role: isAdminUser ? "ADMIN" : existing.role,
+        dept: isAdminUser ? "ADMIN" : existing.dept,
         lat: Number(lat.toFixed(6)),
         lng: Number(lng.toFixed(6)),
         distanceM: dist,
@@ -1450,7 +1473,7 @@
       currentUser.qrPoint = chosenQr;
       updateActiveQrTargetPreview();
 
-      if (normalizeRole(currentUser.role) === "ADMIN") {
+      if (normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "ADMIN") {
         evaluateDistanceAndUpdate(currentUser.username, Number(appState.zone.lat), Number(appState.zone.lng), 0);
         return;
       }
@@ -1486,7 +1509,7 @@
     };
 
     window.testSimulateLeaveZone = function (extraMeters = 7) {
-      if (!currentUser || normalizeRole(currentUser.role) === "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "ADMIN") return;
       const chosenFloor = document.getElementById("checkinFloor").value;
       const chosenQr = document.getElementById("checkinQrPoint").value;
       syncUserToStore(currentUser.username, { ...currentUser, floor: chosenFloor, qrPoint: chosenQr });
@@ -1507,7 +1530,7 @@
     };
 
     window.saveAdminSchedule = function () {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       syncAdminScheduleToStore({
         workDate: document.getElementById("adminWorkDate").value,
         workTime: document.getElementById("adminWorkTime").value,
@@ -1526,7 +1549,7 @@
     };
 
     window.saveZoneConfig = function () {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       syncZoneToStore({
         lat: Number(document.getElementById("zoneLat").value),
         lng: Number(document.getElementById("zoneLng").value),
@@ -1564,7 +1587,7 @@
     };
 
     window.saveFloorQrCoords = function () {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       const f = document.getElementById("qrConfigFloor").value;
       const aLat = Number(document.getElementById("qrALat").value);
       const aLng = Number(document.getElementById("qrALng").value);
@@ -1585,7 +1608,7 @@
     };
 
     window.searchUserById = function () {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       const q = (document.getElementById("searchUserIdInput").value || "").trim().toLowerCase();
       const fb = document.getElementById("searchUserFeedback");
       if (!q) {
@@ -1626,14 +1649,14 @@
     };
 
     window.addOrUpdateUser = function () {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") {
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") {
         return alert("Only ADMIN can add or update users.");
       }
       const uname = (document.getElementById("newUsername").value || "").trim().toLowerCase();
       const staffId = (document.getElementById("newStaffId").value || "").trim();
       const fullName = (document.getElementById("newFullName").value || "").trim() || uname;
-      const role = normalizeRole(document.getElementById("newRole").value);
-      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(document.getElementById("newDept").value);
+      const role = normalizeRole(document.getElementById("newRole").value, uname, staffId);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(document.getElementById("newDept").value, uname, staffId);
       const floor = document.getElementById("newFloor").value;
       const newPass = (document.getElementById("newPassword").value || "").trim();
 
@@ -1665,7 +1688,7 @@
     };
 
     window.resetUserPassword = function (unameKey) {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       const u = appState.users[unameKey];
       if (!u) return;
       const inputPass = (document.getElementById("newPassword").value || "").trim() || "1234";
@@ -1674,10 +1697,10 @@
     };
 
     window.deleteUserAccount = function (unameKey) {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       const target = appState.users[unameKey];
       if (!target) return;
-      if (unameKey === currentUser.username) {
+      if (unameKey === currentUser.username || isForcedAdminUser(unameKey, target.staffId)) {
         return alert("You cannot delete your active ADMIN account.");
       }
       if (filteredUserKey === unameKey) filteredUserKey = null;
@@ -1692,15 +1715,15 @@
     };
 
     window.prefillUserForEdit = function (unameKey) {
-      if (!currentUser || normalizeRole(currentUser.role) !== "ADMIN") return;
+      if (!currentUser || normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "ADMIN") return;
       const u = appState.users[unameKey];
       if (!u) return;
-      const r = normalizeRole(u.role);
+      const r = normalizeRole(u.role, u.username, u.staffId);
       document.getElementById("newUsername").value = u.username;
       document.getElementById("newStaffId").value = u.staffId || u.docId || "";
       document.getElementById("newFullName").value = u.fullName || "";
       document.getElementById("newRole").value = r;
-      document.getElementById("newDept").value = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept);
+      document.getElementById("newDept").value = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept, u.username, u.staffId);
       document.getElementById("newFloor").value = u.floor || "1";
       document.getElementById("newPassword").value = "";
     };
@@ -1714,8 +1737,10 @@
       });
       if (localKey) {
         const found = { ...appState.users[localKey] };
-        if (found.username === "pheaktra" && !found.password) {
-          found.password = "1234";
+        if (isForcedAdminUser(found.username, found.staffId)) {
+          found.role = "ADMIN";
+          found.dept = "ADMIN";
+          if (!found.password) found.password = "1234";
         }
         return found;
       }
@@ -1724,7 +1749,7 @@
         const directSnap = await getDoc(doc(firestore, COL_USERS, rawId));
         if (directSnap.exists()) {
           const norm = normalizeUserDoc(directSnap.id, directSnap.data());
-          if (norm.username === "pheaktra" && !norm.password) {
+          if (isForcedAdminUser(norm.username, norm.staffId) && !norm.password) {
             norm.password = "1234";
           }
           appState.users[norm.username] = norm;
@@ -1745,14 +1770,22 @@
       const errEl = document.getElementById("loginError");
 
       const user = await findUserForLogin(rawId);
-      const expectedPass = String(user?.password || (user?.username === "pheaktra" ? "1234" : ""));
+      const forcedAdmin = user && isForcedAdminUser(user.username, user.staffId);
+      const expectedPass = String(user?.password || (forcedAdmin ? "1234" : ""));
       if (!user || pass !== expectedPass) {
         errEl.textContent = "Invalid User ID / Staff ID or password.";
         return;
       }
 
       errEl.textContent = "";
-      currentUser = { ...user, role: normalizeRole(user.role), dept: normalizeDept(user.dept) };
+      const role = normalizeRole(user.role, user.username, user.staffId);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(user.dept, user.username, user.staffId);
+      currentUser = { ...user, role, dept, password: expectedPass };
+
+      if (forcedAdmin) {
+        syncUserToStore(currentUser.username, currentUser);
+      }
+
       if (document.getElementById("rememberMe").checked) {
         localStorage.setItem("spscpv1_session_user", currentUser.username);
       }
@@ -1773,8 +1806,8 @@
 
     function applySessionUi() {
       if (!currentUser) return;
-      const role = normalizeRole(currentUser.role);
-      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(currentUser.dept);
+      const role = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(currentUser.dept, currentUser.username, currentUser.staffId);
 
       document.getElementById("welcomeUser").textContent = currentUser.fullName;
       document.getElementById("headerUserId").textContent = `@${currentUser.username}`;
@@ -1838,10 +1871,10 @@
     }
 
     window.switchTab = function (tabName) {
-      if (currentUser && normalizeRole(currentUser.role) === "STAFF") {
+      if (currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "STAFF") {
         tabName = "profile";
       }
-      if (currentUser && normalizeRole(currentUser.role) === "COORDINATOR" && tabName === "users") {
+      if (currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "COORDINATOR" && tabName === "users") {
         tabName = "coordFolder";
       }
       const map = {
@@ -1864,19 +1897,19 @@
 
     function getVisibleStaffForCurrentUser() {
       const allUsers = Object.values(appState.users).map(u => {
-        const r = normalizeRole(u.role);
+        const r = normalizeRole(u.role, u.username, u.staffId);
         return {
           ...u,
           role: r,
-          dept: r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept),
+          dept: r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept, u.username, u.staffId),
           status: r === "ADMIN" ? "STANDBY" : (u.status || "STANDBY"),
           distanceM: r === "ADMIN" ? 0 : (u.distanceM || 0)
         };
       });
 
       if (!currentUser) return [];
-      const role = normalizeRole(currentUser.role);
-      const dept = normalizeDept(currentUser.dept);
+      const role = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
+      const dept = normalizeDept(currentUser.dept, currentUser.username, currentUser.staffId);
 
       if (role === "ADMIN") return allUsers;
       if (role === "COORDINATOR") {
@@ -1887,15 +1920,15 @@
 
     function getVisibleAlertsForCurrentUser() {
       if (!currentUser) return [];
-      const role = normalizeRole(currentUser.role);
-      const dept = normalizeDept(currentUser.dept);
+      const role = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
+      const dept = normalizeDept(currentUser.dept, currentUser.username, currentUser.staffId);
 
       return Object.entries(appState.alerts || {})
-        .map(([id, item]) => ({ id, ...item, dept: normalizeDept(item.dept) }))
+        .map(([id, item]) => ({ id, ...item, dept: normalizeDept(item.dept, item.username, item.staffId) }))
         .filter(a => a.status === "ACTIVE")
         .filter(a => {
           const targetUser = appState.users[a.username];
-          if (targetUser && normalizeRole(targetUser.role) === "ADMIN") return false;
+          if (targetUser && normalizeRole(targetUser.role, targetUser.username, targetUser.staffId) === "ADMIN") return false;
           if (role === "ADMIN") return true;
           if (role === "COORDINATOR") return a.dept === dept;
           return false;
@@ -1991,7 +2024,7 @@
       const allUsersArr = Object.values(appState.users);
       const visibleStaff = getVisibleStaffForCurrentUser();
       const activeAlerts = getVisibleAlertsForCurrentUser();
-      const isAdmin = currentUser && normalizeRole(currentUser.role) === "ADMIN";
+      const isAdmin = currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "ADMIN";
 
       const standbyCount = visibleStaff.filter(u => u.status !== "LEFT_ZONE").length;
       const leftCount = visibleStaff.filter(u => u.status === "LEFT_ZONE").length;
@@ -2002,10 +2035,10 @@
       document.getElementById("kpiAlerts").textContent = activeAlerts.length;
       document.getElementById("kpiFloors").textContent = `${activeFloors} / 6`;
 
-      document.getElementById("deptCountKGE").textContent = `KGE: ${allUsersArr.filter(u => normalizeDept(u.dept) === "KGE").length}`;
-      document.getElementById("deptCountGEP").textContent = `GEP: ${allUsersArr.filter(u => normalizeDept(u.dept) === "GEP").length}`;
-      document.getElementById("deptCountOPERATION").textContent = `OPERATION: ${allUsersArr.filter(u => normalizeDept(u.dept) === "OPERATION").length}`;
-      document.getElementById("deptCountADMIN").textContent = `ADMIN: ${allUsersArr.filter(u => normalizeDept(u.dept) === "ADMIN" || normalizeRole(u.role) === "ADMIN").length}`;
+      document.getElementById("deptCountKGE").textContent = `KGE: ${allUsersArr.filter(u => normalizeRole(u.role, u.username, u.staffId) !== "ADMIN" && normalizeDept(u.dept, u.username, u.staffId) === "KGE").length}`;
+      document.getElementById("deptCountGEP").textContent = `GEP: ${allUsersArr.filter(u => normalizeRole(u.role, u.username, u.staffId) !== "ADMIN" && normalizeDept(u.dept, u.username, u.staffId) === "GEP").length}`;
+      document.getElementById("deptCountOPERATION").textContent = `OPERATION: ${allUsersArr.filter(u => normalizeRole(u.role, u.username, u.staffId) !== "ADMIN" && normalizeDept(u.dept, u.username, u.staffId) === "OPERATION").length}`;
+      document.getElementById("deptCountADMIN").textContent = `ADMIN: ${allUsersArr.filter(u => normalizeRole(u.role, u.username, u.staffId) === "ADMIN" || normalizeDept(u.dept, u.username, u.staffId) === "ADMIN").length}`;
 
       document.getElementById("adminScheduleSummary").textContent =
         `Saved Admin Schedule — Date: ${appState.adminSchedule.workDate} • Time: ${appState.adminSchedule.workTime} • Day Off: ${appState.adminSchedule.dayOff}`;
@@ -2037,7 +2070,7 @@
 
       const banner = document.getElementById("alertBanner");
       const alertsBox = document.getElementById("activeAlertsBox");
-      if (currentUser && normalizeRole(currentUser.role) !== "STAFF" && activeAlerts.length > 0) {
+      if (currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) !== "STAFF" && activeAlerts.length > 0) {
         const top = activeAlerts[0];
         banner.style.display = "block";
         banner.textContent = `ALERT: ${top.fullName} (${top.dept}, Floor ${top.floor}, QR ${top.qrPoint || "A"}) is ${top.distanceM}m outside the ${top.limitM}m standby zone (${top.time}).`;
@@ -2058,9 +2091,9 @@
 
       renderFloorGrid();
 
-      if (currentUser && normalizeRole(currentUser.role) === "COORDINATOR") {
-        const coordDept = normalizeDept(currentUser.dept);
-        const deptUsers = allUsersArr.filter(u => normalizeDept(u.dept) === coordDept && normalizeRole(u.role) !== "ADMIN");
+      if (currentUser && normalizeRole(currentUser.role, currentUser.username, currentUser.staffId) === "COORDINATOR") {
+        const coordDept = normalizeDept(currentUser.dept, currentUser.username, currentUser.staffId);
+        const deptUsers = allUsersArr.filter(u => normalizeDept(u.dept, u.username, u.staffId) === coordDept && normalizeRole(u.role, u.username, u.staffId) !== "ADMIN");
         document.getElementById("coordStaffList").innerHTML = deptUsers.length
           ? deptUsers.map(u => {
             const isLeft = u.status === "LEFT_ZONE";
@@ -2082,8 +2115,8 @@
         : allUsersArr;
 
       document.getElementById("staffAccountsList").innerHTML = listUsers.map(u => {
-        const r = normalizeRole(u.role);
-        const d = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept);
+        const r = normalizeRole(u.role, u.username, u.staffId);
+        const d = r === "ADMIN" ? "ADMIN" : normalizeDept(u.dept, u.username, u.staffId);
         const isLeft = r !== "ADMIN" && u.status === "LEFT_ZONE";
         return `
           <div class="user-row">
@@ -2101,8 +2134,8 @@
       }).join("");
 
       if (currentUser) {
-        const r = normalizeRole(currentUser.role);
-        const d = r === "ADMIN" ? "ADMIN" : normalizeDept(currentUser.dept);
+        const r = normalizeRole(currentUser.role, currentUser.username, currentUser.staffId);
+        const d = r === "ADMIN" ? "ADMIN" : normalizeDept(currentUser.dept, currentUser.username, currentUser.staffId);
         const pt = getTargetCoords(currentUser.floor, currentUser.qrPoint);
         const schedHtml = r === "ADMIN"
           ? `<div class="small"><strong>Working Date:</strong> ${appState.adminSchedule.workDate} • <strong>Working Time:</strong> ${appState.adminSchedule.workTime} • <strong>Day Off:</strong> ${appState.adminSchedule.dayOff}</div>`
@@ -2183,7 +2216,9 @@
     const savedSessionUser = localStorage.getItem("spscpv1_session_user");
     if (savedSessionUser && appState.users[savedSessionUser]) {
       const u = appState.users[savedSessionUser];
-      currentUser = { ...u, role: normalizeRole(u.role), dept: normalizeDept(u.dept) };
+      const role = normalizeRole(u.role, u.username, u.staffId);
+      const dept = role === "ADMIN" ? "ADMIN" : normalizeDept(u.dept, u.username, u.staffId);
+      currentUser = { ...u, role, dept };
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
       applySessionUi();
