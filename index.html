@@ -331,6 +331,19 @@
       border: 1px solid var(--gold-border);
     }
 
+    .auto-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #4ade80;
+    }
+
     /* Top 4 KPI Tiles */
     .top-kpi-row {
       display: grid;
@@ -769,6 +782,15 @@
       font-size: 12px;
       margin: 0;
     }
+    .btn-danger-outline {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 11px;
+      padding: 6px 12px;
+      font-size: 12px;
+      margin: 0;
+    }
     .btn-dark-pill {
       background: rgba(251, 191, 36, 0.18);
       color: var(--gold-bright);
@@ -966,9 +988,12 @@
       <!-- ADMIN & BOSS WORKSPACE (ONLY ONE ACTIVE PAGE SHOWN AT A TIME) -->
       <div id="adminBossWorkspace" class="hidden">
         <div class="active-page-header anim-card">
-          <div>
-            <span class="small" style="color:var(--gold-bright); font-weight:700;">ទំព័រកំពុងបើក • ACTIVE PAGE:</span>
-            <strong id="activePageTitleBadge" style="font-size:15px; color:#f8fafc; margin-left:6px;">ទំព័រសង្ខេប &amp; ស្ថិតិ • Overview</strong>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="small" style="color:var(--gold-bright); font-weight:700;">ទំព័រកំពុងបើក • ACTIVE PAGE:</span>
+              <strong id="activePageTitleBadge" style="font-size:15px; color:#f8fafc; margin-left:6px;">ទំព័រសង្ខេប &amp; ស្ថិតិ • Overview</strong>
+            </div>
+            <span id="autoSyncBadge" class="auto-sync-pill">● Auto-Sync ON</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn-outline-pill" onclick="openPage('overview')">Overview</button>
@@ -987,7 +1012,7 @@
             <div class="stat-tile">
               <div>
                 <div class="stat-tile-lbl">វត្តមានសរុបថ្ងៃនេះ • TODAY SUMMARY</div>
-                <div id="kpi1Val" class="stat-tile-val">1</div>
+                <div id="kpi1Val" class="stat-tile-val">8</div>
                 <div class="stat-tile-sub">សរុបទាំងអស់ • Total Staff</div>
               </div>
               <div class="stat-icon-box"><svg class="ico ico-lg"><use href="#i-users"></use></svg></div>
@@ -996,7 +1021,7 @@
             <div class="stat-tile">
               <div>
                 <div class="stat-tile-lbl">វត្តមាន CHECK-IN</div>
-                <div id="kpi2Val" class="stat-tile-val" style="color:#4ade80;">0</div>
+                <div id="kpi2Val" class="stat-tile-val" style="color:#4ade80;">8</div>
                 <div class="stat-tile-sub" style="color:#4ade80;">វត្តមាន • Checked In</div>
               </div>
               <div class="stat-icon-box" style="color:#4ade80;"><svg class="ico ico-lg"><use href="#i-check"></use></svg></div>
@@ -1005,7 +1030,7 @@
             <div class="stat-tile">
               <div>
                 <div class="stat-tile-lbl">ចំនួនជាន់សរុប • TOTAL FLOORS</div>
-                <div id="kpi3Val" class="stat-tile-val">0</div>
+                <div id="kpi3Val" class="stat-tile-val">5</div>
                 <div class="stat-tile-sub" style="color:var(--gold-bright);">ធ្វើបច្ចុប្បន្នភាពព្រមគ្នា • Synced</div>
               </div>
               <div class="stat-icon-box"><svg class="ico ico-lg"><use href="#i-map"></use></svg></div>
@@ -1026,42 +1051,48 @@
               <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">ប្រសិទ្ធភាពវត្តមានតាមតំបន់ • Zone Attendance Analytics</h2>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <div class="pill-tabs">
-                  <button type="button" id="range7Btn" class="pill-tab-btn" onclick="setChartRange(7)">7 Days</button>
+                  <button type="button" id="range7Btn" class="pill-tab-btn active" onclick="setChartRange(7)">7 Days</button>
                   <button type="button" id="range14Btn" class="pill-tab-btn" onclick="setChartRange(14)">14 Days</button>
-                  <button type="button" id="range30Btn" class="pill-tab-btn active" onclick="setChartRange(30)">30 Days</button>
+                  <button type="button" id="range30Btn" class="pill-tab-btn" onclick="setChartRange(30)">30 Days</button>
                 </div>
                 <div class="pill-tabs">
                   <button type="button" id="modeStackedBtn" class="pill-tab-btn active" onclick="setChartMode('stacked')">Stacked View</button>
                   <button type="button" id="modeGroupedBtn" class="pill-tab-btn" onclick="setChartMode('grouped')">Grouped View</button>
                 </div>
+                <button type="button" id="btnClearAnalytics" class="btn-danger-outline" onclick="clearAnalyticsData()">
+                  🗑 សម្អាត • Clear
+                </button>
+                <button type="button" id="btnRestoreAnalytics" class="btn-gold-outline" onclick="restoreSampleAnalytics()">
+                  ↻ ទិន្នន័យគំរូ • Auto-Seed
+                </button>
               </div>
             </div>
 
             <div class="mini-metrics-row">
               <div class="mini-metric-card">
                 <div class="small" style="color:var(--gold-bright); font-weight:700;">សរុបយឺតយ៉ាវ • LATE</div>
-                <div style="font-size:20px; font-weight:700; color:var(--gold-bright); margin-top:4px;">75 ដង</div>
+                <div id="metricLateVal" style="font-size:20px; font-weight:700; color:var(--gold-bright); margin-top:4px;">75 ដង</div>
               </div>
               <div class="mini-metric-card">
                 <div class="small" style="color:#f87171; font-weight:700;">សរុបអវត្តមាន • NO-SHOW</div>
-                <div style="font-size:20px; font-weight:700; color:#f87171; margin-top:4px;">39 ដង</div>
+                <div id="metricNoShowVal" style="font-size:20px; font-weight:700; color:#f87171; margin-top:4px;">39 ដង</div>
               </div>
               <div class="mini-metric-card">
                 <div class="small" style="color:#fbbf24; font-weight:700;">តំបន់បញ្ហាច្រើនជាងគេ</div>
-                <div style="font-size:12px; font-weight:700; color:#f8fafc; margin-top:4px;">Zone A - Restrooms</div>
-                <div class="small">(15 Incidents)</div>
+                <div id="metricTopZoneName" style="font-size:12px; font-weight:700; color:#f8fafc; margin-top:4px;">Zone A - Restrooms</div>
+                <div id="metricTopZoneCount" class="small">(15 Incidents)</div>
               </div>
               <div class="mini-metric-card">
                 <div class="small" style="color:#4ade80; font-weight:700;">អត្រាវត្តមានសរុប</div>
-                <div style="font-size:20px; font-weight:700; color:#4ade80; margin-top:4px;">72%</div>
+                <div id="metricRateVal" style="font-size:20px; font-weight:700; color:#4ade80; margin-top:4px;">72%</div>
               </div>
               <div class="mini-metric-card">
                 <div class="small" style="color:var(--gold-bright); font-weight:700;">ផ្លាស់ប្តូរវេន • SWAPS</div>
-                <div style="font-size:12px; font-weight:700; color:#e2e8f0; margin-top:6px;">0 អនុម័ត • 0 រង់ចាំ</div>
+                <div id="metricSwapsVal" style="font-size:12px; font-weight:700; color:#e2e8f0; margin-top:6px;">0 អនុម័ត • 0 រង់ចាំ</div>
               </div>
               <div class="mini-metric-card">
                 <div class="small" style="color:#fbbf24; font-weight:700;">ជម្លោះម៉ោង • CONFLICTS</div>
-                <div style="font-size:18px; font-weight:700; color:#fbbf24; margin-top:4px;">0 ករណី</div>
+                <div id="metricConflictsVal" style="font-size:18px; font-weight:700; color:#fbbf24; margin-top:4px;">0 ករណី</div>
               </div>
             </div>
 
@@ -1112,7 +1143,7 @@
               🏗️ គ្រប់គ្រងជាន់អគារ (បន្ថែមជាន់ផ្ទាល់ខ្លួន / លុបជាន់) • Floor Manager
             </h2>
             <div class="small" style="margin-bottom:12px;">
-              ADMIN អាចបន្ថែមជាន់ថ្មី ឬជាន់ផ្ទាល់ខ្លួន (Custom Floor) និងលុបជាន់ — នៅពេលបន្ថែម កែ ឬលុប ប្រព័ន្ធនឹងធ្វើបច្ចុប្បន្នភាពនៅគ្រប់ទំព័រទាំងអស់ (Map, Zones, Roster, QR)។
+              ADMIN អាចបន្ថែមជាន់ថ្មី ឬជាន់ផ្ទាល់ខ្លួន (Custom Floor) និងលុបជាន់ — នៅពេលបន្ថែម កែ ឬលុប ប្រព័ន្ធនឹងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិនៅគ្រប់ទំព័រទាំងអស់។
             </div>
 
             <div class="split-two-col">
@@ -1581,21 +1612,24 @@
 
   <script>
   (() => {
-    const STORAGE_ZONE_KEY = "spscpv1_chumpou1_zone_v3";
-    const STORAGE_FLOORS_KEY = "spscpv1_chumpou1_floors_v3";
-    const STORAGE_STAFF_KEY = "spscpv1_chumpou1_staff_v3";
-    const STORAGE_ZONES_KEY = "spscpv1_chumpou1_zones_v3";
-    const STORAGE_ROSTER_KEY = "spscpv1_chumpou1_roster_v3";
-    const STORAGE_INC_KEY = "spscpv1_chumpou1_incidents_v3";
-    const STORAGE_LANG_KEY = "spscpv1_chumpou1_lang_v3";
+    const STORAGE_ZONE_KEY = "spscpv1_chumpou1_zone_v4";
+    const STORAGE_FLOORS_KEY = "spscpv1_chumpou1_floors_v4";
+    const STORAGE_STAFF_KEY = "spscpv1_chumpou1_staff_v4";
+    const STORAGE_ZONES_KEY = "spscpv1_chumpou1_zones_v4";
+    const STORAGE_ROSTER_KEY = "spscpv1_chumpou1_roster_v4";
+    const STORAGE_INC_KEY = "spscpv1_chumpou1_incidents_v4";
+    const STORAGE_ANALYTICS_KEY = "spscpv1_chumpou1_analytics_v4";
+    const STORAGE_LANG_KEY = "spscpv1_chumpou1_lang_v4";
     const CHECK_INTERVAL_MS = 60 * 1000;
+    const AUTO_SYNC_INTERVAL_MS = 2500;
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
     const DEFAULT_FLOORS = [
       { code: "FL G", name: "ជាន់ផ្ទាល់ដី • Ground Floor" },
       { code: "FL 1", name: "ជាន់ទី ១ • Floor 1" },
       { code: "FL 2", name: "ជាន់ទី ២ • Floor 2" },
-      { code: "FL 3", name: "ជាន់ទី ៣ • Floor 3" }
+      { code: "FL 3", name: "ជាន់ទី ៣ • Floor 3" },
+      { code: "ROOF", name: "ដំបូលអគារ • Rooftop" }
     ];
 
     const PAGE_LABELS = {
@@ -1791,19 +1825,47 @@
       }
     ];
 
-    const CHART_SERIES_30D = [
-      { label: "Zone A", late: 8, noshow: 3 }, { label: "Zone A", late: 7, noshow: 5 },
-      { label: "Zone A", late: 3, noshow: 1 }, { label: "Zone A", late: 9, noshow: 6 },
-      { label: "Zone A", late: 5, noshow: 3 }, { label: "Zone A", late: 7, noshow: 4 },
-      { label: "Zone B", late: 3, noshow: 2 }, { label: "Zone D", late: 9, noshow: 6 },
-      { label: "Zone B", late: 4, noshow: 3 }, { label: "Zone B", late: 8, noshow: 4 },
-      { label: "Zone C", late: 4, noshow: 2 }, { label: "Zone C", late: 9, noshow: 6 }
-    ];
+    const DEFAULT_ANALYTICS = {
+      lateTotal: 75,
+      noShowTotal: 39,
+      topZoneName: "Zone A - Restrooms",
+      topZoneIncidents: 15,
+      attendanceRate: 72,
+      swapsApproved: 0,
+      swapsPending: 0,
+      conflictsCount: 0,
+      series: [
+        { label: "Zone A", late: 8, noshow: 3 },
+        { label: "Zone A", late: 7, noshow: 5 },
+        { label: "Zone A", late: 3, noshow: 1 },
+        { label: "Zone A", late: 9, noshow: 6 },
+        { label: "Zone A", late: 5, noshow: 3 },
+        { label: "Zone A", late: 7, noshow: 4 },
+        { label: "Zone B", late: 3, noshow: 2 },
+        { label: "Zone D", late: 9, noshow: 6 },
+        { label: "Zone B", late: 4, noshow: 3 },
+        { label: "Zone B", late: 8, noshow: 4 },
+        { label: "Zone C", late: 4, noshow: 2 },
+        { label: "Zone C", late: 9, noshow: 6 }
+      ]
+    };
+
+    const EMPTY_ANALYTICS = {
+      lateTotal: 0,
+      noShowTotal: 0,
+      topZoneName: "គ្មានទិន្នន័យ • None",
+      topZoneIncidents: 0,
+      attendanceRate: 0,
+      swapsApproved: 0,
+      swapsPending: 0,
+      conflictsCount: 0,
+      series: []
+    };
 
     let currentLang = "km";
     let currentUser = null;
     let activePageKey = "overview";
-    let chartRange = 30;
+    let chartRange = 7;
     let chartMode = "stacked";
     let incidentFilter = "ALL";
     let showAllQrZones = false;
@@ -1812,6 +1874,8 @@
     let weekOffset = 0;
     let activeModalQrUrl = "";
     let monitorTimerId = null;
+    let autoSyncTimerId = null;
+    let lastSnapshotSignature = "";
     let camStream = null;
     let camRafId = null;
 
@@ -1838,6 +1902,7 @@
     }
     function saveJson(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+      refreshAutoSyncSnapshot(true);
     }
 
     const getFloorsList = () => loadJson(STORAGE_FLOORS_KEY, DEFAULT_FLOORS);
@@ -1850,8 +1915,58 @@
     const setIncidentsList = (v) => saveJson(STORAGE_INC_KEY, v);
     const getRosterAssignments = () => loadJson(STORAGE_ROSTER_KEY, {});
     const setRosterAssignments = (v) => saveJson(STORAGE_ROSTER_KEY, v);
+    const getAnalyticsData = () => loadJson(STORAGE_ANALYTICS_KEY, DEFAULT_ANALYTICS);
+    const setAnalyticsData = (v) => saveJson(STORAGE_ANALYTICS_KEY, v);
 
-    /* ONLY PAGE VIEW SWITCHER (no 1-page scroll dump) */
+    /* AUTO-UPDATE / LIVE SYNC ACROSS TABS & UPDATES */
+    function computeStateSignature() {
+      return [
+        localStorage.getItem(STORAGE_FLOORS_KEY) || "",
+        localStorage.getItem(STORAGE_STAFF_KEY) || "",
+        localStorage.getItem(STORAGE_ZONES_KEY) || "",
+        localStorage.getItem(STORAGE_ROSTER_KEY) || "",
+        localStorage.getItem(STORAGE_INC_KEY) || "",
+        localStorage.getItem(STORAGE_ANALYTICS_KEY) || "",
+        localStorage.getItem(STORAGE_ZONE_KEY) || ""
+      ].join("||");
+    }
+
+    function refreshAutoSyncSnapshot(forceRender = false) {
+      const sig = computeStateSignature();
+      if (forceRender || sig !== lastSnapshotSignature) {
+        lastSnapshotSignature = sig;
+        if (currentUser) {
+          renderAllViews();
+        }
+      }
+    }
+
+    function startAutoSyncLoop() {
+      if (autoSyncTimerId) clearInterval(autoSyncTimerId);
+      lastSnapshotSignature = computeStateSignature();
+      autoSyncTimerId = setInterval(() => refreshAutoSyncSnapshot(false), AUTO_SYNC_INTERVAL_MS);
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (!ev.key || ev.key.startsWith("spscpv1_")) {
+        refreshAutoSyncSnapshot(true);
+      }
+    });
+
+    /* CLEAR & RESTORE ANALYTICS */
+    function clearAnalyticsData() {
+      setAnalyticsData(EMPTY_ANALYTICS);
+      renderAttendanceChart();
+      renderAllViews();
+    }
+
+    function restoreSampleAnalytics() {
+      setAnalyticsData(DEFAULT_ANALYTICS);
+      renderAttendanceChart();
+      renderAllViews();
+    }
+
+    /* ONLY PAGE VIEW SWITCHER */
     function openPage(pageKey) {
       activePageKey = PAGE_LABELS[pageKey] ? pageKey : "overview";
       document.getElementById("manageDropdownMenu")?.classList.add("hidden");
@@ -1959,11 +2074,9 @@
 
       setFloorsList(remaining);
 
-      // Reassign zones on deleted floor to fallback floor so nothing is orphaned
       const updatedZones = getZonesList().map((z) => (z.band === code ? { ...z, band: fallbackCode, scope: `${fallbackCode} • Updated` } : z));
       setZonesList(updatedZones);
 
-      // Reassign staff on deleted floor to fallback floor
       const updatedStaff = getStaffList().map((s) => (s.floor === code ? { ...s, floor: fallbackCode } : s));
       setStaffList(updatedStaff);
 
@@ -2068,11 +2181,13 @@
       applyRoleLockdown();
       openPage("overview");
       startLiveZoneCheck();
+      startAutoSyncLoop();
     }
 
     function logout() {
       stopCameraQr();
       if (monitorTimerId) { clearInterval(monitorTimerId); monitorTimerId = null; }
+      if (autoSyncTimerId) { clearInterval(autoSyncTimerId); autoSyncTimerId = null; }
       currentUser = null;
       document.getElementById("loggedUserBar")?.classList.add("hidden");
       document.getElementById("topNavLinks")?.classList.add("hidden");
@@ -2094,13 +2209,33 @@
     }
 
     function renderAttendanceChart() {
+      const data = getAnalyticsData();
+      const factor = chartRange === 7 ? 1 : chartRange === 14 ? 1.4 : 2.1;
+
+      const lateCount = Math.round((data.lateTotal || 0) * factor);
+      const noShowCount = Math.round((data.noShowTotal || 0) * factor);
+
+      document.getElementById("metricLateVal").textContent = `${lateCount} ដង`;
+      document.getElementById("metricNoShowVal").textContent = `${noShowCount} ដង`;
+      document.getElementById("metricTopZoneName").textContent = data.topZoneName || "គ្មានទិន្នន័យ • None";
+      document.getElementById("metricTopZoneCount").textContent = `(${data.topZoneIncidents || 0} Incidents)`;
+      document.getElementById("metricRateVal").textContent = `${data.attendanceRate || 0}%`;
+      document.getElementById("metricSwapsVal").textContent = `${data.swapsApproved || 0} អនុម័ត • ${data.swapsPending || 0} រង់ចាំ`;
+      document.getElementById("metricConflictsVal").textContent = `${data.conflictsCount || 0} ករណី`;
+
       const area = document.getElementById("attendanceBarsArea");
       if (!area) return;
-      const factor = chartRange === 7 ? 0.35 : chartRange === 14 ? 0.65 : 1;
-      const series = CHART_SERIES_30D.map((item) => ({
+
+      const baseSeries = Array.isArray(data.series) ? data.series : [];
+      if (baseSeries.length === 0) {
+        area.innerHTML = `<div class="small" style="width:100%; text-align:center; align-self:center; padding:24px 0;">ទិន្នន័យត្រូវបានសម្អាត (Cleared) — ចុច "ទិន្នន័យគំរូ • Auto-Seed" ឬធ្វើបច្ចុប្បន្នភាពថ្មី។</div>`;
+        return;
+      }
+
+      const series = baseSeries.map((item) => ({
         label: item.label,
-        late: Math.max(1, Math.round(item.late * factor)),
-        noshow: Math.max(1, Math.round(item.noshow * factor))
+        late: Math.max(0, Math.round((item.late || 0) * factor)),
+        noshow: Math.max(0, Math.round((item.noshow || 0) * factor))
       }));
       const maxVal = Math.max(...series.map((s) => (chartMode === "stacked" ? s.late + s.noshow : Math.max(s.late, s.noshow))), 10);
 
@@ -2408,7 +2543,6 @@
       list[idx] = updated;
       setStaffList(list);
 
-      // Sync roster chip names/positions if this user is assigned
       const roster = getRosterAssignments();
       Object.keys(roster).forEach((k) => {
         if (Array.isArray(roster[k])) {
@@ -2809,11 +2943,13 @@
       renderWeeklyRoster();
       syncAnchorInputsFromState();
       renderStaffPortal();
+      lastSnapshotSignature = computeStateSignature();
     }
 
     Object.assign(window, {
       setLanguage, toggleManageDropdown, openPage,
       handleAddCustomFloor, deleteFloor,
+      clearAnalyticsData, restoreSampleAnalytics,
       login, logout, setChartRange, setChartMode, setIncidentFilter, resolveIncident,
       clearResolvedIncidents, toggleShowAllQrZones, openZoneQrModal, closeQrPreviewModal,
       copyCurrentModalQr, setBuildingFloorFilter, selectMapZone, handleAddStaff,
