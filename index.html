@@ -181,7 +181,6 @@
     .btn-login-pill:active { transform: translateY(0) scale(0.985); }
     .dev-credit { text-align: center; font-size: 12px; font-weight: 500; color: #ffffff; margin-top: 14px; text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45); }
 
-    /* LOGIN-MATCHED HOME SCREEN PROFILE CARD */
     .staff-home-shell {
       max-width: 440px;
       margin: 38px auto 0;
@@ -365,10 +364,74 @@
 
     .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 13px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; animation: alertShake 0.45s var(--ease-out); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-    .floor-box { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--slate-200); border-radius: 12px; padding: 13px; transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease; }
-    .floor-box:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
-    .floor-title { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--navy-900); }
+
+    .floor-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .floor-box:hover { transform: translateY(-2px); border-color: var(--navy-800); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1); }
+    .floor-box.selected-floor {
+      border-color: var(--blue);
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.16);
+    }
+    .floor-title { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--navy-900); gap: 6px; }
     .staff-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; }
+    .floor-more-hint { margin-top: 8px; font-size: 11px; font-weight: 700; color: var(--blue); }
+
+    .floor-detail-panel {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      animation: fadeSlideUp 0.24s var(--ease-out) both;
+    }
+    .floor-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .floor-detail-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .floor-detail-controls input {
+      flex: 1;
+      min-width: 180px;
+      margin-top: 0;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+    .floor-detail-controls select {
+      width: auto;
+      min-width: 135px;
+      margin-top: 0;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .floor-staff-scroll {
+      margin-top: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 4px 12px;
+    }
+
     .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
     .user-row:last-child { border-bottom: none; }
     .badge-ok { color: var(--ok); font-weight: 700; }
@@ -398,7 +461,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      body, .login-shell, .logo-circle, .live-dot, .alert-banner, .anim-enter {
+      body, .login-shell, .logo-circle, .live-dot, .alert-banner, .anim-enter, .floor-detail-panel {
         animation: none !important;
         transition: none !important;
       }
@@ -495,7 +558,7 @@
               <svg class="ico"><use href="#i-bell"></use></svg>
               <span>Sound &amp; Alerts</span>
             </button>
-            <button class="btn-dark btn-sm" onclick="logout()">
+            <button id="logoutBtn" class="btn-dark btn-sm" onclick="logout()">
               <svg class="ico"><use href="#i-logout"></use></svg>
               <span>Logout</span>
             </button>
@@ -572,9 +635,42 @@
           <span>Live Floor Standby Board</span>
         </h2>
         <div id="monitorStatusSummary" class="small" style="margin-top:0; margin-bottom:12px;">
-          Monitoring active user zone status every 1 minute across configured QR anchor points.
+          Click any floor card to view all staff on that floor, filter by name/ID/status, and manage standby states.
         </div>
         <div id="floorBoardGrid" class="grid"></div>
+
+        <div id="floorDetailPanel" class="floor-detail-panel hidden" role="region" aria-label="Selected floor staff list">
+          <div class="floor-detail-head">
+            <div>
+              <strong id="floorDetailTitle" style="font-size:15px; color:#0d2b4e;">Floor Details</strong>
+              <div id="floorDetailMeta" class="small" style="margin-top:2px;"></div>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <button type="button" class="btn-primary btn-sm" onclick="jumpToFloorInQr()">
+                <span>Floor QR Codes</span>
+              </button>
+              <button type="button" class="btn-dark btn-sm" onclick="closeFloorDetail()">
+                <span>Close</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="floor-detail-controls">
+            <input
+              id="floorStaffSearchInput"
+              type="text"
+              placeholder="Filter staff on this floor by name, User ID, Staff ID, or position..."
+              oninput="renderFloorDetailPanel()"
+            />
+            <select id="floorStatusFilter" onchange="renderFloorDetailPanel()">
+              <option value="ALL" selected>All Statuses</option>
+              <option value="STANDBY">STANDBY</option>
+              <option value="LEFT_ZONE">LEFT_ZONE</option>
+            </select>
+          </div>
+
+          <div id="floorDetailStaffList" class="floor-staff-scroll"></div>
+        </div>
       </div>
 
       <!-- MANAGE STAFF -->
@@ -587,7 +683,6 @@
           ADMIN: Full control • BOSS: Control own department only • STAFF: Profile view only.
         </div>
 
-        <!-- 3 DEPARTMENT FOLDERS FOR EASY CONTROL -->
         <div class="folder-tabs" role="group" aria-label="Department folders">
           <button type="button" id="folderALL" class="folder-card active" onclick="selectDepartmentFolder('ALL')">
             <div class="folder-card-top">
@@ -622,7 +717,6 @@
           </button>
         </div>
 
-        <!-- ADMIN ONLY: ADD NEW USER & CHOOSE WORKING DAYS -->
         <form id="createStaffForm" onsubmit="createStaffAccount(event)">
           <div class="coord-row">
             <div>
@@ -702,7 +796,6 @@
 
         <div id="createStaffFeedback" class="small" style="font-weight:700;"></div>
 
-        <!-- EDIT PANEL: ADMIN CAN EDIT ALL; BOSS CAN EDIT OWN-DEPT STAFF POSITION/FLOOR/STATUS/DAYS -->
         <div id="editStaffPanel" class="profile-box hidden" style="margin-top:14px;">
           <h3 style="font-size:15px; margin-bottom:8px;">Edit Staff Account (<span id="editStaffTargetId"></span>)</h3>
           <input id="editOriginalUserId" type="hidden" />
@@ -779,7 +872,6 @@
           </div>
         </div>
 
-        <!-- SEARCH BAR + BUTTON FOR SEARCHING USER ID / STAFF ID -->
         <div class="search-box-row" role="search" aria-label="Search user by ID">
           <input
             id="staffSearchInput"
@@ -850,7 +942,7 @@
         <div id="allFloorsQrGrid" class="qr-floor-grid"></div>
       </div>
 
-      <!-- PERSONAL PROFILE VIEW (LOGIN-MATCHED HOME SCREEN STYLE FOR STAFF) -->
+      <!-- PERSONAL PROFILE VIEW -->
       <div id="profileSection" class="card hidden anim-enter">
         <div id="profileLogoBadge" class="logo-circle hidden" title="SPSCPV1 Profile">
           <img src="./logo.png" alt="Logo" onerror="this.style.display='none'; document.getElementById('profileLogoFallback').style.display='block';" />
@@ -1020,6 +1112,7 @@
     let activePointIndex = 0;
     let selectedDeptFolder = "ALL";
     let staffSearchQuery = "";
+    let selectedBoardFloor = null;
 
     const QRMatrix = (() => {
       const EXP = new Uint8Array(512);
@@ -1392,7 +1485,7 @@
       const kpiGrid = document.getElementById("dashboardKpiGrid");
       const deptBar = document.getElementById("deptBreakdownBar");
       const soundBtn = document.getElementById("soundAlertsBtn");
-      const tabsEl = document.getElementById("appTabs");
+      const tabsEl = document.getElementById("appTabs") || document.querySelector(".tabs");
       const profileSec = document.getElementById("profileSection");
       const logoBadge = document.getElementById("profileLogoBadge");
       const footerActions = document.getElementById("staffHomeFooterActions");
@@ -1400,7 +1493,10 @@
       const pwBlock = document.getElementById("profilePasswordBlock");
       const saveBtnWrap = document.getElementById("saveProfileBtnWrap");
 
-      if (tabsEl) tabsEl.classList.toggle("hidden", staffMode);
+      if (tabsEl) {
+        tabsEl.classList.toggle("hidden", staffMode);
+        tabsEl.style.display = staffMode ? "none" : "";
+      }
       if (kpiGrid) kpiGrid.classList.toggle("hidden", staffMode);
       if (deptBar) deptBar.classList.toggle("hidden", staffMode);
       if (soundBtn) soundBtn.classList.toggle("hidden", staffMode);
@@ -1408,6 +1504,12 @@
       if (pwBlock) pwBlock.classList.toggle("hidden", staffMode);
       if (saveBtnWrap) saveBtnWrap.classList.toggle("hidden", staffMode);
       if (footerActions) footerActions.classList.toggle("hidden", !staffMode);
+
+      if (staffMode) {
+        ["monitorSection", "usersSection", "qrSection", "checkinSection"].forEach((id) => {
+          document.getElementById(id)?.classList.add("hidden");
+        });
+      }
 
       if (headerCard) {
         headerCard.classList.toggle("glass-card", staffMode);
@@ -1418,6 +1520,14 @@
         profileSec.classList.toggle("card", !staffMode);
         profileSec.classList.toggle("staff-home-shell", staffMode);
         profileSec.classList.toggle("staff-glass-profile", staffMode);
+        if (staffMode) {
+          profileSec.classList.remove("hidden");
+          profileSec
+            .querySelectorAll("input, select, textarea, button[type='submit'], #saveProfileBtn")
+            .forEach((ctrl) => {
+              if (ctrl.id !== "logoutBtn") ctrl.disabled = true;
+            });
+        }
       }
       if (logoBadge) {
         logoBadge.classList.toggle("hidden", !staffMode);
@@ -1444,7 +1554,7 @@
         } else if (boss) {
           banner.textContent = `BOSS Access (${currentUser.department}): Control staff positions, floors, working days, and statuses inside your ${currentUser.department} folder only.`;
         } else if (currentUser) {
-          banner.textContent = `STAFF Access: View-only profile.`;
+          banner.textContent = "STAFF Access: View-only profile.";
         }
       }
 
@@ -1699,6 +1809,140 @@
     function formatDaysLabel(daysArr) {
       const arr = Array.isArray(daysArr) && daysArr.length > 0 ? daysArr : [1, 2, 3, 4, 5, 6];
       return arr.map((d) => DAY_NAMES[Number(d)]).filter(Boolean).join(", ");
+    }
+
+    function openFloorDetail(floorName) {
+      if (isStaffOnly() || !FLOORS.includes(floorName)) return;
+      selectedBoardFloor = selectedBoardFloor === floorName ? null : floorName;
+      const searchInp = document.getElementById("floorStaffSearchInput");
+      const statusSel = document.getElementById("floorStatusFilter");
+      if (searchInp) searchInp.value = "";
+      if (statusSel) statusSel.value = "ALL";
+      renderBoardAndQr();
+      if (selectedBoardFloor) {
+        document.getElementById("floorDetailPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function closeFloorDetail() {
+      selectedBoardFloor = null;
+      renderBoardAndQr();
+    }
+
+    function jumpToFloorInQr() {
+      if (isStaffOnly() || !selectedBoardFloor) return;
+      const qrFloorSel = document.getElementById("qrFilterFloor");
+      if (qrFloorSel) qrFloorSel.value = selectedBoardFloor;
+      switchTab("qr");
+    }
+
+    function toggleStaffFloorStatus(userId) {
+      if (!currentUser || isStaffOnly()) return;
+      const accounts = loadStaffAccounts();
+      const idx = accounts.findIndex((a) => a.userId === userId);
+      if (idx === -1 || !canControlUser(accounts[idx])) {
+        window.alert("Access denied: You can only update staff within your allowed scope.");
+        return;
+      }
+      const nextStatus = accounts[idx].status === "LEFT_ZONE" ? "STANDBY" : "LEFT_ZONE";
+      accounts[idx] = { ...accounts[idx], status: nextStatus };
+      saveStaffAccounts(accounts);
+      renderStaffList();
+      renderBoardAndQr();
+    }
+
+    function getEffectiveStaffStatus(acc, currentFloor) {
+      const distText =
+        typeof zoneState.lastDistanceMeters === "number"
+          ? `${zoneState.lastDistanceMeters.toFixed(1)}m / ${zoneState.radiusMeters}m`
+          : `${zoneState.radiusMeters}m/QR`;
+      const isCurrent = currentUser && acc.userId === currentUser.userId && acc.floor === currentFloor;
+      if (isCurrent && (zoneState.lastStatus === "STANDBY" || zoneState.lastStatus === "LEFT_ZONE")) {
+        return `${zoneState.lastStatus} (${distText})`;
+      }
+      return acc.status || "STANDBY";
+    }
+
+    function renderFloorDetailPanel() {
+      const panel = document.getElementById("floorDetailPanel");
+      if (!panel) return;
+
+      if (isStaffOnly() || !selectedBoardFloor || !FLOORS.includes(selectedBoardFloor)) {
+        panel.classList.add("hidden");
+        return;
+      }
+
+      panel.classList.remove("hidden");
+      const allAccounts = loadStaffAccounts();
+      const visibleAccounts = getVisibleAccounts(allAccounts);
+      const floorStaffAll = visibleAccounts.filter((a) => a.floor === selectedBoardFloor);
+
+      const query = (document.getElementById("floorStaffSearchInput")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("floorStatusFilter")?.value || "ALL";
+
+      const filtered = floorStaffAll.filter((acc) => {
+        const effStatus = getEffectiveStaffStatus(acc, selectedBoardFloor);
+        const matchesStatus = statusFilter === "ALL" || effStatus.startsWith(statusFilter);
+        if (!matchesStatus) return false;
+        if (!query) return true;
+        return (
+          String(acc.fullName || "").toLowerCase().includes(query) ||
+          String(acc.userId || "").toLowerCase().includes(query) ||
+          String(acc.staffId || "").toLowerCase().includes(query) ||
+          String(acc.position || "").toLowerCase().includes(query) ||
+          String(acc.department || "").toLowerCase().includes(query)
+        );
+      });
+
+      const configuredPts = getAllConfiguredAnchorsForFloor(selectedBoardFloor);
+      const titleEl = document.getElementById("floorDetailTitle");
+      const metaEl = document.getElementById("floorDetailMeta");
+      const listEl = document.getElementById("floorDetailStaffList");
+
+      if (titleEl) {
+        titleEl.textContent = `${selectedBoardFloor} — Staff Directory (${filtered.length} shown of ${floorStaffAll.length})`;
+      }
+      if (metaEl) {
+        metaEl.textContent =
+          configuredPts.length > 0
+            ? `${configuredPts.length} QR anchor point(s) configured • Radius: ${zoneState.radiusMeters}m per QR`
+            : "No QR anchor set on this floor yet";
+      }
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="small" style="padding:12px 0;">No staff match this filter on ${selectedBoardFloor}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((acc) => {
+          const effStatus = getEffectiveStaffStatus(acc, selectedBoardFloor);
+          const cls = effStatus.startsWith("LEFT_ZONE") ? "badge-alert" : "badge-ok";
+          const safeUserId = String(acc.userId).replace(/'/g, "\\'");
+          const toggleLabel = acc.status === "LEFT_ZONE" ? "Mark STANDBY" : "Mark LEFT_ZONE";
+          const toggleAction = canControlUser(acc)
+            ? `<button type="button" class="btn-dark btn-sm" onclick="event.stopPropagation(); toggleStaffFloorStatus('${safeUserId}')"><span>${toggleLabel}</span></button>`
+            : "";
+
+          return `
+            <div class="user-row">
+              <div>
+                <strong>${acc.fullName}</strong>
+                <span class="id-chip">@${acc.userId}</span>
+                <span class="id-chip">ID: ${acc.staffId}</span>
+                <span class="dept-badge">${acc.department}</span>
+                <span class="pos-badge">${acc.position}</span>
+                <span class="pos-badge">Days: ${formatDaysLabel(acc.workingDays)}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="${cls}">${effStatus}</span>
+                ${toggleAction}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
     }
 
     function renderStaffList() {
@@ -2377,11 +2621,6 @@
 
       const grid = document.getElementById("floorBoardGrid");
       if (grid) {
-        const distText =
-          typeof zoneState.lastDistanceMeters === "number"
-            ? `${zoneState.lastDistanceMeters.toFixed(1)}m / ${zoneState.radiusMeters}m`
-            : `${zoneState.radiusMeters}m/QR`;
-
         grid.innerHTML = FLOORS.map((f) => {
           const floorStaff = visibleAccounts.filter((a) => a.floor === f);
           const configuredPts = getAllConfiguredAnchorsForFloor(f);
@@ -2390,14 +2629,15 @@
               ? `${configuredPts.length} QR pt(s) • ${zoneState.radiusMeters}m`
               : "No QR anchor set";
 
-          const staffLines = floorStaff.length
-            ? floorStaff
+          const previewStaff = floorStaff.slice(0, 2);
+          const extraCount = Math.max(0, floorStaff.length - previewStaff.length);
+          const isSelected = selectedBoardFloor === f;
+          const safeFloor = f.replace(/'/g, "\\'");
+
+          const staffLines = previewStaff.length
+            ? previewStaff
                 .map((u) => {
-                  const isCurrent = currentUser && u.userId === currentUser.userId && f === floor;
-                  const liveTag =
-                    isCurrent && (zoneState.lastStatus === "STANDBY" || zoneState.lastStatus === "LEFT_ZONE")
-                      ? `${zoneState.lastStatus} (${distText})`
-                      : (u.status || "STANDBY");
+                  const liveTag = getEffectiveStaffStatus(u, f);
                   const cls = liveTag.startsWith("LEFT_ZONE") ? "badge-alert" : "badge-ok";
                   return `
                     <div class="staff-line">
@@ -2409,18 +2649,25 @@
                 .join("")
             : `<div class="staff-line"><span>${anchorLabel}</span><span class="badge-off">IDLE</span></div>`;
 
+          const moreCue =
+            extraCount > 0
+              ? `<div class="floor-more-hint">+${extraCount} more staff — click to view all</div>`
+              : `<div class="floor-more-hint">${isSelected ? "Inspecting floor" : "Click to view floor staff"}</div>`;
+
           return `
-            <div class="floor-box">
+            <div class="floor-box ${isSelected ? "selected-floor" : ""}" role="button" tabindex="0" onclick="openFloorDetail('${safeFloor}')" onkeydown="if(event.key==='Enter'||event.key===' '){ event.preventDefault(); openFloorDetail('${safeFloor}'); }">
               <div class="floor-title">
                 <span>${f}</span>
                 <span class="dept-badge">${floorStaff.length} staff</span>
               </div>
               ${staffLines}
+              ${moreCue}
             </div>
           `;
         }).join("");
       }
 
+      renderFloorDetailPanel();
       renderAllFloorsQrCards(dept);
     }
 
@@ -2971,6 +3218,7 @@
           : [1, 2, 3, 4, 5, 6]
       };
       selectedDeptFolder = currentUser.role === "MAIN_ADMIN" ? "ALL" : currentUser.department;
+      selectedBoardFloor = null;
 
       const floorEl = document.getElementById("floorSelect");
       if (zoneState.qrLockedFloor && FLOORS.includes(zoneState.qrLockedFloor)) {
@@ -3033,6 +3281,7 @@
       currentUser = null;
       selectedDeptFolder = "ALL";
       staffSearchQuery = "";
+      selectedBoardFloor = null;
       applyRolePermissions();
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
@@ -3133,6 +3382,11 @@
     window.selectDepartmentFolder = selectDepartmentFolder;
     window.searchStaffById = searchStaffById;
     window.clearStaffSearch = clearStaffSearch;
+    window.openFloorDetail = openFloorDetail;
+    window.closeFloorDetail = closeFloorDetail;
+    window.jumpToFloorInQr = jumpToFloorInQr;
+    window.toggleStaffFloorStatus = toggleStaffFloorStatus;
+    window.renderFloorDetailPanel = renderFloorDetailPanel;
     window.renderStaffList = renderStaffList;
     window.setRadiusPreset = setRadiusPreset;
     window.highlightRadiusPreset = highlightRadiusPreset;
