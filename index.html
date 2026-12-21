@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="./logo.png" />
   <meta name="apple-mobile-web-app-title" content="SPSCPV1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>SPSCPV1 — School Staff Duty Roster System</title>
+  <title>សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១ — SPSCPV1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -51,11 +51,6 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    @keyframes goldSweep {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-
     @keyframes barRise {
       0% { transform: scaleY(0.1); opacity: 0.4; }
       75% { transform: scaleY(1.04); opacity: 1; }
@@ -80,7 +75,7 @@
       padding-bottom: 64px;
     }
 
-    .anim-card { animation: genzPopIn 0.38s var(--ease-genz) both; }
+    .anim-card { animation: genzPopIn 0.36s var(--ease-genz) both; }
     .hidden { display: none !important; }
     .small { font-size: 12px; color: var(--ink-muted); }
 
@@ -167,13 +162,12 @@
       box-shadow: 0 4px 16px rgba(251, 191, 36, 0.18);
     }
 
-    /* Dark-Blue & Gold Dropdown */
     .manage-dropdown-wrap { position: relative; }
     .manage-dropdown-menu {
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: 256px;
+      width: 265px;
       background: var(--navy-deep);
       border: 1.5px solid var(--gold-border);
       border-radius: 18px;
@@ -323,6 +317,20 @@
       box-shadow: 0 18px 38px rgba(2, 6, 23, 0.6), 0 0 24px rgba(251, 191, 36, 0.08);
     }
 
+    /* Page Switcher Bar inside active page */
+    .active-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(13, 30, 66, 0.75);
+      border: 1px solid var(--gold-border);
+    }
+
     /* Top 4 KPI Tiles */
     .top-kpi-row {
       display: grid;
@@ -363,7 +371,6 @@
     }
     .stat-tile:hover .stat-icon-box { transform: rotate(-6deg) scale(1.08); }
 
-    /* Attendance Analytics */
     .section-head-row {
       display: flex;
       justify-content: space-between;
@@ -451,7 +458,6 @@
     .bar-late { background: linear-gradient(180deg, var(--gold-bright), var(--gold-amber)); width: 100%; }
     .bar-x-label { font-size: 11px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
 
-    /* Incident Cards */
     .incident-card {
       border: 1px solid rgba(251, 191, 36, 0.35);
       background: linear-gradient(90deg, rgba(22, 41, 82, 0.92) 0%, rgba(11, 23, 51, 0.96) 100%);
@@ -478,7 +484,6 @@
       box-shadow: 0 8px 20px rgba(251, 191, 36, 0.28);
     }
 
-    /* QR Zones Grid */
     .qr-zones-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -509,6 +514,17 @@
       border-radius: 999px;
       font-size: 10px;
       font-weight: 700;
+    }
+    .pos-chip {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 3px;
     }
     .scan-rate-strip {
       background: rgba(251, 191, 36, 0.1);
@@ -542,7 +558,6 @@
       font-weight: 700;
     }
 
-    /* Building Map & Cross-Section */
     .building-layout {
       display: grid;
       grid-template-columns: 270px 1.35fr 1fr;
@@ -596,12 +611,11 @@
 
     .split-two-col {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 16px;
       align-items: start;
     }
 
-    /* Weekly Roster */
     .roster-toolbar {
       display: flex;
       justify-content: space-between;
@@ -612,7 +626,7 @@
     }
     .roster-grid-shell {
       display: grid;
-      grid-template-columns: 1fr 255px;
+      grid-template-columns: 1fr 270px;
       gap: 14px;
       align-items: start;
     }
@@ -683,6 +697,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       transition: transform 0.2s var(--ease-elastic), border-color 0.2s ease;
     }
     .dragger-card:hover { transform: translateX(-3px) scale(1.01); border-color: var(--gold-bright); }
@@ -698,7 +713,6 @@
       font-weight: 700;
     }
 
-    /* Inputs & Buttons */
     label { display: block; font-size: 12px; font-weight: 600; color: #e2e8f0; margin-top: 10px; }
     input, select, textarea {
       width: 100%;
@@ -769,12 +783,11 @@
       color: #e2e8f0;
       border: 1px solid rgba(251, 191, 36, 0.25);
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 12px;
+      padding: 6px 10px;
+      font-size: 11px;
       margin: 0;
     }
 
-    /* Staff Portal */
     .staff-hero {
       background: linear-gradient(135deg, #132854 0%, #0b1733 65%, rgba(251, 191, 36, 0.2) 100%);
       border: 1.5px solid var(--gold-bright);
@@ -814,8 +827,8 @@
       padding: 16px;
     }
     .modal-card {
-      width: min(540px, 100%);
-      max-height: 88vh;
+      width: min(560px, 100%);
+      max-height: 90vh;
       overflow-y: auto;
       background: linear-gradient(165deg, var(--navy-card) 0%, var(--navy-deep) 100%);
       border: 1.5px solid var(--gold-bright);
@@ -855,38 +868,44 @@
           <img src="./logo.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.textContent='SPS';" />
         </div>
         <div class="brand-titles">
-          <div id="hdrBrandKm" class="km-name">សាលារៀនសុវណ្ណភូមិ • ប្រព័ន្ធគ្រប់គ្រងការយាម</div>
-          <div id="hdrBrandEn" class="en-name">Sovannaphumi School • Duty Roster &amp; Standby System</div>
+          <div id="hdrBrandKm" class="km-name">សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១ • ប្រព័ន្ធគ្រប់គ្រងការយាម</div>
+          <div id="hdrBrandEn" class="en-name">Sovannaphumi School Chumpou Voan 1 • Duty Roster &amp; Standby</div>
         </div>
       </div>
 
       <nav id="topNavLinks" class="top-nav-links hidden" aria-label="Primary navigation">
-        <button type="button" id="navOverviewBtn" class="nav-item-btn active" onclick="openTopSection('overview')">
-          <span id="navOverviewLabel">ផ្ទាំងព័ត៌មានសង្ខេប • Overview</span>
+        <button type="button" id="navOverviewBtn" class="nav-item-btn active" onclick="openPage('overview')">
+          <span id="navOverviewLabel">ទំព័រសង្ខេប • Overview</span>
         </button>
-        <button type="button" id="navMapBtn" class="nav-item-btn" onclick="openTopSection('map')">
-          <span id="navMapLabel">ផែនទីសាលា • Campus Map</span>
+        <button type="button" id="navMapBtn" class="nav-item-btn" onclick="openPage('map')">
+          <span id="navMapLabel">ទំព័រផែនទី • Campus Map</span>
         </button>
 
         <div class="manage-dropdown-wrap">
           <button type="button" id="navManageBtn" class="nav-item-btn" onclick="toggleManageDropdown(event)">
-            <span id="navManageLabel">គ្រប់គ្រង • Manage ▾</span>
+            <span id="navManageLabel">ជ្រើសទំព័រគ្រប់គ្រង • Pages ▾</span>
           </button>
           <div id="manageDropdownMenu" class="manage-dropdown-menu hidden">
-            <button type="button" id="ddZonesBtn" class="dd-option" onclick="selectManageOption('zones')">
-              <span id="ddZonesText">បញ្ជីតំបន់ &amp; ចាត់តាំង • Zones &amp; Assign</span>
+            <button type="button" id="ddPageOverview" class="dd-option selected-dd" onclick="openPage('overview')">
+              <span>ទំព័រសង្ខេប &amp; ស្ថិតិ • Overview Page</span>
             </button>
-            <button type="button" id="ddRosterBtn" class="dd-option selected-dd" onclick="selectManageOption('roster')">
-              <span id="ddRosterText">កាលវិភាគយាម • Duty Roster</span>
+            <button type="button" id="ddPageMap" class="dd-option" onclick="openPage('map')">
+              <span>ទំព័រផែនទី &amp; ជាន់អគារ • Campus Map Page</span>
             </button>
-            <button type="button" id="ddIncidentsBtn" class="dd-option" onclick="selectManageOption('incidents')">
-              <span id="ddIncidentsText">កំណត់ហេតុសុវត្ថិភាព • Safety Incidents</span>
+            <button type="button" id="ddPageZones" class="dd-option" onclick="openPage('zones')">
+              <span>ទំព័រគ្រប់គ្រងជាន់ &amp; តំបន់ • Floors &amp; Zones Page</span>
             </button>
-            <button type="button" id="ddStaffBtn" class="dd-option" onclick="selectManageOption('staff')">
-              <span id="ddStaffText">ទិដ្ឋភាពទូទៅ / បុគ្គលិក • Staff Directory</span>
+            <button type="button" id="ddPageRoster" class="dd-option" onclick="openPage('roster')">
+              <span>ទំព័រកាលវិភាគយាម • Duty Roster Page</span>
             </button>
-            <button type="button" id="ddSettingsBtn" class="dd-option" onclick="selectManageOption('settings')">
-              <span id="ddSettingsText">កំណត់រចនាសម្ព័ន្ធប្រព័ន្ធ • System &amp; QR Anchor</span>
+            <button type="button" id="ddPageIncidents" class="dd-option" onclick="openPage('incidents')">
+              <span>ទំព័រកំណត់ហេតុសុវត្ថិភាព • Incidents Page</span>
+            </button>
+            <button type="button" id="ddPageStaff" class="dd-option" onclick="openPage('staff')">
+              <span>ទំព័រគ្រប់គ្រងបុគ្គលិក • Staff &amp; Position Page</span>
+            </button>
+            <button type="button" id="ddPageQr" class="dd-option" onclick="openPage('qr')">
+              <span>ទំព័រ QR &amp; កំណត់ចំណុច • QR &amp; Anchor Page</span>
             </button>
           </div>
         </div>
@@ -905,8 +924,8 @@
           </button>
 
           <div class="user-pill-chip">
-            <span id="userInitialsCircle" class="user-avatar-circle">YO</span>
-            <span id="hdrUserName">YEAN Outhdom</span>
+            <span id="userInitialsCircle" class="user-avatar-circle">SP</span>
+            <span id="hdrUserName">Say Sopheaktra</span>
             <span id="hdrRolePill" class="role-tag-pill">ADMIN</span>
           </div>
 
@@ -924,401 +943,451 @@
     <div id="loginView" class="login-box">
       <h2 id="loginHeading" style="text-align:center; font-size:20px; margin:0 0 4px; color:var(--gold-bright);">ចូលប្រព័ន្ធ SPSCPV1 • Sign In</h2>
       <div id="loginSubtext" class="small" style="text-align:center; margin-bottom:14px;">
-        Kantumruy Pro • Dark-Blue &amp; Gold Edition • ADMIN / BOSS / STAFF
+        សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១ • Kantumruy Pro
       </div>
 
       <label id="lblLoginUser" for="loginUsername">User ID ឬ Staff ID • User ID or Staff ID</label>
-      <input id="loginUsername" type="text" placeholder="e.g. pheaktra or 168" autocomplete="username" />
+      <input id="loginUsername" type="text" autocomplete="username" />
 
       <label id="lblLoginPass" for="loginPassword">ពាក្យសម្ងាត់ • Password</label>
-      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
+      <input id="loginPassword" type="password" autocomplete="current-password" />
 
       <div id="loginErrorMsg" class="small" style="color:#f87171; font-weight:700; margin-top:8px;"></div>
 
       <button type="button" id="loginSubmitBtn" class="btn-primary-grad" style="width:100%;" onclick="login()">
         <span id="loginBtnLabel">ចូលប្រើ • LOGIN</span>
       </button>
-
-      <div class="small" style="text-align:center; margin-top:12px;">
-        Demo IDs: <strong>pheaktra</strong> (168 • ADMIN), <strong>boss_op</strong> (201 • BOSS), <strong>staff_op</strong> (301 • STAFF)
-      </div>
     </div>
 
     <!-- MAIN APP -->
     <div id="appView" class="hidden">
       <div id="liveAlertBanner" class="hidden" style="background:rgba(239,68,68,0.16); border:1.5px solid #ef4444; color:#fecaca; border-radius:16px; padding:12px 16px; margin-bottom:14px; font-weight:700; animation:goldRingPulse 2s infinite;"></div>
 
-      <!-- ADMIN & BOSS WORKSPACE -->
+      <!-- ADMIN & BOSS WORKSPACE (ONLY ONE ACTIVE PAGE SHOWN AT A TIME) -->
       <div id="adminBossWorkspace" class="hidden">
-        <div class="top-kpi-row anim-card">
-          <div class="stat-tile">
-            <div>
-              <div class="stat-tile-lbl">វត្តមានសរុបថ្ងៃនេះ • TODAY SUMMARY</div>
-              <div id="kpi1Val" class="stat-tile-val">1</div>
-              <div class="stat-tile-sub">សរុបទាំងអស់ • Total Staff</div>
-            </div>
-            <div class="stat-icon-box"><svg class="ico ico-lg"><use href="#i-users"></use></svg></div>
+        <div class="active-page-header anim-card">
+          <div>
+            <span class="small" style="color:var(--gold-bright); font-weight:700;">ទំព័រកំពុងបើក • ACTIVE PAGE:</span>
+            <strong id="activePageTitleBadge" style="font-size:15px; color:#f8fafc; margin-left:6px;">ទំព័រសង្ខេប &amp; ស្ថិតិ • Overview</strong>
           </div>
-
-          <div class="stat-tile">
-            <div>
-              <div class="stat-tile-lbl">វត្តមាន CHECK-IN</div>
-              <div id="kpi2Val" class="stat-tile-val" style="color:#4ade80;">0</div>
-              <div class="stat-tile-sub" style="color:#4ade80;">0% វត្តមាន • Checked In</div>
-            </div>
-            <div class="stat-icon-box" style="color:#4ade80;"><svg class="ico ico-lg"><use href="#i-check"></use></svg></div>
-          </div>
-
-          <div class="stat-tile">
-            <div>
-              <div class="stat-tile-lbl">ស្កេន QR ជោគជ័យ • QR SCANS</div>
-              <div id="kpi3Val" class="stat-tile-val">0</div>
-              <div class="stat-tile-sub" style="color:var(--gold-bright);">0% តាម QR • Zone Verified</div>
-            </div>
-            <div class="stat-icon-box"><svg class="ico ico-lg"><use href="#i-qr"></use></svg></div>
-          </div>
-
-          <div class="stat-tile">
-            <div>
-              <div class="stat-tile-lbl">អវត្តមាន / យឺតយ៉ាវ • LATE / ABSENT</div>
-              <div id="kpi4Val" class="stat-tile-val" style="color:#f87171;">0</div>
-              <div class="stat-tile-sub" style="color:#fbbf24;">ត្រូវការពិនិត្យ • Needs Review</div>
-            </div>
-            <div class="stat-icon-box" style="color:#f87171;"><svg class="ico ico-lg"><use href="#i-bell"></use></svg></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline-pill" onclick="openPage('overview')">Overview</button>
+            <button type="button" class="btn-outline-pill" onclick="openPage('map')">Map</button>
+            <button type="button" class="btn-outline-pill" onclick="openPage('zones')">Floors &amp; Zones</button>
+            <button type="button" class="btn-outline-pill" onclick="openPage('roster')">Roster</button>
+            <button type="button" class="btn-outline-pill" onclick="openPage('incidents')">Incidents</button>
+            <button type="button" class="btn-outline-pill" onclick="openPage('staff')">Staff</button>
+            <button type="button" class="btn-outline-pill" onclick="openPage('qr')">QR &amp; Anchor</button>
           </div>
         </div>
 
-        <!-- OVERVIEW & ANALYTICS -->
-        <div id="sectionOverview" class="bento-card anim-card">
-          <div class="section-head-row">
-            <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
-              <span id="analyticsHeadingText">ប្រសិទ្ធភាពវត្តមានតាមតំបន់ • Zone Attendance Analytics</span>
-            </h2>
-
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <div class="pill-tabs">
-                <button type="button" id="range7Btn" class="pill-tab-btn" onclick="setChartRange(7)">7 Days</button>
-                <button type="button" id="range14Btn" class="pill-tab-btn" onclick="setChartRange(14)">14 Days</button>
-                <button type="button" id="range30Btn" class="pill-tab-btn active" onclick="setChartRange(30)">30 Days</button>
+        <!-- PAGE 1: OVERVIEW -->
+        <div id="page-overview" class="single-page-panel">
+          <div class="top-kpi-row anim-card">
+            <div class="stat-tile">
+              <div>
+                <div class="stat-tile-lbl">វត្តមានសរុបថ្ងៃនេះ • TODAY SUMMARY</div>
+                <div id="kpi1Val" class="stat-tile-val">1</div>
+                <div class="stat-tile-sub">សរុបទាំងអស់ • Total Staff</div>
               </div>
-              <div class="pill-tabs">
-                <button type="button" id="modeStackedBtn" class="pill-tab-btn active" onclick="setChartMode('stacked')">Stacked View</button>
-                <button type="button" id="modeGroupedBtn" class="pill-tab-btn" onclick="setChartMode('grouped')">Grouped View</button>
+              <div class="stat-icon-box"><svg class="ico ico-lg"><use href="#i-users"></use></svg></div>
+            </div>
+
+            <div class="stat-tile">
+              <div>
+                <div class="stat-tile-lbl">វត្តមាន CHECK-IN</div>
+                <div id="kpi2Val" class="stat-tile-val" style="color:#4ade80;">0</div>
+                <div class="stat-tile-sub" style="color:#4ade80;">វត្តមាន • Checked In</div>
+              </div>
+              <div class="stat-icon-box" style="color:#4ade80;"><svg class="ico ico-lg"><use href="#i-check"></use></svg></div>
+            </div>
+
+            <div class="stat-tile">
+              <div>
+                <div class="stat-tile-lbl">ចំនួនជាន់សរុប • TOTAL FLOORS</div>
+                <div id="kpi3Val" class="stat-tile-val">0</div>
+                <div class="stat-tile-sub" style="color:var(--gold-bright);">ធ្វើបច្ចុប្បន្នភាពព្រមគ្នា • Synced</div>
+              </div>
+              <div class="stat-icon-box"><svg class="ico ico-lg"><use href="#i-map"></use></svg></div>
+            </div>
+
+            <div class="stat-tile">
+              <div>
+                <div class="stat-tile-lbl">អវត្តមាន / យឺតយ៉ាវ • LATE / ABSENT</div>
+                <div id="kpi4Val" class="stat-tile-val" style="color:#f87171;">0</div>
+                <div class="stat-tile-sub" style="color:#fbbf24;">ត្រូវការពិនិត្យ • Needs Review</div>
+              </div>
+              <div class="stat-icon-box" style="color:#f87171;"><svg class="ico ico-lg"><use href="#i-bell"></use></svg></div>
+            </div>
+          </div>
+
+          <div class="bento-card anim-card">
+            <div class="section-head-row">
+              <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">ប្រសិទ្ធភាពវត្តមានតាមតំបន់ • Zone Attendance Analytics</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <div class="pill-tabs">
+                  <button type="button" id="range7Btn" class="pill-tab-btn" onclick="setChartRange(7)">7 Days</button>
+                  <button type="button" id="range14Btn" class="pill-tab-btn" onclick="setChartRange(14)">14 Days</button>
+                  <button type="button" id="range30Btn" class="pill-tab-btn active" onclick="setChartRange(30)">30 Days</button>
+                </div>
+                <div class="pill-tabs">
+                  <button type="button" id="modeStackedBtn" class="pill-tab-btn active" onclick="setChartMode('stacked')">Stacked View</button>
+                  <button type="button" id="modeGroupedBtn" class="pill-tab-btn" onclick="setChartMode('grouped')">Grouped View</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-metrics-row">
+              <div class="mini-metric-card">
+                <div class="small" style="color:var(--gold-bright); font-weight:700;">សរុបយឺតយ៉ាវ • LATE</div>
+                <div style="font-size:20px; font-weight:700; color:var(--gold-bright); margin-top:4px;">75 ដង</div>
+              </div>
+              <div class="mini-metric-card">
+                <div class="small" style="color:#f87171; font-weight:700;">សរុបអវត្តមាន • NO-SHOW</div>
+                <div style="font-size:20px; font-weight:700; color:#f87171; margin-top:4px;">39 ដង</div>
+              </div>
+              <div class="mini-metric-card">
+                <div class="small" style="color:#fbbf24; font-weight:700;">តំបន់បញ្ហាច្រើនជាងគេ</div>
+                <div style="font-size:12px; font-weight:700; color:#f8fafc; margin-top:4px;">Zone A - Restrooms</div>
+                <div class="small">(15 Incidents)</div>
+              </div>
+              <div class="mini-metric-card">
+                <div class="small" style="color:#4ade80; font-weight:700;">អត្រាវត្តមានសរុប</div>
+                <div style="font-size:20px; font-weight:700; color:#4ade80; margin-top:4px;">72%</div>
+              </div>
+              <div class="mini-metric-card">
+                <div class="small" style="color:var(--gold-bright); font-weight:700;">ផ្លាស់ប្តូរវេន • SWAPS</div>
+                <div style="font-size:12px; font-weight:700; color:#e2e8f0; margin-top:6px;">0 អនុម័ត • 0 រង់ចាំ</div>
+              </div>
+              <div class="mini-metric-card">
+                <div class="small" style="color:#fbbf24; font-weight:700;">ជម្លោះម៉ោង • CONFLICTS</div>
+                <div style="font-size:18px; font-weight:700; color:#fbbf24; margin-top:4px;">0 ករណី</div>
+              </div>
+            </div>
+
+            <div class="chart-stage">
+              <div id="attendanceBarsArea" class="bars-area"></div>
+              <div style="display:flex; justify-content:center; gap:18px; margin-top:10px; font-size:12px; font-weight:700;">
+                <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--gold-bright); margin-right:5px;"></span>យឺតយ៉ាវ (Late)</span>
+                <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:#ef4444; margin-right:5px;"></span>អវត្តមាន (No-Show)</span>
               </div>
             </div>
           </div>
-
-          <div class="mini-metrics-row">
-            <div class="mini-metric-card">
-              <div class="small" style="color:var(--gold-bright); font-weight:700;">សរុបយឺតយ៉ាវ • LATE</div>
-              <div id="metricLateVal" style="font-size:20px; font-weight:700; color:var(--gold-bright); margin-top:4px;">75 ដង</div>
-            </div>
-            <div class="mini-metric-card">
-              <div class="small" style="color:#f87171; font-weight:700;">សរុបអវត្តមាន • NO-SHOW</div>
-              <div id="metricNoShowVal" style="font-size:20px; font-weight:700; color:#f87171; margin-top:4px;">39 ដង</div>
-            </div>
-            <div class="mini-metric-card">
-              <div class="small" style="color:#fbbf24; font-weight:700;">តំបន់បញ្ហាច្រើនជាងគេ</div>
-              <div style="font-size:12px; font-weight:700; color:#f8fafc; margin-top:4px;">Zone A - Restrooms</div>
-              <div class="small">(15 Incidents)</div>
-            </div>
-            <div class="mini-metric-card">
-              <div class="small" style="color:#4ade80; font-weight:700;">អត្រាវត្តមានសរុប</div>
-              <div style="font-size:20px; font-weight:700; color:#4ade80; margin-top:4px;">72%</div>
-            </div>
-            <div class="mini-metric-card">
-              <div class="small" style="color:var(--gold-bright); font-weight:700;">ផ្លាស់ប្តូរវេន • SWAPS</div>
-              <div style="font-size:12px; font-weight:700; color:#e2e8f0; margin-top:6px;">0 អនុម័ត • 0 រង់ចាំ</div>
-            </div>
-            <div class="mini-metric-card">
-              <div class="small" style="color:#fbbf24; font-weight:700;">ជម្លោះម៉ោង • CONFLICTS</div>
-              <div style="font-size:18px; font-weight:700; color:#fbbf24; margin-top:4px;">0 ករណី</div>
-            </div>
-          </div>
-
-          <div class="chart-stage">
-            <div id="attendanceBarsArea" class="bars-area"></div>
-            <div style="display:flex; justify-content:center; gap:18px; margin-top:10px; font-size:12px; font-weight:700;">
-              <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--gold-bright); margin-right:5px;"></span>យឺតយ៉ាវ (Late)</span>
-              <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:#ef4444; margin-right:5px;"></span>អវត្តមាន (No-Show)</span>
-            </div>
-          </div>
         </div>
 
-        <!-- INCIDENTS -->
-        <div id="sectionIncidents" class="bento-card anim-card">
-          <div class="section-head-row">
-            <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
-              <span id="incidentsHeadingText">✓ កំណត់ហេតុគ្រោះថ្នាក់ និងរបាយការណ៍ហានិភ័យ • Safety Incidents</span>
-            </h2>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-dark-pill" onclick="setIncidentFilter('ALL')">ទាំងអស់ • All (2)</button>
-              <button type="button" class="btn-outline-pill" onclick="setIncidentFilter('OPEN')">Open (<span id="openIncCount">2</span>)</button>
-              <button type="button" class="btn-outline-pill" onclick="setIncidentFilter('RESOLVED')">Resolved (<span id="resIncCount">0</span>)</button>
-              <button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="clearResolvedIncidents()">Clear Resolved</button>
-            </div>
-          </div>
-          <div id="incidentsListContainer"></div>
-        </div>
-
-        <!-- QR ZONES -->
-        <div id="sectionQrZones" class="bento-card anim-card">
-          <div class="section-head-row">
-            <div>
+        <!-- PAGE 2: CAMPUS MAP -->
+        <div id="page-map" class="single-page-panel hidden">
+          <div class="bento-card anim-card">
+            <div class="section-head-row">
               <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
-                <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
-                <span id="qrZonesHeadingText">ប្រព័ន្ធកូដ QR សម្រាប់តំបន់យាម • Duty Zone QR System</span>
+                <svg class="ico ico-lg"><use href="#i-map"></use></svg>
+                <span>ផែនទីអគារសិក្សា • Building Cross-Section (សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១)</span>
               </h2>
-              <div id="qrZonesSubText" class="small">កំពុងបង្ហាញកូដ QR មួយម្តង (4 នៃ 12 តំបន់)</div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-gold-outline" onclick="toggleShowAllQrZones()">
-                <span id="toggleAllQrLabel">បង្ហាញទាំងអស់ • Show All 12 Zones</span>
-              </button>
-              <button type="button" class="btn-primary-grad" style="margin:0;" onclick="window.print()">
-                <svg class="ico"><use href="#i-print"></use></svg>
-                <span>បោះពុម្ព QR • Print All QRs</span>
-              </button>
+
+            <div class="building-layout">
+              <div class="side-roster-col">
+                <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:8px;">តាមដានទីតាំង • Location Roster</div>
+                <input id="mapRosterSearch" type="text" placeholder="ស្វែងរកឈ្មោះ ឬ តួនាទី..." oninput="renderCampusMap()" style="margin-top:0; margin-bottom:8px;" />
+                <div id="mapRosterList"></div>
+              </div>
+
+              <div class="floors-stack-col">
+                <div id="mapFloorFilterButtons" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
+                <div id="buildingFloorsStack"></div>
+              </div>
+
+              <div class="inspector-col">
+                <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:6px;">ព័ត៌មានលម្អិតតំបន់ • Zone Inspector</div>
+                <div id="zoneInspectorBody" class="small">Select any zone block on the map.</div>
+              </div>
             </div>
           </div>
-          <div id="zoneQrCardsGrid" class="qr-zones-grid"></div>
         </div>
 
-        <!-- CAMPUS MAP -->
-        <div id="sectionCampusMap" class="bento-card anim-card">
-          <div class="section-head-row">
-            <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
+        <!-- PAGE 3: FLOORS (ADD CUSTOM FLOOR / DELETE FLOOR / SYNC ALL) & ZONES -->
+        <div id="page-zones" class="single-page-panel hidden">
+          <div class="bento-card anim-card">
+            <h2 style="margin:0 0 10px; font-size:17px; color:var(--gold-bright);">
+              🏗️ គ្រប់គ្រងជាន់អគារ (បន្ថែមជាន់ផ្ទាល់ខ្លួន / លុបជាន់) • Floor Manager
+            </h2>
+            <div class="small" style="margin-bottom:12px;">
+              ADMIN អាចបន្ថែមជាន់ថ្មី ឬជាន់ផ្ទាល់ខ្លួន (Custom Floor) និងលុបជាន់ — នៅពេលបន្ថែម កែ ឬលុប ប្រព័ន្ធនឹងធ្វើបច្ចុប្បន្នភាពនៅគ្រប់ទំព័រទាំងអស់ (Map, Zones, Roster, QR)។
+            </div>
+
+            <div class="split-two-col">
+              <form onsubmit="handleAddCustomFloor(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
+                <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បន្ថែមជាន់ / ជាន់ផ្ទាល់ខ្លួន • Add / Custom Floor</div>
+                <label for="newFloorCode">កូដជាន់ខ្លី • Short Code (ឧ. FL 4, ROOF, B1) *</label>
+                <input id="newFloorCode" type="text" required />
+
+                <label for="newFloorName">ឈ្មោះជាន់ (ខ្មែរ / អង់គ្លេស) • Floor Name *</label>
+                <input id="newFloorName" type="text" required />
+
+                <button type="submit" class="btn-primary-grad" style="width:100%;">+ បន្ថែមជាន់ &amp; ធ្វើបច្ចុប្បន្នភាពទាំងអស់</button>
+                <div id="floorActionMsg" class="small" style="font-weight:700; margin-top:6px;"></div>
+              </form>
+
+              <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
+                <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                  <thead>
+                    <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
+                      <th style="padding:10px;">កូដ • Code</th>
+                      <th style="padding:10px;">ឈ្មោះជាន់ • Floor Name</th>
+                      <th style="padding:10px;">តំបន់ • Zones</th>
+                      <th style="padding:10px;">សកម្មភាព • Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="floorsCatalogTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card anim-card">
+            <h2 style="margin:0 0 12px; font-size:17px; color:var(--gold-bright);">
               <svg class="ico ico-lg"><use href="#i-map"></use></svg>
-              <span id="campusMapHeadingText">ផែនទីអគារសិក្សា និងការត្រួតពិនិត្យសុវត្ថិភាព • Building Cross-Section</span>
+              <span>គ្រប់គ្រងតំបន់យាម • Duty Zones Manager</span>
             </h2>
-          </div>
+            <div class="split-two-col">
+              <form onsubmit="handleCreateZone(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
+                <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បង្កើតតំបន់ថ្មី • Create Zone</div>
+                <label for="znKhmerName">ឈ្មោះតំបន់ខ្មែរ • Khmer Zone Name *</label>
+                <input id="znKhmerName" type="text" required />
+                <label for="znEnglishName">ឈ្មោះតំបន់អង់គ្លេស • English Zone Name *</label>
+                <input id="znEnglishName" type="text" required />
+                <label for="znFloorSelect">ជាន់អគារ • Floor Level *</label>
+                <select id="znFloorSelect"></select>
+                <label for="znScope">វិសាលភាព • Scope / Details</label>
+                <textarea id="znScope" rows="2"></textarea>
+                <button type="submit" class="btn-primary-grad" style="width:100%;">+ បន្ថែមតំបន់ • Create Zone</button>
+              </form>
 
-          <div class="building-layout">
-            <div class="side-roster-col">
-              <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:8px;">តាមដានទីតាំង • Location Roster</div>
-              <input id="mapRosterSearch" type="text" placeholder="ស្វែងរកឈ្មោះ ឬ តួនាទី..." oninput="renderCampusMap()" style="margin-top:0; margin-bottom:8px;" />
-              <div id="mapRosterList"></div>
-            </div>
-
-            <div class="floors-stack-col">
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-                <button type="button" id="flFilterALL" class="btn-primary-grad" style="margin:0; padding:7px 12px;" onclick="setBuildingFloorFilter('ALL')">All</button>
-                <button type="button" id="flFilterFL3" class="btn-outline-pill" onclick="setBuildingFloorFilter('FL 3')">FL 3</button>
-                <button type="button" id="flFilterFL2" class="btn-outline-pill" onclick="setBuildingFloorFilter('FL 2')">FL 2</button>
-                <button type="button" id="flFilterFL1" class="btn-outline-pill" onclick="setBuildingFloorFilter('FL 1')">FL 1</button>
-                <button type="button" id="flFilterFLG" class="btn-outline-pill" onclick="setBuildingFloorFilter('FL G')">FL G</button>
+              <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
+                <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                  <thead>
+                    <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
+                      <th style="padding:10px;">ID</th>
+                      <th style="padding:10px;">ឈ្មោះតំបន់ • Zone</th>
+                      <th style="padding:10px;">ជាន់ • Floor</th>
+                      <th style="padding:10px;">វិសាលភាព • Scope</th>
+                      <th style="padding:10px;">សកម្មភាព • Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="zonesCatalogTbody"></tbody>
+                </table>
               </div>
-              <div id="buildingFloorsStack"></div>
-            </div>
-
-            <div class="inspector-col">
-              <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:6px;">ព័ត៌មានលម្អិតតំបន់ • Zone Inspector</div>
-              <div id="zoneInspectorBody" class="small">Select any zone block on the map.</div>
             </div>
           </div>
         </div>
 
-        <!-- STAFF DIRECTORY -->
-        <div id="sectionStaffDirectory" class="bento-card anim-card">
-          <div class="section-head-row">
-            <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
-              <svg class="ico ico-lg"><use href="#i-users"></use></svg>
-              <span id="staffDirHeadingText">គ្រប់គ្រងបញ្ជីបុគ្គលិក • Staff Directory</span>
-            </h2>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input id="staffTableSearch" type="text" placeholder="ស្វែងរកឈ្មោះ, គណនី, ID..." oninput="renderStaffDirectory()" style="width:230px; margin:0;" />
-              <select id="staffDeptFilter" onchange="renderStaffDirectory()" style="width:140px; margin:0;">
-                <option value="ALL">គ្រប់ផ្នែក • All Depts</option>
-                <option value="KGE">KGE</option>
-                <option value="GEP">GEP</option>
-                <option value="Operation">Operation</option>
-              </select>
+        <!-- PAGE 4: WEEKLY ROSTER -->
+        <div id="page-roster" class="single-page-panel hidden">
+          <div class="bento-card anim-card">
+            <div class="roster-toolbar">
+              <div>
+                <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
+                  <svg class="ico ico-lg"><use href="#i-calendar"></use></svg>
+                  <span>កាលវិភាគប្រចាំសប្តាហ៍ • Weekly Duty Roster</span>
+                </h2>
+                <div class="small">ចុច (+) ឬ អូសឈ្មោះបុគ្គលិក (Drag &amp; Drop) ឬ កំណត់តួនាទីផ្ទាល់</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary-grad" style="margin:0; padding:7px 12px; font-size:12px;" onclick="openBatchAssignModal()">⚡ Batch Assign</button>
+                <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(-1)">◀</button>
+                <span id="weekRangeLabel" class="btn-gold-outline">សប្តាហ៍ 19/10 - 23/10</span>
+                <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(1)">▶</button>
+              </div>
             </div>
-          </div>
 
-          <div class="split-two-col">
-            <form id="addStaffForm" onsubmit="handleAddStaff(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
-              <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បន្ថែមបុគ្គលិកថ្មី • Add Staff</div>
-              <label for="stKhmerName">ឈ្មោះខ្មែរ • Khmer Name *</label>
-              <input id="stKhmerName" type="text" placeholder="ឧ. ចាន់ សុភាព" required />
-              <label for="stEnglishName">ឈ្មោះអង់គ្លេស • English Name *</label>
-              <input id="stEnglishName" type="text" placeholder="e.g. Sopheap Chan" required />
-              <label for="stRole">តួនាទី • Role *</label>
-              <select id="stRole">
-                <option value="STAFF">STAFF</option>
-                <option value="BOSS">BOSS</option>
-                <option value="MAIN_ADMIN">ADMIN</option>
-              </select>
-              <label for="stDept">ផ្នែក • Department *</label>
-              <select id="stDept">
-                <option value="KGE">KGE</option>
-                <option value="GEP">GEP</option>
-                <option value="Operation" selected>Operation</option>
-              </select>
-              <label for="stUserId">ឈ្មោះគណនី • User ID *</label>
-              <input id="stUserId" type="text" placeholder="e.g. sopheap.chan" required />
-              <label for="stStaffId">លេខសម្គាល់បុគ្គលិក • Staff ID *</label>
-              <input id="stStaffId" type="text" placeholder="e.g. 5099" required />
-              <label for="stPassword">ពាក្យសម្ងាត់ • Password</label>
-              <input id="stPassword" type="password" placeholder="Default: 123456" />
-              <button id="addStaffSubmitBtn" type="submit" class="btn-primary-grad" style="width:100%;">+ បន្ថែមបុគ្គលិក • Add Staff</button>
-              <div id="addStaffMsg" class="small" style="font-weight:700; margin-top:6px;"></div>
-            </form>
+            <div class="roster-grid-shell">
+              <div class="roster-table-wrap">
+                <table class="roster-table">
+                  <thead>
+                    <tr>
+                      <th style="width:155px; text-align:left;">តំបន់យាម • Zone</th>
+                      <th>ថ្ងៃចន្ទ<br><span class="small">Mon</span></th>
+                      <th>ថ្ងៃអង្គារ<br><span class="small">Tue</span></th>
+                      <th>ថ្ងៃពុធ<br><span class="small">Wed</span></th>
+                      <th>ថ្ងៃព្រហស្បតិ៍<br><span class="small">Thu</span></th>
+                      <th>ថ្ងៃសុក្រ<br><span class="small">Fri</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="weeklyRosterTbody"></tbody>
+                </table>
+              </div>
 
-            <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
-              <table style="width:100%; border-collapse:collapse; font-size:12px;">
-                <thead>
-                  <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
-                    <th style="padding:10px;">ល.រ</th>
-                    <th style="padding:10px;">ឈ្មោះបុគ្គលិក • Name</th>
-                    <th style="padding:10px;">គណនី &amp; ID</th>
-                    <th style="padding:10px;">ផ្នែក • Dept</th>
-                    <th style="padding:10px;">ស្ថានភាព • Status</th>
-                    <th style="padding:10px;">សកម្មភាព • Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="staffDirectoryTbody"></tbody>
-              </table>
+              <div style="background:rgba(7,16,36,0.75); border:1px solid var(--gold-border); border-radius:16px; padding:12px;">
+                <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:8px;">បុគ្គលិក &amp; តួនាទី • Staff &amp; Positions</div>
+                <input id="rosterStaffFilter" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី..." oninput="renderWeeklyRoster()" style="margin-top:0; margin-bottom:8px;" />
+                <div id="draggableStaffPool"></div>
+                <div id="dropDeleteZone" class="drop-delete-zone" ondragover="event.preventDefault()" ondrop="handleDropToDelete(event)">
+                  🗑 ទម្លាក់ទីនេះដើម្បីលុបចេញពីវេន<br>(Drop here to unassign)
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- ZONE BUILDER -->
-        <div id="sectionZoneBuilder" class="bento-card anim-card">
-          <h2 style="margin:0 0 12px; font-size:17px; color:var(--gold-bright);">
-            <svg class="ico ico-lg"><use href="#i-map"></use></svg>
-            <span id="zoneBuilderHeadingText">គ្រប់គ្រងតំបន់ និងជាន់អគារ • Duty Zones &amp; Floor Level Manager</span>
-          </h2>
-          <div class="split-two-col">
-            <form onsubmit="handleCreateZone(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
-              <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បង្កើតតំបន់ថ្មី • Create Zone</div>
-              <label for="znKhmerName">ឈ្មោះតំបន់ខ្មែរ • Khmer Zone Name *</label>
-              <input id="znKhmerName" type="text" placeholder="ឧ. តំបន់ A - ជាន់ផ្ទាល់ដី" required />
-              <label for="znEnglishName">ឈ្មោះតំបន់អង់គ្លេស • English Zone Name *</label>
-              <input id="znEnglishName" type="text" placeholder="e.g. Zone A - Ground Floor" required />
-              <label for="znFloorBand">ជាន់អគារ • Floor Level *</label>
-              <select id="znFloorBand">
-                <option value="FL G">ជាន់ផ្ទាល់ដី (Ground Floor)</option>
-                <option value="FL 1">ជាន់ទី ១ (1st Floor)</option>
-                <option value="FL 2">ជាន់ទី ២ (2nd Floor)</option>
-                <option value="FL 3">ជាន់ទី ៣ &amp; ៤ (3rd &amp; 4th Floors)</option>
-              </select>
-              <label for="znScope">វិសាលភាព • Scope / Details</label>
-              <textarea id="znScope" rows="2" placeholder="ច្រកចូល, សួនច្បារ..."></textarea>
-              <button id="createZoneSubmitBtn" type="submit" class="btn-primary-grad" style="width:100%;">+ បន្ថែមតំបន់ • Create Zone</button>
-            </form>
-
-            <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
-              <table style="width:100%; border-collapse:collapse; font-size:12px;">
-                <thead>
-                  <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
-                    <th style="padding:10px;">ID</th>
-                    <th style="padding:10px;">ឈ្មោះតំបន់ • Zone</th>
-                    <th style="padding:10px;">ជាន់ • Floor</th>
-                    <th style="padding:10px;">វិសាលភាព • Scope</th>
-                    <th style="padding:10px;">សកម្មភាព • Action</th>
-                  </tr>
-                </thead>
-                <tbody id="zonesCatalogTbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- WEEKLY ROSTER -->
-        <div id="sectionWeeklyRoster" class="bento-card anim-card">
-          <div class="roster-toolbar">
-            <div>
+        <!-- PAGE 5: INCIDENTS -->
+        <div id="page-incidents" class="single-page-panel hidden">
+          <div class="bento-card anim-card">
+            <div class="section-head-row">
               <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
-                <svg class="ico ico-lg"><use href="#i-calendar"></use></svg>
-                <span id="rosterHeadingText">កាលវិភាគប្រចាំសប្តាហ៍ • Weekly Duty Roster</span>
+                ✓ កំណត់ហេតុគ្រោះថ្នាក់ និងរបាយការណ៍ហានិភ័យ • Safety Incidents
               </h2>
-              <div class="small">ចុច (+) ឬ អូសឈ្មោះបុគ្គលិក (Drag &amp; Drop) ដើម្បីចាត់តាំងវេនយាម</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn-dark-pill" onclick="setIncidentFilter('ALL')">ទាំងអស់ • All (2)</button>
+                <button type="button" class="btn-outline-pill" onclick="setIncidentFilter('OPEN')">Open (<span id="openIncCount">2</span>)</button>
+                <button type="button" class="btn-outline-pill" onclick="setIncidentFilter('RESOLVED')">Resolved (<span id="resIncCount">0</span>)</button>
+                <button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="clearResolvedIncidents()">Clear Resolved</button>
+              </div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-primary-grad" style="margin:0; padding:7px 12px; font-size:12px;" onclick="openBatchAssignModal()">⚡ Batch Assign</button>
-              <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(-1)">◀</button>
-              <span id="weekRangeLabel" class="btn-gold-outline">សប្តាហ៍ 19/10 - 23/10</span>
-              <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(1)">▶</button>
-            </div>
+            <div id="incidentsListContainer"></div>
           </div>
+        </div>
 
-          <div class="roster-grid-shell">
-            <div class="roster-table-wrap">
-              <table class="roster-table">
-                <thead>
-                  <tr>
-                    <th style="width:155px; text-align:left;">តំបន់យាម • Zone</th>
-                    <th>ថ្ងៃចន្ទ<br><span class="small">Mon</span></th>
-                    <th>ថ្ងៃអង្គារ<br><span class="small">Tue</span></th>
-                    <th>ថ្ងៃពុធ<br><span class="small">Wed</span></th>
-                    <th>ថ្ងៃព្រហស្បតិ៍<br><span class="small">Thu</span></th>
-                    <th>ថ្ងៃសុក្រ<br><span class="small">Fri</span></th>
-                  </tr>
-                </thead>
-                <tbody id="weeklyRosterTbody"></tbody>
-              </table>
+        <!-- PAGE 6: STAFF DIRECTORY & POSITION EDITOR -->
+        <div id="page-staff" class="single-page-panel hidden">
+          <div class="bento-card anim-card">
+            <div class="section-head-row">
+              <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
+                <svg class="ico ico-lg"><use href="#i-users"></use></svg>
+                <span>គ្រប់គ្រងបញ្ជីបុគ្គលិក &amp; តួនាទី • Staff Directory &amp; Positions</span>
+              </h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="staffTableSearch" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី, ID..." oninput="renderStaffDirectory()" style="width:230px; margin:0;" />
+                <select id="staffDeptFilter" onchange="renderStaffDirectory()" style="width:140px; margin:0;">
+                  <option value="ALL">គ្រប់ផ្នែក • All Depts</option>
+                  <option value="KGE">KGE</option>
+                  <option value="GEP">GEP</option>
+                  <option value="Operation">Operation</option>
+                </select>
+              </div>
             </div>
 
-            <div style="background:rgba(7,16,36,0.75); border:1px solid var(--gold-border); border-radius:16px; padding:12px;">
-              <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:8px;">បុគ្គលិកបម្រុង • Available Staff</div>
-              <input id="rosterStaffFilter" type="text" placeholder="ស្វែងរកឈ្មោះ ឬ ID..." oninput="renderWeeklyRoster()" style="margin-top:0; margin-bottom:8px;" />
-              <div id="draggableStaffPool"></div>
-              <div id="dropDeleteZone" class="drop-delete-zone" ondragover="event.preventDefault()" ondrop="handleDropToDelete(event)">
-                🗑 ទម្លាក់ទីនេះដើម្បីលុបចេញពីវេន<br>(Drop here to unassign)
+            <div class="split-two-col">
+              <form id="addStaffForm" onsubmit="handleAddStaff(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
+                <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បន្ថែមបុគ្គលិកថ្មី • Add Staff</div>
+                <label for="stKhmerName">ឈ្មោះខ្មែរ • Khmer Name *</label>
+                <input id="stKhmerName" type="text" required />
+                <label for="stEnglishName">ឈ្មោះអង់គ្លេស • English Name *</label>
+                <input id="stEnglishName" type="text" required />
+                <label for="stPosition">តំណែង / តួនាទី • Job Position *</label>
+                <select id="stPosition">
+                  <option value="ICT Instructor">ICT Instructor • គ្រូបង្រៀន ICT</option>
+                  <option value="Graphic Designer & Marketing">Graphic Designer &amp; Marketing</option>
+                  <option value="Campus Duty Coordinator">Campus Duty Coordinator</option>
+                  <option value="Floor Standby Guard">Floor Standby Guard • អ្នកយាមជាន់</option>
+                  <option value="Department Supervisor">Department Supervisor • ប្រធានផ្នែក</option>
+                  <option value="System Administrator">System Administrator • អ្នកគ្រប់គ្រងប្រព័ន្ធ</option>
+                </select>
+                <label for="stRole">សិទ្ធិប្រព័ន្ធ • System Role *</label>
+                <select id="stRole">
+                  <option value="STAFF">STAFF</option>
+                  <option value="BOSS">BOSS</option>
+                  <option value="MAIN_ADMIN">ADMIN</option>
+                </select>
+                <label for="stDept">ផ្នែក • Department *</label>
+                <select id="stDept">
+                  <option value="KGE">KGE</option>
+                  <option value="GEP">GEP</option>
+                  <option value="Operation" selected>Operation</option>
+                </select>
+                <label for="stFloor">ជាន់ប្រចាំការ • Assigned Floor</label>
+                <select id="stFloor"></select>
+                <label for="stUserId">ឈ្មោះគណនី • User ID *</label>
+                <input id="stUserId" type="text" required />
+                <label for="stStaffId">លេខសម្គាល់បុគ្គលិក • Staff ID *</label>
+                <input id="stStaffId" type="text" required />
+                <label for="stPassword">ពាក្យសម្ងាត់ • Password</label>
+                <input id="stPassword" type="password" />
+                <button type="submit" class="btn-primary-grad" style="width:100%;">+ បន្ថែមបុគ្គលិក • Add Staff</button>
+                <div id="addStaffMsg" class="small" style="font-weight:700; margin-top:6px;"></div>
+              </form>
+
+              <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
+                <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                  <thead>
+                    <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
+                      <th style="padding:10px;">ល.រ</th>
+                      <th style="padding:10px;">ឈ្មោះបុគ្គលិក • Name</th>
+                      <th style="padding:10px;">តួនាទី / ជាន់ • Position</th>
+                      <th style="padding:10px;">ផ្នែក • Dept</th>
+                      <th style="padding:10px;">ស្ថានភាព • Status</th>
+                      <th style="padding:10px;">កែសម្រួល • Edit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staffDirectoryTbody"></tbody>
+                </table>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- QR ANCHOR SETTINGS -->
-        <div id="sectionSystemAnchor" class="bento-card anim-card">
-          <h2 style="margin:0 0 8px; font-size:17px; color:var(--gold-bright);">
-            <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
-            <span id="anchorSetupHeadingText">កំណត់ចំណុច QR &amp; រង្វង់ចាប់ទីតាំង • QR Anchor &amp; Catch Radius</span>
-          </h2>
-          <div id="anchorPermissionNote" class="small" style="font-weight:700; color:var(--gold-bright); margin-bottom:10px;">
-            Only ADMIN can set or update QR anchor coordinates and custom catch meters.
+        <!-- PAGE 7: QR ZONES & ANCHOR -->
+        <div id="page-qr" class="single-page-panel hidden">
+          <div class="bento-card anim-card">
+            <div class="section-head-row">
+              <div>
+                <h2 style="margin:0; font-size:17px; color:var(--gold-bright);">
+                  <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
+                  <span>ប្រព័ន្ធកូដ QR សម្រាប់តំបន់យាម • Duty Zone QR System</span>
+                </h2>
+                <div id="qrZonesSubText" class="small">កំពុងបង្ហាញកូដ QR</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn-gold-outline" onclick="toggleShowAllQrZones()">
+                  <span id="toggleAllQrLabel">បង្ហាញទាំងអស់ • Show All Zones</span>
+                </button>
+                <button type="button" class="btn-primary-grad" style="margin:0;" onclick="window.print()">
+                  <svg class="ico"><use href="#i-print"></use></svg>
+                  <span>បោះពុម្ព QR • Print All QRs</span>
+                </button>
+              </div>
+            </div>
+            <div id="zoneQrCardsGrid" class="qr-zones-grid"></div>
           </div>
 
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
-            <div>
-              <label for="cfgFloorSelect">ជាន់ • Floor</label>
-              <select id="cfgFloorSelect" onchange="syncAnchorInputsFromState()">
-                <option value="Ground Floor">Ground Floor</option>
-                <option value="Floor 1">Floor 1</option>
-                <option value="Floor 2">Floor 2</option>
-                <option value="Floor 3">Floor 3</option>
-                <option value="Floor 4">Floor 4</option>
-                <option value="Floor 5">Floor 5</option>
-              </select>
-            </div>
-            <div>
-              <label for="cfgSlotSelect">ចំណុច QR • QR Slot</label>
-              <select id="cfgSlotSelect" onchange="syncAnchorInputsFromState()">
-                <option value="0">QR-1 (Point A)</option>
-                <option value="1">QR-2 (Point B)</option>
-              </select>
-            </div>
-            <div>
-              <label for="cfgCatchMeters">រង្វង់ចាប់ • Catch Meters (m)</label>
-              <input id="cfgCatchMeters" type="number" min="0.5" max="500" step="0.5" value="7" onchange="saveAnchorConfig()" />
-            </div>
-            <div>
-              <label for="cfgLat">Latitude</label>
-              <input id="cfgLat" type="number" step="any" placeholder="e.g. 11.5564" onchange="saveAnchorConfig()" />
-            </div>
-            <div>
-              <label for="cfgLng">Longitude</label>
-              <input id="cfgLng" type="number" step="any" placeholder="e.g. 104.9282" onchange="saveAnchorConfig()" />
-            </div>
-          </div>
+          <div class="bento-card anim-card">
+            <h2 style="margin:0 0 8px; font-size:17px; color:var(--gold-bright);">
+              <svg class="ico ico-lg"><use href="#i-qr"></use></svg>
+              <span>កំណត់ចំណុច QR &amp; រង្វង់ចាប់ទីតាំង • QR Anchor &amp; Catch Radius</span>
+            </h2>
+            <div id="anchorPermissionNote" class="small" style="font-weight:700; color:var(--gold-bright); margin-bottom:10px;"></div>
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-            <button type="button" id="btnCaptureGpsAnchor" class="btn-primary-grad" style="margin:0;" onclick="captureCurrentAnchorGps()">📍 កំណត់ពី GPS • Set From GPS</button>
-            <button type="button" class="btn-gold-outline" onclick="evaluateZoneNow()">🔍 ពិនិត្យតំបន់ឥឡូវនេះ • Check Zone Now</button>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+              <div>
+                <label for="cfgFloorSelect">ជាន់ • Floor</label>
+                <select id="cfgFloorSelect" onchange="syncAnchorInputsFromState()"></select>
+              </div>
+              <div>
+                <label for="cfgSlotSelect">ចំណុច QR • QR Slot</label>
+                <select id="cfgSlotSelect" onchange="syncAnchorInputsFromState()">
+                  <option value="0">QR-1 (Point A)</option>
+                  <option value="1">QR-2 (Point B)</option>
+                </select>
+              </div>
+              <div>
+                <label for="cfgCatchMeters">រង្វង់ចាប់ • Catch Meters (m)</label>
+                <input id="cfgCatchMeters" type="number" min="0.5" max="500" step="0.5" value="7" onchange="saveAnchorConfig()" />
+              </div>
+              <div>
+                <label for="cfgLat">Latitude</label>
+                <input id="cfgLat" type="number" step="any" onchange="saveAnchorConfig()" />
+              </div>
+              <div>
+                <label for="cfgLng">Longitude</label>
+                <input id="cfgLng" type="number" step="any" onchange="saveAnchorConfig()" />
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" id="btnCaptureGpsAnchor" class="btn-primary-grad" style="margin:0;" onclick="captureCurrentAnchorGps()">📍 កំណត់ពី GPS • Set From GPS</button>
+              <button type="button" class="btn-gold-outline" onclick="evaluateZoneNow()">🔍 ពិនិត្យតំបន់ឥឡូវនេះ • Check Zone Now</button>
+            </div>
+            <div id="anchorStatusText" class="small" style="font-weight:700; margin-top:8px;"></div>
           </div>
-          <div id="anchorStatusText" class="small" style="font-weight:700; margin-top:8px;"></div>
         </div>
       </div>
 
@@ -1387,11 +1456,87 @@
         </div>
         <video id="qrCamVideo" class="hidden" playsinline muted style="width:100%; max-height:220px; border-radius:12px; margin-top:10px; background:#020617;"></video>
         <div style="display:flex; gap:8px; margin-top:10px;">
-          <input id="qrPayloadInput" type="text" placeholder="Paste QR link or payload..." style="margin:0;" />
+          <input id="qrPayloadInput" type="text" style="margin:0;" />
           <button type="button" class="btn-primary-grad" style="margin:0;" onclick="applyManualQrInput()">Apply</button>
         </div>
         <div id="qrScannerFeedback" class="small" style="font-weight:700; color:var(--gold-bright); margin-top:8px;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ADMIN EDIT STAFF & POSITION MODAL -->
+  <div id="editStaffModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditStaffModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px; color:var(--gold-bright);">✏️ កែសម្រួលបុគ្គលិក &amp; តំណែង • Edit Staff &amp; Position</h3>
+        <button type="button" class="btn-outline-pill" onclick="closeEditStaffModal()">✕</button>
+      </div>
+      <form id="editStaffForm" onsubmit="saveEditedStaff(event)">
+        <input id="editOriginalUserId" type="hidden" />
+        <label for="editKhName">ឈ្មោះខ្មែរ • Khmer Name *</label>
+        <input id="editKhName" type="text" required />
+
+        <label for="editFullName">ឈ្មោះអង់គ្លេស • English Name *</label>
+        <input id="editFullName" type="text" required />
+
+        <label for="editPosition">តំណែង / តួនាទី • Job Position *</label>
+        <select id="editPosition">
+          <option value="ICT Instructor">ICT Instructor • គ្រូបង្រៀន ICT</option>
+          <option value="Graphic Designer & Marketing">Graphic Designer &amp; Marketing</option>
+          <option value="Campus Duty Coordinator">Campus Duty Coordinator</option>
+          <option value="Floor Standby Guard">Floor Standby Guard • អ្នកយាមជាន់</option>
+          <option value="Department Supervisor">Department Supervisor • ប្រធានផ្នែក</option>
+          <option value="System Administrator">System Administrator • អ្នកគ្រប់គ្រងប្រព័ន្ធ</option>
+        </select>
+
+        <label for="editRole">សិទ្ធិប្រព័ន្ធ • System Role *</label>
+        <select id="editRole">
+          <option value="STAFF">STAFF</option>
+          <option value="BOSS">BOSS</option>
+          <option value="MAIN_ADMIN">ADMIN</option>
+        </select>
+
+        <label for="editDept">ផ្នែក • Department *</label>
+        <select id="editDept">
+          <option value="KGE">KGE</option>
+          <option value="GEP">GEP</option>
+          <option value="Operation">Operation</option>
+        </select>
+
+        <label for="editFloor">ជាន់ប្រចាំការ • Assigned Floor</label>
+        <select id="editFloor"></select>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label for="editUserId">User ID *</label>
+            <input id="editUserId" type="text" required />
+          </div>
+          <div>
+            <label for="editStaffId">Staff ID *</label>
+            <input id="editStaffId" type="text" required />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label for="editStatus">ស្ថានភាព • Status</label>
+            <select id="editStatus">
+              <option value="STANDBY">STANDBY</option>
+              <option value="ON_DUTY">ON_DUTY</option>
+              <option value="LEFT_ZONE">LEFT_ZONE</option>
+            </select>
+          </div>
+          <div>
+            <label for="editPassword">ពាក្យសម្ងាត់ថ្មី • New Password (Optional)</label>
+            <input id="editPassword" type="password" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" class="btn-outline-pill" onclick="closeEditStaffModal()">Cancel</button>
+          <button type="submit" class="btn-primary-grad" style="margin:0;">💾 រក្សាទុក &amp; ធ្វើបច្ចុប្បន្នភាពទាំងអស់</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1436,15 +1581,32 @@
 
   <script>
   (() => {
-    const STORAGE_ZONE_KEY = "spscpv1_goldnavy_zone_v1";
-    const STORAGE_STAFF_KEY = "spscpv1_goldnavy_staff_v1";
-    const STORAGE_ZONES_KEY = "spscpv1_goldnavy_zones_v1";
-    const STORAGE_ROSTER_KEY = "spscpv1_goldnavy_roster_v1";
-    const STORAGE_INC_KEY = "spscpv1_goldnavy_incidents_v1";
-    const STORAGE_LANG_KEY = "spscpv1_goldnavy_lang_v1";
+    const STORAGE_ZONE_KEY = "spscpv1_chumpou1_zone_v3";
+    const STORAGE_FLOORS_KEY = "spscpv1_chumpou1_floors_v3";
+    const STORAGE_STAFF_KEY = "spscpv1_chumpou1_staff_v3";
+    const STORAGE_ZONES_KEY = "spscpv1_chumpou1_zones_v3";
+    const STORAGE_ROSTER_KEY = "spscpv1_chumpou1_roster_v3";
+    const STORAGE_INC_KEY = "spscpv1_chumpou1_incidents_v3";
+    const STORAGE_LANG_KEY = "spscpv1_chumpou1_lang_v3";
     const CHECK_INTERVAL_MS = 60 * 1000;
-    const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+
+    const DEFAULT_FLOORS = [
+      { code: "FL G", name: "ជាន់ផ្ទាល់ដី • Ground Floor" },
+      { code: "FL 1", name: "ជាន់ទី ១ • Floor 1" },
+      { code: "FL 2", name: "ជាន់ទី ២ • Floor 2" },
+      { code: "FL 3", name: "ជាន់ទី ៣ • Floor 3" }
+    ];
+
+    const PAGE_LABELS = {
+      overview: "ទំព័រសង្ខេប & ស្ថិតិ • Overview",
+      map: "ទំព័រផែនទី & ជាន់អគារ • Campus Map",
+      zones: "ទំព័រគ្រប់គ្រងជាន់ & តំបន់ • Floors & Zones",
+      roster: "ទំព័រកាលវិភាគយាម • Duty Roster",
+      incidents: "ទំព័រកំណត់ហេតុសុវត្ថិភាព • Incidents",
+      staff: "ទំព័រគ្រប់គ្រងបុគ្គលិក • Staff & Position",
+      qr: "ទំព័រ QR & កំណត់ចំណុច • QR & Anchor"
+    };
 
     const QRMatrix = (() => {
       const EXP = new Uint8Array(512);
@@ -1583,29 +1745,29 @@
     })();
 
     const DEFAULT_ZONES = [
-      { id: "Z_A1", khName: "Zone A - Football Pitch", enName: "Zone A - Football Pitch", floor: "Ground Floor", band: "FL G", scope: "Ground Floor • Pitch", scans: 0, rate: 0 },
-      { id: "Z_A2", khName: "Zone A - Garden", enName: "Zone A - Garden", floor: "Ground Floor", band: "FL G", scope: "Ground Floor • Garden", scans: 0, rate: 0 },
-      { id: "Z_A3", khName: "Zone A - Playground", enName: "Zone A - Playground", floor: "Ground Floor", band: "FL G", scope: "Ground Floor • Playground", scans: 0, rate: 0 },
-      { id: "Z_A4", khName: "Zone A - Restrooms", enName: "Zone A - Restrooms", floor: "Ground Floor", band: "FL G", scope: "Ground Floor • Restrooms", scans: 0, rate: 0 },
-      { id: "Z_A5", khName: "Zone A - Computer Lab", enName: "Zone A - Computer Lab", floor: "Ground Floor", band: "FL G", scope: "Ground Floor • Lab", scans: 0, rate: 0 },
-      { id: "Z_A6", khName: "Zone A - Reception", enName: "Zone A - Reception", floor: "Ground Floor", band: "FL G", scope: "Ground Floor • Reception", scans: 0, rate: 0 },
-      { id: "Z_B1", khName: "Zone B - Canteen", enName: "Zone B - Canteen", floor: "Floor 1", band: "FL 1", scope: "First Floor • Canteen", scans: 0, rate: 0 },
-      { id: "Z_B2", khName: "Zone B - Reading Area", enName: "Zone B - Reading Area", floor: "Floor 1", band: "FL 1", scope: "First Floor • Reading", scans: 0, rate: 0 },
-      { id: "Z_B3", khName: "Zone B - Stairs", enName: "Zone B - Stairs", floor: "Floor 1", band: "FL 1", scope: "First Floor • Stairs", scans: 0, rate: 0 },
-      { id: "Z_C1", khName: "Zone C - Stairs", enName: "Zone C - Stairs", floor: "Floor 2", band: "FL 2", scope: "Second Floor • Stairs", scans: 0, rate: 0 },
-      { id: "Z_C2", khName: "Zone C - Laboratory", enName: "Zone C - Laboratory", floor: "Floor 2", band: "FL 2", scope: "Second Floor • Lab", scans: 0, rate: 0 },
-      { id: "Z_D1", khName: "Zone D - Stairs (3rd & 4th)", enName: "Zone D - Stairs (3rd & 4th)", floor: "Floor 3", band: "FL 3", scope: "Third & Fourth Floors", scans: 0, rate: 0 }
+      { id: "Z_A1", khName: "Zone A - Football Pitch", enName: "Zone A - Football Pitch", band: "FL G", scope: "Ground Floor • Pitch", scans: 0, rate: 0 },
+      { id: "Z_A2", khName: "Zone A - Garden", enName: "Zone A - Garden", band: "FL G", scope: "Ground Floor • Garden", scans: 0, rate: 0 },
+      { id: "Z_A3", khName: "Zone A - Playground", enName: "Zone A - Playground", band: "FL G", scope: "Ground Floor • Playground", scans: 0, rate: 0 },
+      { id: "Z_A4", khName: "Zone A - Restrooms", enName: "Zone A - Restrooms", band: "FL G", scope: "Ground Floor • Restrooms", scans: 0, rate: 0 },
+      { id: "Z_A5", khName: "Zone A - Computer Lab", enName: "Zone A - Computer Lab", band: "FL G", scope: "Ground Floor • Lab", scans: 0, rate: 0 },
+      { id: "Z_A6", khName: "Zone A - Reception", enName: "Zone A - Reception", band: "FL G", scope: "Ground Floor • Reception", scans: 0, rate: 0 },
+      { id: "Z_B1", khName: "Zone B - Canteen", enName: "Zone B - Canteen", band: "FL 1", scope: "First Floor • Canteen", scans: 0, rate: 0 },
+      { id: "Z_B2", khName: "Zone B - Reading Area", enName: "Zone B - Reading Area", band: "FL 1", scope: "First Floor • Reading", scans: 0, rate: 0 },
+      { id: "Z_B3", khName: "Zone B - Stairs", enName: "Zone B - Stairs", band: "FL 1", scope: "First Floor • Stairs", scans: 0, rate: 0 },
+      { id: "Z_C1", khName: "Zone C - Stairs", enName: "Zone C - Stairs", band: "FL 2", scope: "Second Floor • Stairs", scans: 0, rate: 0 },
+      { id: "Z_C2", khName: "Zone C - Laboratory", enName: "Zone C - Laboratory", band: "FL 2", scope: "Second Floor • Lab", scans: 0, rate: 0 },
+      { id: "Z_D1", khName: "Zone D - Stairs", enName: "Zone D - Stairs", band: "FL 3", scope: "Third Floor • Stairs", scans: 0, rate: 0 }
     ];
 
     const DEFAULT_STAFF = [
-      { userId: "pheaktra", staffId: "168", khName: "សេ ភក្ត្រា", fullName: "Say Sopheaktra", role: "MAIN_ADMIN", department: "Operation", floor: "Ground Floor", status: "STANDBY", password: "" },
-      { userId: "pom.sokray", staffId: "5021", khName: "ប៉ុម សុក្រ័យ", fullName: "Pom Sokray", role: "STAFF", department: "KGE", floor: "Ground Floor", status: "STANDBY", password: "" },
-      { userId: "sean.leakana", staffId: "5022", khName: "ស៊ាន លក្ខណា", fullName: "Sean Leakana", role: "STAFF", department: "KGE", floor: "Floor 1", status: "STANDBY", password: "" },
-      { userId: "hak.sisovath", staffId: "5026", khName: "ហាក់ ស៊ីសុវត្ថិ", fullName: "HAK Sisovath", role: "STAFF", department: "KGE", floor: "Floor 2", status: "STANDBY", password: "" },
-      { userId: "sal.kannytha", staffId: "5037", khName: "សាល កន្និដ្ឋា", fullName: "Sal Kannytha", role: "STAFF", department: "GEP", floor: "Ground Floor", status: "STANDBY", password: "" },
-      { userId: "thao.voleak", staffId: "5016", khName: "ថៅ វល័ក្ខ", fullName: "THAO Voleak", role: "STAFF", department: "KGE", floor: "Floor 1", status: "STANDBY", password: "" },
-      { userId: "boss_op", staffId: "201", khName: "ប្រធានផ្នែកប្រតិបត្តិការ", fullName: "Operation Boss", role: "BOSS", department: "Operation", floor: "Ground Floor", status: "STANDBY", password: "" },
-      { userId: "staff_op", staffId: "301", khName: "បុគ្គលិកប្រតិបត្តិការ", fullName: "Operation Staff", role: "STAFF", department: "Operation", floor: "Floor 1", status: "STANDBY", password: "" }
+      { userId: "pheaktra", staffId: "168", khName: "សេ ភក្ត្រា", fullName: "Say Sopheaktra", position: "System Administrator", role: "MAIN_ADMIN", department: "Operation", floor: "FL G", status: "STANDBY", password: "" },
+      { userId: "pom.sokray", staffId: "5021", khName: "ប៉ុម សុក្រ័យ", fullName: "Pom Sokray", position: "Floor Standby Guard", role: "STAFF", department: "KGE", floor: "FL G", status: "STANDBY", password: "" },
+      { userId: "sean.leakana", staffId: "5022", khName: "ស៊ាន លក្ខណា", fullName: "Sean Leakana", position: "ICT Instructor", role: "STAFF", department: "KGE", floor: "FL 1", status: "STANDBY", password: "" },
+      { userId: "hak.sisovath", staffId: "5026", khName: "ហាក់ ស៊ីសុវត្ថិ", fullName: "HAK Sisovath", position: "Campus Duty Coordinator", role: "STAFF", department: "KGE", floor: "FL 2", status: "STANDBY", password: "" },
+      { userId: "sal.kannytha", staffId: "5037", khName: "សាល កន្និដ្ឋា", fullName: "Sal Kannytha", position: "Graphic Designer & Marketing", role: "STAFF", department: "GEP", floor: "FL G", status: "STANDBY", password: "" },
+      { userId: "thao.voleak", staffId: "5016", khName: "ថៅ វល័ក្ខ", fullName: "THAO Voleak", position: "Floor Standby Guard", role: "STAFF", department: "KGE", floor: "FL 1", status: "STANDBY", password: "" },
+      { userId: "boss_op", staffId: "201", khName: "ប្រធានផ្នែកប្រតិបត្តិការ", fullName: "Operation Boss", position: "Department Supervisor", role: "BOSS", department: "Operation", floor: "FL G", status: "STANDBY", password: "" },
+      { userId: "staff_op", staffId: "301", khName: "បុគ្គលិកប្រតិបត្តិការ", fullName: "Operation Staff", position: "Floor Standby Guard", role: "STAFF", department: "Operation", floor: "FL 1", status: "STANDBY", password: "" }
     ];
 
     const DEFAULT_INCIDENTS = [
@@ -1613,7 +1775,7 @@
         id: "INC_AUTO_1786009928128",
         time: "16:52 PM",
         title: "អវត្តមានយាមតាម (No-Show Guard Alert)",
-        desc: "តំបន់ Zone C - Laboratory គ្មានអ្នកយាមតាមការសង្កេតការណ៍។ បុគ្គលិកទទួលបន្ទុក RET Theara បានអវត្តមានលើសពី ៥ នាទី។ ត្រូវការអ្នកជំនួសបន្ទាន់!",
+        desc: "តំបន់ Zone C - Laboratory គ្មានអ្នកយាមតាមការសង្កេតការណ៍។ ត្រូវការអ្នកជំនួសបន្ទាន់!",
         zone: "Zone C - Laboratory",
         reporter: "RET Theara",
         resolved: false
@@ -1622,9 +1784,9 @@
         id: "INC_AUTO_1786010214119",
         time: "16:56 PM",
         title: "អវត្តមានយាមតាម (No-Show Guard Alert)",
-        desc: "តំបន់ Zone A - Football Pitch គ្មានអ្នកយាមតាមការសង្កេតការណ៍។ បុគ្គលិកទទួលបន្ទុក Yean Outhdom បានអវត្តមានលើសពី ៥ នាទី។ ត្រូវការអ្នកជំនួសបន្ទាន់!",
+        desc: "តំបន់ Zone A - Football Pitch គ្មានអ្នកយាមតាមការសង្កេតការណ៍។ ត្រូវការអ្នកជំនួសបន្ទាន់!",
         zone: "Zone A - Football Pitch",
-        reporter: "Yean Outhdom",
+        reporter: "Say Sopheaktra",
         resolved: false
       }
     ];
@@ -1640,6 +1802,7 @@
 
     let currentLang = "km";
     let currentUser = null;
+    let activePageKey = "overview";
     let chartRange = 30;
     let chartMode = "stacked";
     let incidentFilter = "ALL";
@@ -1654,7 +1817,7 @@
 
     const zoneRuntime = {
       radiusMeters: 7,
-      floorAnchors: FLOORS.reduce((acc, f) => { acc[f] = [{ lat: null, lng: null }, { lat: null, lng: null }]; return acc; }, {}),
+      floorAnchors: {},
       lastStatus: null,
       lastDistanceMeters: null,
       alertsEnabled: false
@@ -1677,6 +1840,8 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
 
+    const getFloorsList = () => loadJson(STORAGE_FLOORS_KEY, DEFAULT_FLOORS);
+    const setFloorsList = (v) => saveJson(STORAGE_FLOORS_KEY, v);
     const getStaffList = () => loadJson(STORAGE_STAFF_KEY, DEFAULT_STAFF);
     const setStaffList = (v) => saveJson(STORAGE_STAFF_KEY, v);
     const getZonesList = () => loadJson(STORAGE_ZONES_KEY, DEFAULT_ZONES);
@@ -1685,6 +1850,150 @@
     const setIncidentsList = (v) => saveJson(STORAGE_INC_KEY, v);
     const getRosterAssignments = () => loadJson(STORAGE_ROSTER_KEY, {});
     const setRosterAssignments = (v) => saveJson(STORAGE_ROSTER_KEY, v);
+
+    /* ONLY PAGE VIEW SWITCHER (no 1-page scroll dump) */
+    function openPage(pageKey) {
+      activePageKey = PAGE_LABELS[pageKey] ? pageKey : "overview";
+      document.getElementById("manageDropdownMenu")?.classList.add("hidden");
+
+      document.querySelectorAll(".single-page-panel").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`page-${activePageKey}`)?.classList.remove("hidden");
+
+      document.getElementById("activePageTitleBadge").textContent = PAGE_LABELS[activePageKey];
+
+      document.querySelectorAll("#topNavLinks .nav-item-btn").forEach((b) => b.classList.remove("active"));
+      if (activePageKey === "overview") document.getElementById("navOverviewBtn")?.classList.add("active");
+      else if (activePageKey === "map") document.getElementById("navMapBtn")?.classList.add("active");
+      else document.getElementById("navManageBtn")?.classList.add("active");
+
+      const ddMap = {
+        overview: "ddPageOverview",
+        map: "ddPageMap",
+        zones: "ddPageZones",
+        roster: "ddPageRoster",
+        incidents: "ddPageIncidents",
+        staff: "ddPageStaff",
+        qr: "ddPageQr"
+      };
+      document.querySelectorAll("#manageDropdownMenu .dd-option").forEach((el) => el.classList.remove("selected-dd"));
+      if (ddMap[activePageKey]) document.getElementById(ddMap[activePageKey])?.classList.add("selected-dd");
+
+      renderAllViews();
+    }
+
+    /* SYNC ALL SELECTS, FILTERS, MAP, ZONES, STAFF, ROSTER & QR TOGETHER */
+    function syncFloorDropdownsEverywhere() {
+      const floors = getFloorsList();
+      if (buildingFloorFilter !== "ALL" && !floors.some((f) => f.code === buildingFloorFilter)) {
+        buildingFloorFilter = "ALL";
+      }
+
+      const znSel = document.getElementById("znFloorSelect");
+      if (znSel) {
+        const cur = znSel.value;
+        znSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
+        if (floors.some((f) => f.code === cur)) znSel.value = cur;
+      }
+
+      const stFloorSel = document.getElementById("stFloor");
+      if (stFloorSel) {
+        const cur = stFloorSel.value;
+        stFloorSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
+        if (floors.some((f) => f.code === cur)) stFloorSel.value = cur;
+      }
+
+      const editFloorSel = document.getElementById("editFloor");
+      if (editFloorSel) {
+        const cur = editFloorSel.value;
+        editFloorSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
+        if (floors.some((f) => f.code === cur)) editFloorSel.value = cur;
+      }
+
+      const cfgFloorSel = document.getElementById("cfgFloorSelect");
+      if (cfgFloorSel) {
+        const cur = cfgFloorSel.value;
+        cfgFloorSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
+        if (floors.some((f) => f.code === cur)) cfgFloorSel.value = cur;
+      }
+
+      floors.forEach((f) => {
+        if (!zoneRuntime.floorAnchors[f.code]) {
+          zoneRuntime.floorAnchors[f.code] = [{ lat: null, lng: null }, { lat: null, lng: null }];
+        }
+      });
+    }
+
+    function handleAddCustomFloor(ev) {
+      ev.preventDefault();
+      if (!isAdmin()) return;
+      const code = document.getElementById("newFloorCode").value.trim().toUpperCase();
+      const name = document.getElementById("newFloorName").value.trim();
+      const msg = document.getElementById("floorActionMsg");
+      if (!code || !name) return;
+
+      const floors = getFloorsList();
+      if (floors.some((f) => f.code.toUpperCase() === code)) {
+        if (msg) { msg.style.color = "#f87171"; msg.textContent = `កូដជាន់ ${code} មានរួចហើយ!`; }
+        return;
+      }
+
+      floors.push({ code, name });
+      setFloorsList(floors);
+      zoneRuntime.floorAnchors[code] = [{ lat: null, lng: null }, { lat: null, lng: null }];
+      saveJson(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+
+      ev.target.reset();
+      if (msg) { msg.style.color = "#4ade80"; msg.textContent = `បានបន្ថែមជាន់ ${code} (${name}) និងធ្វើបច្ចុប្បន្នភាពគ្រប់ទំព័រ!`; }
+      renderAllViews();
+    }
+
+    function deleteFloor(code) {
+      if (!isAdmin()) return;
+      const floors = getFloorsList();
+      if (floors.length <= 1) {
+        alert("ត្រូវតែមានយ៉ាងហោចណាស់ ១ ជាន់នៅក្នុងប្រព័ន្ធ • Keep at least 1 floor.");
+        return;
+      }
+      const remaining = floors.filter((f) => f.code !== code);
+      const fallbackCode = remaining[0].code;
+
+      setFloorsList(remaining);
+
+      // Reassign zones on deleted floor to fallback floor so nothing is orphaned
+      const updatedZones = getZonesList().map((z) => (z.band === code ? { ...z, band: fallbackCode, scope: `${fallbackCode} • Updated` } : z));
+      setZonesList(updatedZones);
+
+      // Reassign staff on deleted floor to fallback floor
+      const updatedStaff = getStaffList().map((s) => (s.floor === code ? { ...s, floor: fallbackCode } : s));
+      setStaffList(updatedStaff);
+
+      delete zoneRuntime.floorAnchors[code];
+      saveJson(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+
+      renderAllViews();
+    }
+
+    function renderFloorsCatalog() {
+      const tbody = document.getElementById("floorsCatalogTbody");
+      if (!tbody) return;
+      const floors = getFloorsList();
+      const zones = getZonesList();
+
+      tbody.innerHTML = floors.map((f) => {
+        const zCount = zones.filter((z) => z.band === f.code).length;
+        return `
+          <tr style="border-bottom:1px solid rgba(251,191,36,0.12);">
+            <td style="padding:9px 10px; font-weight:700; color:var(--gold-bright);">${f.code}</td>
+            <td style="padding:9px 10px; font-weight:700; color:#f8fafc;">${f.name}</td>
+            <td style="padding:9px 10px;"><span class="floor-g-chip">${zCount} Zones</span></td>
+            <td style="padding:9px 10px;">
+              ${isAdmin()
+                ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteFloor('${f.code}')">🗑 លុបជាន់</button>`
+                : `<span class="small">View only</span>`}
+            </td>
+          </tr>`;
+      }).join("");
+    }
 
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "km";
@@ -1708,37 +2017,9 @@
       }
     });
 
-    function openTopSection(sectionKey) {
-      document.querySelectorAll("#topNavLinks .nav-item-btn").forEach((b) => b.classList.remove("active"));
-      if (sectionKey === "map") {
-        document.getElementById("navMapBtn")?.classList.add("active");
-        document.getElementById("sectionCampusMap")?.scrollIntoView({ behavior: "smooth" });
-      } else {
-        document.getElementById("navOverviewBtn")?.classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }
-
-    function selectManageOption(key) {
-      document.getElementById("manageDropdownMenu")?.classList.add("hidden");
-      document.querySelectorAll("#manageDropdownMenu .dd-option").forEach((el) => el.classList.remove("selected-dd"));
-      document.getElementById("navManageBtn")?.classList.add("active");
-      const map = {
-        zones: ["ddZonesBtn", "sectionZoneBuilder"],
-        roster: ["ddRosterBtn", "sectionWeeklyRoster"],
-        incidents: ["ddIncidentsBtn", "sectionIncidents"],
-        staff: ["ddStaffBtn", "sectionStaffDirectory"],
-        settings: ["ddSettingsBtn", "sectionSystemAnchor"]
-      };
-      const [btnId, secId] = map[key] || map.roster;
-      document.getElementById(btnId)?.classList.add("selected-dd");
-      document.getElementById(secId)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
     function applyRoleLockdown() {
       const admin = isAdmin(), boss = isBoss(), staff = isStaff();
       document.getElementById("addStaffForm")?.classList.toggle("hidden", !admin);
-      document.getElementById("sectionZoneBuilder")?.classList.toggle("hidden", !admin);
       ["cfgCatchMeters", "cfgLat", "cfgLng", "btnCaptureGpsAnchor"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.disabled = !admin;
@@ -1746,10 +2027,10 @@
       const noteEl = document.getElementById("anchorPermissionNote");
       if (noteEl) {
         noteEl.textContent = admin
-          ? "ADMIN Access: Set GPS anchor coordinates and custom catch radius in meters."
+          ? "ADMIN Access: Set GPS anchor coordinates, custom catch meters, add/delete floors, edit staff & assign positions."
           : boss
-            ? `BOSS Access (${currentUser.department}): Monitor & assign within your department (QR anchor & catch meters are ADMIN-only).`
-            : "STAFF Access: View-only profile & QR Scan (QR anchor & catch meters are ADMIN-only).";
+            ? `BOSS Access (${currentUser.department}): Monitor & assign within your department.`
+            : "STAFF Access: View-only profile & QR Scan.";
       }
       document.getElementById("adminBossWorkspace")?.classList.toggle("hidden", staff);
       document.getElementById("staffWorkspace")?.classList.toggle("hidden", !staff);
@@ -1764,8 +2045,7 @@
       if (errEl) errEl.textContent = "";
 
       const list = getStaffList();
-      let found = list.find((u) => u.userId.toLowerCase() === idInput || String(u.staffId) === idInput);
-      if (!found && !idInput) found = list[0];
+      const found = list.find((u) => u.userId.toLowerCase() === idInput || String(u.staffId) === idInput);
       if (!found) {
         if (errEl) errEl.textContent = "Account not found • រកមិនឃើញគណនី";
         return;
@@ -1780,13 +2060,13 @@
       document.getElementById("appView")?.classList.remove("hidden");
       document.getElementById("loggedUserBar")?.classList.remove("hidden");
 
-      const initials = (currentUser.fullName || "YO").split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+      const initials = (currentUser.fullName || "SP").split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
       document.getElementById("userInitialsCircle").textContent = initials;
       document.getElementById("hdrUserName").textContent = currentUser.fullName;
       document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : currentUser.role;
 
       applyRoleLockdown();
-      renderAllViews();
+      openPage("overview");
       startLiveZoneCheck();
     }
 
@@ -1900,15 +2180,15 @@
       showAllQrZones = !showAllQrZones;
       document.getElementById("toggleAllQrLabel").textContent = showAllQrZones
         ? "បង្ហាញ ៤ តំបន់ • Show 4 Zones"
-        : "បង្ហាញទាំងអស់ • Show All 12 Zones";
+        : "បង្ហាញទាំងអស់ • Show All Zones";
       renderZoneQrGrid();
     }
 
     function buildZoneQrLink(zone) {
       const base = `${window.location.origin}${window.location.pathname}`;
-      const pt = (zoneRuntime.floorAnchors[zone.floor] || [])[0] || { lat: null, lng: null };
+      const pt = (zoneRuntime.floorAnchors[zone.band] || [])[0] || { lat: null, lng: null };
       const params = new URLSearchParams({
-        zoneId: zone.id, floor: zone.floor, radius: String(zoneRuntime.radiusMeters),
+        zoneId: zone.id, floor: zone.band, radius: String(zoneRuntime.radiusMeters),
         lat: pt.lat !== null ? String(pt.lat) : "", lng: pt.lng !== null ? String(pt.lng) : ""
       });
       return `${base}?${params.toString()}`;
@@ -1920,7 +2200,7 @@
       const zones = getZonesList();
       const visible = showAllQrZones ? zones : zones.slice(0, 4);
       document.getElementById("qrZonesSubText").textContent =
-        `កំពុងបង្ហាញកូដ QR មួយម្តង (${visible.length} នៃ ${zones.length} តំបន់)`;
+        `កំពុងបង្ហាញកូដ QR (${visible.length} នៃ ${zones.length} តំបន់)`;
 
       grid.innerHTML = visible.map((z) => {
         const url = buildZoneQrLink(z);
@@ -1966,26 +2246,31 @@
       }
     }
 
-    function setBuildingFloorFilter(band) {
-      buildingFloorFilter = band;
-      ["ALL", "FL3", "FL2", "FL1", "FLG"].forEach((key) => {
-        const b = document.getElementById(`flFilter${key}`);
-        if (!b) return;
-        const match = (key === "ALL" && band === "ALL") || key.replace("FL", "FL ") === band;
-        b.className = match ? "btn-primary-grad" : "btn-outline-pill";
-        if (match) { b.style.margin = "0"; b.style.padding = "7px 12px"; }
-      });
+    function setBuildingFloorFilter(code) {
+      buildingFloorFilter = code;
       renderCampusMap();
     }
 
     function renderCampusMap() {
+      const floors = getFloorsList();
       const staff = getStaffList();
       const zones = getZonesList();
       const q = (document.getElementById("mapRosterSearch")?.value || "").trim().toLowerCase();
 
+      const filterBar = document.getElementById("mapFloorFilterButtons");
+      if (filterBar) {
+        filterBar.innerHTML = [
+          `<button type="button" class="${buildingFloorFilter === "ALL" ? "btn-primary-grad" : "btn-outline-pill"}" style="${buildingFloorFilter === "ALL" ? "margin:0; padding:7px 12px;" : ""}" onclick="setBuildingFloorFilter('ALL')">All</button>`,
+          ...floors.map((f) => {
+            const active = buildingFloorFilter === f.code;
+            return `<button type="button" class="${active ? "btn-primary-grad" : "btn-outline-pill"}" style="${active ? "margin:0; padding:7px 12px;" : ""}" onclick="setBuildingFloorFilter('${f.code}')">${f.code}</button>`;
+          })
+        ].join("");
+      }
+
       const rosterBox = document.getElementById("mapRosterList");
       if (rosterBox) {
-        const filtered = staff.filter((s) => !q || [s.fullName, s.khName, s.userId, s.staffId].some((v) => String(v || "").toLowerCase().includes(q)));
+        const filtered = staff.filter((s) => !q || [s.fullName, s.khName, s.position, s.userId, s.staffId].some((v) => String(v || "").toLowerCase().includes(q)));
         rosterBox.innerHTML = filtered.slice(0, 6).map((s) => `
           <div style="background:rgba(16,32,66,0.9); border:1px solid var(--gold-border); border-radius:12px; padding:9px 10px; margin-bottom:7px; display:flex; gap:8px; align-items:center;">
             <span style="width:28px; height:28px; border-radius:50%; background:var(--gold-soft); border:1px solid var(--gold-border); color:var(--gold-bright); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">
@@ -1993,37 +2278,31 @@
             </span>
             <div style="min-width:0; flex:1;">
               <div style="font-size:12px; font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.fullName}</div>
-              <div class="small" style="margin:0;">${s.khName} • ${s.department}</div>
+              <div class="small" style="margin:0;">${s.position || s.department} • ${s.floor || "FL G"}</div>
             </div>
           </div>`).join("");
       }
 
-      const bands = [
-        { band: "FL 3", label: "ជាន់ទី ៣ និងទី ៤ (3rd & 4th Floors)" },
-        { band: "FL 2", label: "ជាន់ទី ២ (2nd Floor)" },
-        { band: "FL 1", label: "ជាន់ទី ១ (1st Floor)" },
-        { band: "FL G", label: "ជាន់ផ្ទាល់ដី (Ground Floor)" }
-      ].filter((b) => buildingFloorFilter === "ALL" || b.band === buildingFloorFilter);
-
+      const shownFloors = floors.filter((f) => buildingFloorFilter === "ALL" || f.code === buildingFloorFilter);
       const stackEl = document.getElementById("buildingFloorsStack");
       if (stackEl) {
-        stackEl.innerHTML = bands.map((b) => {
-          const bZones = zones.filter((z) => z.band === b.band);
+        stackEl.innerHTML = shownFloors.map((f, idx) => {
+          const bZones = zones.filter((z) => z.band === f.code);
           return `
-            <div class="floor-band-card ${b.band === "FL G" ? "active-band" : ""}">
+            <div class="floor-band-card ${idx === 0 ? "active-band" : ""}">
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--gold-bright);">
-                <span>${b.label}</span>
+                <span>${f.name} (${f.code})</span>
                 <span class="small" style="margin:0;">${bZones.length} Zones</span>
               </div>
               <div class="zone-slots-grid">
-                ${bZones.map((z) => {
+                ${bZones.length > 0 ? bZones.map((z) => {
                   const isSel = z.id === selectedZoneIdForMap;
                   return `
                     <button type="button" class="zone-slot-tile ${isSel ? "active-zone selected-slot" : ""}" onclick="selectMapZone('${z.id}')">
                       <span style="font-weight:700;">${z.khName}</span>
                       <span style="font-size:10px; opacity:0.88;">${z.id} • Catch ${zoneRuntime.radiusMeters}m</span>
                     </button>`;
-                }).join("")}
+                }).join("") : `<div class="small" style="grid-column:1/-1; padding:6px;">No zones on ${f.code} yet.</div>`}
               </div>
             </div>`;
         }).join("");
@@ -2036,7 +2315,7 @@
           <div style="background:rgba(16,32,66,0.9); border:1px solid var(--gold-border); border-radius:12px; padding:12px; color:#f8fafc;">
             <div style="font-weight:700; font-size:14px; color:var(--gold-bright);">${zSel.khName}</div>
             <div class="small" style="margin-top:2px;">${zSel.enName} (${zSel.id})</div>
-            <div style="margin-top:8px; font-size:12px;"><strong>Floor:</strong> ${zSel.floor} (${zSel.band})</div>
+            <div style="margin-top:8px; font-size:12px;"><strong>Floor:</strong> ${zSel.band}</div>
             <div style="margin-top:4px; font-size:12px;"><strong>Scope:</strong> ${zSel.scope}</div>
             <button type="button" class="btn-view-qr" style="width:100%; margin-top:10px;" onclick="openZoneQrModal('${zSel.id}')">⛶ បើក QR តំបន់</button>
           </div>`;
@@ -2052,20 +2331,26 @@
       let list = getStaffList();
       if (isBoss()) list = list.filter((s) => s.department === currentUser.department);
       else if (deptF !== "ALL") list = list.filter((s) => s.department === deptF);
-      if (q) list = list.filter((s) => [s.fullName, s.khName, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
+      if (q) list = list.filter((s) => [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
 
       tbody.innerHTML = list.map((s, idx) => {
         const canEdit = isAdmin() || (isBoss() && s.department === currentUser.department && s.role !== "MAIN_ADMIN");
         return `
           <tr style="border-bottom:1px solid rgba(251,191,36,0.12);">
             <td style="padding:9px 10px; font-weight:700;">${idx + 1}</td>
-            <td style="padding:9px 10px;"><div style="font-weight:700; color:#f8fafc;">${s.khName || s.fullName}</div><div class="small" style="margin:0;">${s.fullName}</div></td>
-            <td style="padding:9px 10px;"><div>@${s.userId}</div><div class="small" style="margin:0;">ID: ${s.staffId}</div></td>
+            <td style="padding:9px 10px;">
+              <div style="font-weight:700; color:#f8fafc;">${s.khName || s.fullName}</div>
+              <div class="small" style="margin:0;">${s.fullName} • @${s.userId} (ID:${s.staffId})</div>
+            </td>
+            <td style="padding:9px 10px;">
+              <span class="pos-chip">${s.position || "Staff"}</span>
+              <div class="small" style="margin-top:3px;">${s.floor || "FL G"} • ${normalizeRole(s.role) === "MAIN_ADMIN" ? "ADMIN" : normalizeRole(s.role)}</div>
+            </td>
             <td style="padding:9px 10px;"><span class="floor-g-chip">${s.department}</span></td>
             <td style="padding:9px 10px; color:${s.status === "LEFT_ZONE" ? "#f87171" : "#4ade80"}; font-weight:700;">${s.status || "STANDBY"}</td>
-            <td style="padding:9px 10px;">
+            <td style="padding:9px 10px; white-space:nowrap;">
               ${canEdit
-                ? `<button type="button" class="btn-outline-pill" onclick="toggleStaffActiveStatus('${s.userId}')">⇄ Toggle</button>
+                ? `<button type="button" class="btn-dark-pill" onclick="openEditStaffModal('${s.userId}')">✏️ Edit</button>
                    ${isAdmin() && s.userId !== "pheaktra" ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteStaffRow('${s.userId}')">🗑</button>` : ""}`
                 : `<span class="small">View only</span>`}
             </td>
@@ -2073,33 +2358,106 @@
       }).join("");
     }
 
+    function openEditStaffModal(userId) {
+      if (!isAdmin() && !isBoss()) return;
+      syncFloorDropdownsEverywhere();
+      const st = getStaffList().find((s) => s.userId === userId);
+      if (!st) return;
+      document.getElementById("editOriginalUserId").value = st.userId;
+      document.getElementById("editKhName").value = st.khName || "";
+      document.getElementById("editFullName").value = st.fullName || "";
+      document.getElementById("editPosition").value = st.position || "Floor Standby Guard";
+      document.getElementById("editRole").value = normalizeRole(st.role);
+      document.getElementById("editDept").value = st.department || "Operation";
+      document.getElementById("editFloor").value = st.floor || (getFloorsList()[0]?.code || "FL G");
+      document.getElementById("editUserId").value = st.userId || "";
+      document.getElementById("editStaffId").value = String(st.staffId || "");
+      document.getElementById("editStatus").value = st.status || "STANDBY";
+      document.getElementById("editPassword").value = "";
+      document.getElementById("editStaffModal")?.classList.remove("hidden");
+    }
+
+    function closeEditStaffModal() {
+      document.getElementById("editStaffModal")?.classList.add("hidden");
+    }
+
+    function saveEditedStaff(ev) {
+      ev.preventDefault();
+      if (!isAdmin() && !isBoss()) return;
+      const origId = document.getElementById("editOriginalUserId").value;
+      const khName = document.getElementById("editKhName").value.trim();
+      const fullName = document.getElementById("editFullName").value.trim();
+      const position = document.getElementById("editPosition").value;
+      const role = normalizeRole(document.getElementById("editRole").value);
+      const department = document.getElementById("editDept").value;
+      const floor = document.getElementById("editFloor").value;
+      const userId = document.getElementById("editUserId").value.trim().toLowerCase();
+      const staffId = document.getElementById("editStaffId").value.trim();
+      const status = document.getElementById("editStatus").value;
+      const newPw = document.getElementById("editPassword").value.trim();
+
+      const list = getStaffList();
+      const idx = list.findIndex((s) => s.userId === origId);
+      if (idx === -1) return;
+
+      const updated = {
+        ...list[idx],
+        khName, fullName, position, role, department, floor, userId, staffId, status,
+        password: newPw ? newPw : (list[idx].password || "")
+      };
+      list[idx] = updated;
+      setStaffList(list);
+
+      // Sync roster chip names/positions if this user is assigned
+      const roster = getRosterAssignments();
+      Object.keys(roster).forEach((k) => {
+        if (Array.isArray(roster[k])) {
+          roster[k] = roster[k].map((entry) => (entry.userId === origId ? { ...entry, userId, name: fullName, position } : entry));
+        }
+      });
+      setRosterAssignments(roster);
+
+      if (currentUser && currentUser.userId === origId) {
+        currentUser = { ...updated };
+        document.getElementById("hdrUserName").textContent = currentUser.fullName;
+        document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : currentUser.role;
+      }
+
+      closeEditStaffModal();
+      renderAllViews();
+    }
+
+    function setStaffPositionInline(userId, newPos) {
+      if (!isAdmin() && !isBoss()) return;
+      setStaffList(getStaffList().map((s) => (s.userId === userId ? { ...s, position: newPos } : s)));
+      renderAllViews();
+    }
+
     function handleAddStaff(ev) {
       ev.preventDefault();
       if (!isAdmin()) return;
       const khName = document.getElementById("stKhmerName").value.trim();
       const fullName = document.getElementById("stEnglishName").value.trim();
+      const position = document.getElementById("stPosition").value;
       const role = normalizeRole(document.getElementById("stRole").value);
       const department = document.getElementById("stDept").value;
+      const floor = document.getElementById("stFloor").value;
       const userId = document.getElementById("stUserId").value.trim().toLowerCase();
       const staffId = document.getElementById("stStaffId").value.trim();
-      const password = document.getElementById("stPassword").value.trim() || "123456";
+      const password = document.getElementById("stPassword").value.trim();
       const msg = document.getElementById("addStaffMsg");
       const list = getStaffList();
       if (list.some((x) => x.userId.toLowerCase() === userId || String(x.staffId) === staffId)) {
         if (msg) { msg.style.color = "#f87171"; msg.textContent = "Duplicate User ID or Staff ID."; }
         return;
       }
-      list.push({ userId, staffId, khName, fullName, role, department, floor: "Ground Floor", status: "STANDBY", password });
+      list.push({ userId, staffId, khName, fullName, position, role, department, floor, status: "STANDBY", password });
       setStaffList(list);
       document.getElementById("addStaffForm").reset();
-      if (msg) { msg.style.color = "#4ade80"; msg.textContent = `Added ${fullName} (${khName}).`; }
+      if (msg) { msg.style.color = "#4ade80"; msg.textContent = `Added ${fullName} (${position}).`; }
       renderAllViews();
     }
 
-    function toggleStaffActiveStatus(userId) {
-      setStaffList(getStaffList().map((s) => (s.userId === userId ? { ...s, status: s.status === "LEFT_ZONE" ? "STANDBY" : "LEFT_ZONE" } : s)));
-      renderAllViews();
-    }
     function deleteStaffRow(userId) {
       if (!isAdmin()) return;
       setStaffList(getStaffList().filter((s) => s.userId !== userId));
@@ -2111,11 +2469,10 @@
       if (!isAdmin()) return;
       const khName = document.getElementById("znKhmerName").value.trim();
       const enName = document.getElementById("znEnglishName").value.trim();
-      const band = document.getElementById("znFloorBand").value;
+      const band = document.getElementById("znFloorSelect").value;
       const scope = document.getElementById("znScope").value.trim() || band;
-      const floorMap = { "FL G": "Ground Floor", "FL 1": "Floor 1", "FL 2": "Floor 2", "FL 3": "Floor 3" };
       const zones = getZonesList();
-      zones.push({ id: `Z_N${zones.length + 1}`, khName, enName, floor: floorMap[band] || "Ground Floor", band, scope, scans: 0, rate: 0 });
+      zones.push({ id: `Z_N${zones.length + 1}`, khName, enName, band, scope, scans: 0, rate: 0 });
       setZonesList(zones);
       ev.target.reset();
       renderAllViews();
@@ -2133,7 +2490,7 @@
         <tr style="border-bottom:1px solid rgba(251,191,36,0.12);">
           <td style="padding:9px 10px; font-weight:700; color:var(--gold-bright);">${z.id}</td>
           <td style="padding:9px 10px;"><div style="font-weight:700;">${z.khName}</div><div class="small" style="margin:0;">${z.enName}</div></td>
-          <td style="padding:9px 10px;">${z.floor} (${z.band})</td>
+          <td style="padding:9px 10px;"><span class="floor-g-chip">${z.band}</span></td>
           <td style="padding:9px 10px;">${z.scope}</td>
           <td style="padding:9px 10px;">${isAdmin() ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteZoneRow('${z.id}')">🗑</button>` : `<span class="small">—</span>`}</td>
         </tr>`).join("");
@@ -2163,7 +2520,7 @@
               <td ondragover="event.preventDefault()" ondrop="handleDropToCell(event, '${z.id}', '${day}')">
                 ${list.map((entry, idx) => `
                   <div class="assigned-chip ${entry.noShow ? "noshow-chip" : ""}" draggable="true" ondragstart="handleDragStart(event, '${entry.userId}', '${key}', ${idx})">
-                    <span>${entry.name}</span>
+                    <span>${entry.name}${entry.position ? ` • ${entry.position}` : ""}</span>
                     <button type="button" style="background:none; color:inherit; padding:0; margin:0; font-size:11px;" onclick="removeAssignment('${key}', ${idx})">✕</button>
                   </div>`).join("")}
                 <button type="button" class="drop-slot-btn" onclick="quickAssignFirstAvailable('${z.id}', '${day}')">+ Assign</button>
@@ -2171,10 +2528,22 @@
           }).join("")}
         </tr>`).join("");
 
-      const poolStaff = staff.filter((s) => !filterQ || [s.fullName, s.khName, s.staffId].some((v) => String(v || "").toLowerCase().includes(filterQ)));
+      const poolStaff = staff.filter((s) => !filterQ || [s.fullName, s.khName, s.position, s.staffId].some((v) => String(v || "").toLowerCase().includes(filterQ)));
       pool.innerHTML = poolStaff.map((s) => `
         <div class="dragger-card" draggable="true" ondragstart="handleDragStart(event, '${s.userId}', '', -1)">
-          <div><div style="font-size:12px; font-weight:700; color:#f8fafc;">${s.fullName}</div><div class="small" style="margin:0;">${s.khName} • ${s.department}</div></div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:12px; font-weight:700; color:#f8fafc;">${s.fullName}</div>
+            <div class="small" style="margin:0;">${s.khName} • ${s.department}</div>
+            ${isAdmin() ? `
+              <select aria-label="Position for ${s.fullName}" onchange="setStaffPositionInline('${s.userId}', this.value)" style="margin-top:5px; padding:4px 7px; font-size:11px;">
+                <option value="ICT Instructor" ${(s.position || "") === "ICT Instructor" ? "selected" : ""}>ICT Instructor</option>
+                <option value="Graphic Designer & Marketing" ${(s.position || "") === "Graphic Designer & Marketing" ? "selected" : ""}>Graphic Designer &amp; Marketing</option>
+                <option value="Campus Duty Coordinator" ${(s.position || "") === "Campus Duty Coordinator" ? "selected" : ""}>Campus Duty Coordinator</option>
+                <option value="Floor Standby Guard" ${(s.position || "") === "Floor Standby Guard" ? "selected" : ""}>Floor Standby Guard</option>
+                <option value="Department Supervisor" ${(s.position || "") === "Department Supervisor" ? "selected" : ""}>Department Supervisor</option>
+                <option value="System Administrator" ${(s.position || "") === "System Administrator" ? "selected" : ""}>System Administrator</option>
+              </select>` : `<div class="pos-chip">${s.position || "Staff"}</div>`}
+          </div>
           <span class="small" style="margin:0; color:var(--gold-bright);">ID:${s.staffId}</span>
         </div>`).join("");
     }
@@ -2190,7 +2559,7 @@
         if (data.fromKey && Array.isArray(assignments[data.fromKey]) && data.fromIdx >= 0) assignments[data.fromKey].splice(data.fromIdx, 1);
         const targetKey = `${zoneId}__${day}`;
         if (!Array.isArray(assignments[targetKey])) assignments[targetKey] = [];
-        assignments[targetKey].push({ userId: st.userId, name: st.fullName, noShow: st.status === "LEFT_ZONE" });
+        assignments[targetKey].push({ userId: st.userId, name: st.fullName, position: st.position || "", noShow: st.status === "LEFT_ZONE" });
         setRosterAssignments(assignments);
         renderWeeklyRoster();
       } catch (_) {}
@@ -2212,7 +2581,7 @@
       const assignments = getRosterAssignments();
       const key = `${zoneId}__${day}`;
       if (!Array.isArray(assignments[key])) assignments[key] = [];
-      assignments[key].push({ userId: firstStaff.userId, name: firstStaff.fullName, noShow: false });
+      assignments[key].push({ userId: firstStaff.userId, name: firstStaff.fullName, position: firstStaff.position || "", noShow: false });
       setRosterAssignments(assignments);
       renderWeeklyRoster();
     }
@@ -2221,7 +2590,7 @@
       const zSel = document.getElementById("batchZoneSelect");
       const sSel = document.getElementById("batchStaffSelect");
       if (zSel) zSel.innerHTML = getZonesList().map((z) => `<option value="${z.id}">${z.id} — ${z.khName}</option>`).join("");
-      if (sSel) sSel.innerHTML = getStaffList().map((s) => `<option value="${s.userId}">${s.fullName} (${s.khName})</option>`).join("");
+      if (sSel) sSel.innerHTML = getStaffList().map((s) => `<option value="${s.userId}">${s.fullName} (${s.position || s.department})</option>`).join("");
       document.getElementById("batchAssignModal")?.classList.remove("hidden");
     }
     function closeBatchAssignModal() { document.getElementById("batchAssignModal")?.classList.add("hidden"); }
@@ -2235,7 +2604,7 @@
       checkedDays.forEach((d) => {
         const key = `${zoneId}__${d}`;
         if (!Array.isArray(assignments[key])) assignments[key] = [];
-        assignments[key].push({ userId: st.userId, name: st.fullName, noShow: false });
+        assignments[key].push({ userId: st.userId, name: st.fullName, position: st.position || "", noShow: false });
       });
       setRosterAssignments(assignments);
       closeBatchAssignModal();
@@ -2243,7 +2612,7 @@
     }
 
     function syncAnchorInputsFromState() {
-      const floor = document.getElementById("cfgFloorSelect")?.value || "Ground Floor";
+      const floor = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
       const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
       const pt = (zoneRuntime.floorAnchors[floor] || [])[slot] || { lat: null, lng: null };
       document.getElementById("cfgLat").value = pt.lat !== null ? String(pt.lat) : "";
@@ -2255,7 +2624,7 @@
 
     function saveAnchorConfig() {
       if (!isAdmin()) { alert("Access denied: Only ADMIN can set QR anchor points or catch meters."); syncAnchorInputsFromState(); return; }
-      const floor = document.getElementById("cfgFloorSelect")?.value || "Ground Floor";
+      const floor = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
       const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
       const radius = Number(document.getElementById("cfgCatchMeters")?.value);
       const latVal = Number(document.getElementById("cfgLat")?.value);
@@ -2291,7 +2660,7 @@
     }
 
     function evaluateZoneNow() {
-      const floor = document.getElementById("cfgFloorSelect")?.value || "Ground Floor";
+      const floor = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
       const pts = (zoneRuntime.floorAnchors[floor] || []).filter((p) => typeof p.lat === "number" && typeof p.lng === "number");
       if (pts.length === 0 || !navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
@@ -2332,7 +2701,7 @@
       try {
         const u = raw.includes("?") ? new URLSearchParams(raw.split("?")[1]) : new URLSearchParams(raw);
         const f = u.get("floor"), r = Number(u.get("radius")), lat = Number(u.get("lat")), lng = Number(u.get("lng"));
-        if (isAdmin() && f && FLOORS.includes(f)) {
+        if (isAdmin() && f && getFloorsList().some((fl) => fl.code === f)) {
           document.getElementById("cfgFloorSelect").value = f;
           if (Number.isFinite(r) && r > 0) document.getElementById("cfgCatchMeters").value = String(r);
           if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
@@ -2405,31 +2774,36 @@
       if (!currentUser || !isStaff()) return;
       document.getElementById("staffHeroDeptBadge").textContent = `ផ្នែក • Dept: ${currentUser.department}`;
       document.getElementById("staffHeroTitle").textContent = `ស្វាគមន៍ • Welcome, ${currentUser.fullName}`;
-      document.getElementById("staffHeroSub").textContent = `${currentUser.khName} • ${currentUser.floor}`;
+      document.getElementById("staffHeroSub").textContent = `${currentUser.khName} • ${currentUser.position || "Staff"} • ${currentUser.floor}`;
       document.getElementById("staffTodayDateText").textContent = new Date().toLocaleDateString();
       document.getElementById("staffTodayShiftInfo").innerHTML = `
         <div style="font-weight:700; font-size:14px; color:var(--gold-bright);">Status: ${currentUser.status || "STANDBY"}</div>
-        <div class="small" style="margin-top:4px;">Floor: ${currentUser.floor} • Catch: ${zoneRuntime.radiusMeters}m</div>`;
+        <div class="small" style="margin-top:4px;">Position: ${currentUser.position || "Staff"} • Floor: ${currentUser.floor}</div>`;
       document.getElementById("staffProfileReadout").innerHTML = `
         <div><strong>Khmer Name:</strong> ${currentUser.khName}</div>
         <div><strong>English Name:</strong> ${currentUser.fullName}</div>
+        <div><strong>Position:</strong> ${currentUser.position || "Staff"}</div>
         <div><strong>User ID:</strong> @${currentUser.userId} | <strong>Staff ID:</strong> ${currentUser.staffId}</div>
         <div><strong>Department:</strong> ${currentUser.department} | <strong>Floor:</strong> ${currentUser.floor}</div>`;
     }
 
     function updateTopStats() {
       const staff = getStaffList();
+      const floors = getFloorsList();
       document.getElementById("kpi1Val").textContent = String(staff.length);
-      document.getElementById("kpi2Val").textContent = String(staff.filter((s) => (s.status || "STANDBY") === "STANDBY").length);
+      document.getElementById("kpi2Val").textContent = String(staff.filter((s) => (s.status || "STANDBY") !== "LEFT_ZONE").length);
+      document.getElementById("kpi3Val").textContent = String(floors.length);
       document.getElementById("kpi4Val").textContent = String(staff.filter((s) => s.status === "LEFT_ZONE").length);
     }
 
     function renderAllViews() {
+      syncFloorDropdownsEverywhere();
       updateTopStats();
       renderAttendanceChart();
       renderIncidents();
       renderZoneQrGrid();
       renderCampusMap();
+      renderFloorsCatalog();
       renderStaffDirectory();
       renderZonesCatalog();
       renderWeeklyRoster();
@@ -2438,11 +2812,13 @@
     }
 
     Object.assign(window, {
-      setLanguage, toggleManageDropdown, openTopSection, selectManageOption,
+      setLanguage, toggleManageDropdown, openPage,
+      handleAddCustomFloor, deleteFloor,
       login, logout, setChartRange, setChartMode, setIncidentFilter, resolveIncident,
       clearResolvedIncidents, toggleShowAllQrZones, openZoneQrModal, closeQrPreviewModal,
       copyCurrentModalQr, setBuildingFloorFilter, selectMapZone, handleAddStaff,
-      toggleStaffActiveStatus, deleteStaffRow, handleCreateZone, deleteZoneRow,
+      openEditStaffModal, closeEditStaffModal, saveEditedStaff, setStaffPositionInline,
+      deleteStaffRow, handleCreateZone, deleteZoneRow,
       shiftWeekOffset, handleDragStart, handleDropToCell, handleDropToDelete,
       removeAssignment, quickAssignFirstAvailable, openBatchAssignModal,
       closeBatchAssignModal, applyBatchAssignment, syncAnchorInputsFromState,
