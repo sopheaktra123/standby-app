@@ -24,6 +24,7 @@
       --blue: #2563eb;
       --amber: #d97706;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     * { box-sizing: border-box; }
@@ -55,6 +56,13 @@
       40% { transform: translateX(4px); }
       60% { transform: translateX(-3px); }
       80% { transform: translateX(3px); }
+    }
+
+    @keyframes floorClickPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.94); }
+      70% { transform: scale(1.03); }
+      100% { transform: scale(1.01); }
     }
 
     body {
@@ -276,21 +284,66 @@
     .id-chip { display: inline-block; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     .alert-banner { display: none; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; padding: 13px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; animation: alertShake 0.45s var(--ease-out); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 
     .floor-box {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
       border: 1.5px solid var(--slate-200);
-      border-radius: 12px;
-      padding: 13px;
+      border-radius: 14px;
+      padding: 18px 14px;
+      margin-top: 0;
+      min-height: 64px;
       cursor: pointer;
-      text-align: left;
-      transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--navy-900);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-out), border-color 0.2s ease, background 0.24s ease, color 0.2s ease;
     }
-    .floor-box:hover { transform: translateY(-2px); border-color: var(--navy-800); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1); }
-    .floor-box.selected-floor { border-color: var(--blue); background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%); }
-    .floor-title { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--navy-900); gap: 6px; }
-    .staff-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; }
+
+    .floor-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(37, 99, 235, 0.22), transparent 68%);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.32s ease, transform 0.38s var(--ease-out);
+      pointer-events: none;
+    }
+
+    .floor-box:hover {
+      transform: translateY(-3px) scale(1.015);
+      border-color: var(--navy-800);
+      box-shadow: 0 12px 22px rgba(13, 43, 78, 0.14);
+    }
+
+    .floor-box:active {
+      transform: scale(0.95);
+      box-shadow: 0 3px 8px rgba(13, 43, 78, 0.12);
+    }
+
+    .floor-box.clicked-anim {
+      animation: floorClickPop 0.38s var(--ease-spring) forwards;
+    }
+
+    .floor-box.clicked-anim::after {
+      opacity: 1;
+      transform: scale(1.35);
+    }
+
+    .floor-box.selected-floor {
+      border-color: var(--blue);
+      background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(13, 43, 78, 0.28);
+    }
 
     .floor-detail-panel {
       margin-top: 14px;
@@ -298,6 +351,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 14px;
       padding: 14px;
+      animation: fadeSlideUp 0.28s var(--ease-out) both;
     }
 
     .user-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--slate-200); font-size: 14px; gap: 8px; flex-wrap: wrap; }
@@ -493,9 +547,6 @@
           <svg class="ico ico-lg"><use href="#i-board"></use></svg>
           <span id="monitorBoardTitle">Live Floor Standby Board</span>
         </h2>
-        <div id="monitorStatusSummary" class="small" style="margin-top:0; margin-bottom:12px;">
-          Click any floor card to inspect staff and resolve zone-exit alerts.
-        </div>
 
         <div id="adminAllStatusBox" class="profile-box hidden">
           <strong>All Users Standby (Stay) vs. Left Zone</strong>
@@ -592,7 +643,7 @@
         <h2>Per-Floor QR A &amp; QR B GPS Coordinates</h2>
         <label>Select Floor to Configure QR A &amp; QR B</label>
         <select id="qrConfigFloor" onchange="loadFloorQrInputs()">
-          <option value="G">Ground Floor (G)</option>
+          <option value="G">Floor G</option>
           <option value="1">Floor 1</option>
           <option value="2">Floor 2</option>
           <option value="3">Floor 3</option>
@@ -684,7 +735,7 @@
           <div>
             <label>Floor</label>
             <select id="newFloor">
-              <option value="G">Ground Floor (G)</option>
+              <option value="G">Floor G</option>
               <option value="1">Floor 1</option>
               <option value="2">Floor 2</option>
               <option value="3">Floor 3</option>
@@ -719,7 +770,7 @@
           <div>
             <label>Select Floor</label>
             <select id="checkinFloor" onchange="updateActiveQrTargetPreview()">
-              <option value="G">Ground Floor (G)</option>
+              <option value="G">Floor G</option>
               <option value="1">Floor 1</option>
               <option value="2">Floor 2</option>
               <option value="3">Floor 3</option>
@@ -1015,6 +1066,7 @@
     };
     let currentUser = null;
     let selectedFloor = null;
+    let animatedFloor = null;
     let filteredUserKey = null;
     let watchId = null;
     let audioCtx = null;
@@ -1687,13 +1739,13 @@
 
     window.openFloorDetail = function (floorCode) {
       selectedFloor = floorCode;
+      animatedFloor = floorCode;
       const panel = document.getElementById("floorDetailPanel");
       panel.classList.remove("hidden");
       const ptA = getTargetCoords(floorCode, "A");
       const ptB = getTargetCoords(floorCode, "B");
       document.getElementById("floorDetailTitle").textContent =
-        (floorCode === "G" ? "Ground Floor (G)" : `Floor ${floorCode}`) +
-        ` • W: ${appState.zone.floorWidthM}m × H: ${appState.zone.floorHeightM}m • A:(${ptA.lat},${ptA.lng}) B:(${ptB.lat},${ptB.lng})`;
+        `Floor ${floorCode} • W: ${appState.zone.floorWidthM}m × H: ${appState.zone.floorHeightM}m • A:(${ptA.lat},${ptA.lng}) B:(${ptB.lat},${ptB.lng})`;
 
       const list = getVisibleStaffForCurrentUser().filter(u => String(u.floor) === String(floorCode));
       document.getElementById("floorDetailList").innerHTML = list.length
@@ -1709,20 +1761,43 @@
             </div>
           `;
         }).join("")
-        : `<div class="small">No visible staff on this floor.</div>`;
+        : `<div class="small">No staff on Floor ${floorCode}.</div>`;
+
+      renderFloorGrid();
+      setTimeout(() => {
+        if (animatedFloor === floorCode) {
+          animatedFloor = null;
+          renderFloorGrid();
+        }
+      }, 420);
     };
 
     window.closeFloorDetail = function () {
       selectedFloor = null;
       document.getElementById("floorDetailPanel").classList.add("hidden");
+      renderFloorGrid();
     };
+
+    function renderFloorGrid() {
+      const gridEl = document.getElementById("floorBoardGrid");
+      if (!gridEl) return;
+      gridEl.innerHTML = FLOORS.map(f => {
+        const isSelected = selectedFloor === f;
+        const isPopping = animatedFloor === f;
+        return `
+          <button type="button" class="floor-box ${isSelected ? "selected-floor" : ""} ${isPopping ? "clicked-anim" : ""}" onclick="openFloorDetail('${f}')">
+            Floor ${f}
+          </button>
+        `;
+      }).join("");
+    }
 
     function renderQrCards() {
       const gridEl = document.getElementById("qrCardsGrid");
       if (!gridEl) return;
       const baseUrl = window.location.href.split("#")[0].split("?")[0];
       gridEl.innerHTML = FLOORS.map(f => {
-        const label = f === "G" ? "Ground Floor (G)" : `Floor ${f}`;
+        const label = `Floor ${f}`;
         const pairHtml = ["A", "B"].map(q => {
           const pt = getTargetCoords(f, q);
           const url = `${baseUrl}?floor=${encodeURIComponent(f)}&qr=${encodeURIComponent(q)}`;
@@ -1815,25 +1890,7 @@
         alertsBox.classList.add("hidden");
       }
 
-      document.getElementById("floorBoardGrid").innerHTML = FLOORS.map(f => {
-        const list = visibleStaff.filter(u => String(u.floor) === f);
-        const title = f === "G" ? "Ground Floor (G)" : `Floor ${f}`;
-        return `
-          <button type="button" class="floor-box ${selectedFloor === f ? "selected-floor" : ""}" onclick="openFloorDetail('${f}')">
-            <div class="floor-title">
-              <span>${title}</span>
-              <span class="dept-badge">${list.length}</span>
-            </div>
-            <div class="small" style="margin-top:2px;">W: ${appState.zone.floorWidthM}m • H: ${appState.zone.floorHeightM}m • 2 QR</div>
-            ${list.slice(0, 3).map(u => `
-              <div class="staff-line">
-                <span>${u.fullName} (${u.dept})</span>
-                <span class="${u.status === "LEFT_ZONE" ? "badge-alert" : "badge-ok"}">${u.status === "LEFT_ZONE" ? "LEFT ZONE" : "STANDBY"}</span>
-              </div>
-            `).join("") || `<div class="small">No visible staff on floor</div>`}
-          </button>
-        `;
-      }).join("");
+      renderFloorGrid();
 
       if (currentUser && normalizeRole(currentUser.role) === "COORDINATOR") {
         const coordDept = normalizeDept(currentUser.dept);
