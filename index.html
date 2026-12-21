@@ -214,6 +214,73 @@
     .dept-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1e293b; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
     .dept-pill:hover { transform: translateY(-1px); background: #e2e8f0; }
 
+    /* 3 DEPARTMENT FOLDERS */
+    .folder-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .folder-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      text-align: left;
+      color: #0f172a;
+      margin-top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      transition: transform 0.16s var(--ease-out), border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .folder-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--navy-800);
+      background: #eff6ff;
+    }
+    .folder-card.active {
+      background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
+      border-color: var(--navy-900);
+      color: #ffffff;
+    }
+    .folder-card-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .folder-card-sub {
+      font-size: 11px;
+      opacity: 0.82;
+      font-weight: 600;
+    }
+
+    /* SEARCH BAR */
+    .search-box-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+    .search-box-row input {
+      flex: 1;
+      min-width: 190px;
+      margin-top: 0;
+    }
+    .search-box-row button {
+      margin-top: 0;
+    }
+
     .coord-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
     .filter-bar {
       display: grid;
@@ -371,6 +438,8 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></symbol>
     <symbol id="i-exit" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></symbol>
     <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v5h3a1 1 0 0 1 1 1v11h-6v-4h-4v4H4Zm3-11h2V8H7v2Zm4 0h2V8h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm6 0h2v-2h-2v2Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></symbol>
   </svg>
 
   <div class="container">
@@ -537,7 +606,42 @@
           ADMIN: Full control • BOSS: Control own department only • STAFF: View only.
         </div>
 
-        <!-- ADMIN ONLY: ADD NEW USER & SET POSITION -->
+        <!-- 3 DEPARTMENT FOLDERS FOR EASY CONTROL -->
+        <div class="folder-tabs" role="group" aria-label="Department folders">
+          <button type="button" id="folderALL" class="folder-card active" onclick="selectDepartmentFolder('ALL')">
+            <div class="folder-card-top">
+              <span><svg class="ico"><use href="#i-folder"></use></svg> All Departments</span>
+              <span id="folderBadgeALL" class="dept-badge">0</span>
+            </div>
+            <div class="folder-card-sub">Full directory folder</div>
+          </button>
+
+          <button type="button" id="folderKGE" class="folder-card" onclick="selectDepartmentFolder('KGE')">
+            <div class="folder-card-top">
+              <span><svg class="ico"><use href="#i-folder"></use></svg> KGE Folder</span>
+              <span id="folderBadgeKGE" class="dept-badge">0</span>
+            </div>
+            <div class="folder-card-sub">KGE staff control</div>
+          </button>
+
+          <button type="button" id="folderGEP" class="folder-card" onclick="selectDepartmentFolder('GEP')">
+            <div class="folder-card-top">
+              <span><svg class="ico"><use href="#i-folder"></use></svg> GEP Folder</span>
+              <span id="folderBadgeGEP" class="dept-badge">0</span>
+            </div>
+            <div class="folder-card-sub">GEP staff control</div>
+          </button>
+
+          <button type="button" id="folderOperation" class="folder-card" onclick="selectDepartmentFolder('Operation')">
+            <div class="folder-card-top">
+              <span><svg class="ico"><use href="#i-folder"></use></svg> Operation Folder</span>
+              <span id="folderBadgeOperation" class="dept-badge">0</span>
+            </div>
+            <div class="folder-card-sub">Operation staff control</div>
+          </button>
+        </div>
+
+        <!-- ADMIN ONLY: ADD NEW USER (NO SHIFT TIME / NO WORKING DATE) -->
         <form id="createStaffForm" onsubmit="createStaffAccount(event)">
           <div class="coord-row">
             <div>
@@ -672,7 +776,24 @@
           </div>
         </div>
 
-        <div id="staffList" style="margin-top:14px;"></div>
+        <!-- SEARCH BAR + BUTTON FOR SEARCHING USER ID / STAFF ID -->
+        <div class="search-box-row" role="search" aria-label="Search user by ID">
+          <input
+            id="staffSearchInput"
+            type="text"
+            placeholder="Search User ID or Staff ID (e.g. pheaktra, 168, kalyan)..."
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchStaffById(); }"
+          />
+          <button type="button" id="staffSearchBtn" class="btn-primary btn-sm" onclick="searchStaffById()">
+            <svg class="ico"><use href="#i-search"></use></svg>
+            <span>Search</span>
+          </button>
+          <button type="button" id="staffSearchClearBtn" class="btn-dark btn-sm" onclick="clearStaffSearch()">
+            <span>Clear</span>
+          </button>
+        </div>
+
+        <div id="staffList" style="margin-top:12px;"></div>
       </div>
 
       <!-- QR FLOOR LINKS -->
@@ -870,14 +991,16 @@
   (() => {
     const STORAGE_KEY = "spscpv1_zone_state_v2";
     const STAFF_STORAGE_KEY = "spscpv1_staff_accounts_v2";
-    const CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
+    const CHECK_INTERVAL_MS = 60 * 1000;
     const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const FLOORS = ["Ground Floor", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"];
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
 
     let currentUser = null;
     let activeFloorForInputs = "Ground Floor";
-    let activePointIndex = 0; // 0 => QR-1, 1 => QR-2
+    let activePointIndex = 0;
+    let selectedDeptFolder = "ALL";
+    let staffSearchQuery = "";
 
     const QRMatrix = (() => {
       const EXP = new Uint8Array(512);
@@ -1225,6 +1348,65 @@
       return allAccounts.filter((a) => String(a.department) === String(currentUser.department));
     }
 
+    function selectDepartmentFolder(deptName) {
+      if (!isMainAdmin() && currentUser && deptName !== "ALL" && deptName !== currentUser.department) {
+        return;
+      }
+      selectedDeptFolder = deptName || "ALL";
+      const newDeptSel = document.getElementById("newDept");
+      if (newDeptSel && ["KGE", "GEP", "Operation"].includes(selectedDeptFolder)) {
+        newDeptSel.value = selectedDeptFolder;
+      }
+      renderStaffList();
+    }
+
+    function searchStaffById() {
+      const inp = document.getElementById("staffSearchInput");
+      staffSearchQuery = (inp?.value || "").trim().toLowerCase();
+      renderStaffList();
+    }
+
+    function clearStaffSearch() {
+      const inp = document.getElementById("staffSearchInput");
+      if (inp) inp.value = "";
+      staffSearchQuery = "";
+      renderStaffList();
+    }
+
+    function updateFolderUI(allAccounts) {
+      const visible = getVisibleAccounts(allAccounts);
+      const countAll = visible.length;
+      const countKGE = visible.filter((a) => a.department === "KGE").length;
+      const countGEP = visible.filter((a) => a.department === "GEP").length;
+      const countOp = visible.filter((a) => a.department === "Operation").length;
+
+      const bAll = document.getElementById("folderBadgeALL");
+      const bKge = document.getElementById("folderBadgeKGE");
+      const bGep = document.getElementById("folderBadgeGEP");
+      const bOp = document.getElementById("folderBadgeOperation");
+      if (bAll) bAll.textContent = String(countAll);
+      if (bKge) bKge.textContent = String(countKGE);
+      if (bGep) bGep.textContent = String(countGEP);
+      if (bOp) bOp.textContent = String(countOp);
+
+      const effectiveFolder =
+        !isMainAdmin() && currentUser && selectedDeptFolder === "ALL"
+          ? currentUser.department
+          : selectedDeptFolder;
+
+      ["ALL", "KGE", "GEP", "Operation"].forEach((d) => {
+        const card = document.getElementById(`folder${d}`);
+        if (!card) return;
+        card.classList.toggle("active", d === effectiveFolder);
+        if (!isMainAdmin() && currentUser) {
+          const allowed = d === currentUser.department || d === "ALL";
+          card.disabled = !allowed;
+        } else {
+          card.disabled = false;
+        }
+      });
+    }
+
     function getCurrentFloorName() {
       const val = document.getElementById("floorSelect")?.value || activeFloorForInputs || "Ground Floor";
       return FLOORS.includes(val) ? val : "Ground Floor";
@@ -1300,9 +1482,9 @@
 
       if (banner) {
         if (admin) {
-          banner.textContent = "ADMIN Access: Full control — create new users, set positions, edit all departments/floors, reset passwords, or delete users.";
+          banner.textContent = "ADMIN Access: Full control across KGE, GEP, and Operation folders — create users, set positions, edit all accounts, or search by ID.";
         } else if (boss) {
-          banner.textContent = `BOSS Access (${currentUser.department}): You can manage staff positions, floors, and statuses inside ${currentUser.department} only.`;
+          banner.textContent = `BOSS Access (${currentUser.department}): Control staff positions, floors, and statuses inside your ${currentUser.department} folder only.`;
         } else if (currentUser) {
           banner.textContent = `STAFF Access (${currentUser.department}): View-only mode.`;
         }
@@ -1415,10 +1597,37 @@
       const container = document.getElementById("staffList");
       if (!container) return;
       const all = loadStaffAccounts();
-      const visible = getVisibleAccounts(all);
+      updateFolderUI(all);
+
+      let rows = getVisibleAccounts(all);
+
+      if (selectedDeptFolder !== "ALL") {
+        rows = rows.filter((a) => String(a.department) === selectedDeptFolder);
+      }
+
+      if (staffSearchQuery) {
+        rows = rows.filter((a) => {
+          const uId = String(a.userId || "").toLowerCase();
+          const sId = String(a.staffId || "").toLowerCase();
+          const fName = String(a.fullName || "").toLowerCase();
+          const pos = String(a.position || "").toLowerCase();
+          return (
+            uId.includes(staffSearchQuery) ||
+            sId.includes(staffSearchQuery) ||
+            fName.includes(staffSearchQuery) ||
+            pos.includes(staffSearchQuery)
+          );
+        });
+      }
+
       const admin = isMainAdmin();
 
-      container.innerHTML = visible
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="small" style="padding:10px 0;">No matching staff accounts found in this folder/search.</div>`;
+        return;
+      }
+
+      container.innerHTML = rows
         .map((acc) => {
           const safeUserId = String(acc.userId).replace(/'/g, "\\'");
           const roleClass =
@@ -1525,9 +1734,14 @@
       renderBoardAndQr();
 
       document.getElementById("createStaffForm")?.reset();
+      const newDeptEl = document.getElementById("newDept");
+      if (newDeptEl && ["KGE", "GEP", "Operation"].includes(selectedDeptFolder)) {
+        newDeptEl.value = selectedDeptFolder;
+      }
+
       if (feedback) {
         feedback.style.color = "#15803d";
-        feedback.textContent = `Added ${fullName} (@${userId}) — Role: ${role === "MAIN_ADMIN" ? "ADMIN" : role}, Position: ${position || "Staff"}.`;
+        feedback.textContent = `Added ${fullName} (@${userId}) to ${department} — Role: ${role === "MAIN_ADMIN" ? "ADMIN" : role}, Position: ${position || "Staff"}.`;
       }
     }
 
@@ -2639,6 +2853,7 @@
       }
 
       currentUser = { ...matched, role: normalizeRole(matched.role) };
+      selectedDeptFolder = currentUser.role === "MAIN_ADMIN" ? "ALL" : currentUser.department;
 
       const floorEl = document.getElementById("floorSelect");
       if (zoneState.qrLockedFloor && FLOORS.includes(zoneState.qrLockedFloor)) {
@@ -2692,6 +2907,8 @@
       hideAlertBanner();
       cancelEditStaffAccount();
       currentUser = null;
+      selectedDeptFolder = "ALL";
+      staffSearchQuery = "";
       applyRolePermissions();
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
@@ -2765,6 +2982,9 @@
     window.saveEditedStaffAccount = saveEditedStaffAccount;
     window.resetStaffPassword = resetStaffPassword;
     window.deleteStaffAccount = deleteStaffAccount;
+    window.selectDepartmentFolder = selectDepartmentFolder;
+    window.searchStaffById = searchStaffById;
+    window.clearStaffSearch = clearStaffSearch;
     window.renderStaffList = renderStaffList;
     window.setRadiusPreset = setRadiusPreset;
     window.highlightRadiusPreset = highlightRadiusPreset;
