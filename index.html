@@ -1022,7 +1022,8 @@
             </div>
             <span id="autoSyncBadge" class="auto-sync-pill">● Firestore Sync ON</span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span id="liveRealCalendarClock" class="btn-gold-outline" style="cursor:default; font-variant-numeric:tabular-nums;">--/--/---- --:--:--</span>
             <button type="button" class="btn-outline-pill" onclick="openPage('overview')">Overview</button>
             <button type="button" class="btn-outline-pill" onclick="openPage('map')">Map</button>
             <button type="button" class="btn-outline-pill" onclick="openPage('zones')">Floors &amp; Zones</button>
@@ -1479,7 +1480,7 @@
             <strong>កាលវិភាគ • Schedule</strong>
             <span class="small">ថ្ងៃធ្វើការ • Working Days</span>
           </button>
-          <button type="button" class="quick-card-btn" onclick="alert('សំណើប្តូរវេនត្រូវបានកត់ត្រា • Shift swap request noted')">
+          <button type="button" class="quick-card-btn" onclick="requestShiftSwap()">
             <span style="font-size:20px;">🔄</span>
             <strong>ប្តូរវេន • Shift Swap</strong>
             <span class="small">ស្នើសុំប្តូរវេន • Swap</span>
@@ -2209,13 +2210,65 @@
       });
     }
 
+    let lastNotifiedAlertId = "";
+
+    function triggerDashboardAlert(message, alertId = "") {
+      const banner = document.getElementById("liveAlertBanner");
+      if (banner && message) {
+        banner.classList.remove("hidden");
+        banner.textContent = message;
+      }
+      if (
+        zoneRuntime.alertsEnabled &&
+        "Notification" in window &&
+        Notification.permission === "granted" &&
+        message &&
+        (!alertId || alertId !== lastNotifiedAlertId)
+      ) {
+        if (alertId) lastNotifiedAlertId = alertId;
+        try {
+          new Notification("SPSCPV1 Dashboard Alert", { body: message });
+        } catch (_) {}
+      }
+    }
+
+    function syncDashboardAlertBannerFromIncidents() {
+      const banner = document.getElementById("liveAlertBanner");
+      if (!banner) return;
+      const all = getIncidentsList();
+      const scoped = isAdmin()
+        ? all
+        : all.filter((i) => !i.department || i.department === currentUser?.department);
+      const openItems = scoped.filter((i) => !i.resolved);
+      if (openItems.length > 0) {
+        const latest = openItems[0];
+        banner.classList.remove("hidden");
+        banner.textContent = `🔔 ${openItems.length} Open Alert(s) • ${latest.title} (${latest.zone || "Campus"}) — ${latest.reporter || "Staff"}`;
+      } else if (zoneRuntime.lastStatus !== "LEFT_ZONE") {
+        banner.classList.add("hidden");
+        banner.textContent = "";
+      }
+    }
+
     function applyCloudAppStateDoc(data) {
       if (!data || typeof data !== "object") return;
+      const prevOpenIds = new Set(
+        getIncidentsList()
+          .filter((i) => !i.resolved)
+          .map((i) => i.id)
+      );
       if (Array.isArray(data.zones) && data.zones.length > 0) {
         writeLocalOnly(STORAGE_ZONES_KEY, data.zones);
       }
       if (Array.isArray(data.incidents)) {
         writeLocalOnly(STORAGE_INC_KEY, data.incidents);
+        const newlyOpened = data.incidents.find((i) => !i.resolved && !prevOpenIds.has(i.id));
+        if (newlyOpened) {
+          triggerDashboardAlert(
+            `🔔 New Staff Request / Alert: ${newlyOpened.title} — ${newlyOpened.desc} (${newlyOpened.reporter || "Staff"})`,
+            newlyOpened.id
+          );
+        }
       }
       if (data.analytics && typeof data.analytics === "object") {
         writeLocalOnly(STORAGE_ANALYTICS_KEY, data.analytics);
@@ -2310,6 +2363,16 @@
       if (autoSyncTimerId) clearInterval(autoSyncTimerId);
       lastSnapshotSignature = computeStateSignature();
       attachRealtimeListeners();
+      setInterval(() => {
+        const clockBadge = document.getElementById("liveRealCalendarClock");
+        if (clockBadge && currentUser) {
+          clockBadge.textContent = formatRealDateTime(new Date());
+        }
+        const staffDateEl = document.getElementById("staffTodayDateText");
+        if (staffDateEl && currentUser && isStaff()) {
+          staffDateEl.textContent = formatRealDateTime(new Date());
+        }
+      }, 1000);
       autoSyncTimerId = setInterval(() => {
         Promise.all([syncStaffFromCloud(), syncRosterFromCloud(), syncStandbyDocsFromCloud()]).then(() => refreshAutoSyncSnapshot(false));
       }, AUTO_SYNC_INTERVAL_MS);
@@ -2676,35 +2739,152 @@
       renderAttendanceChart();
     }
 
-    function renderAttendanceChart() {
+    function formatRealDateTime(now = new Date()) {
+      const day = String(now.getDate()).padStart(2, "0");
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const year = now.getFullYear();
+      const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return `${day}/${month}/${year} • ${time}`;
+    }
+
+    function formatCalendarDayLabel(dateObj) {
+      const m = dateObj.getMonth() + 1;
+      const d = dateObj.getDate();
+      const wd = dateObj.toLocaleDateString("en-US", { weekday: "short" });
+      return `${d}/${m} (${wd})`;
+    }
+
+    function computeLiveAnalyticsSnapshot(now = new Date()) {
       const data = getAnalyticsData();
+      const zones = getZonesList();
+      const staff = isAdmin() ? getStaffList() : getStaffList().filter((s) => s.department === currentUser?.department);
+      const incidents = getIncidentsList().filter((i) => isAdmin() || !i.department || i.department === currentUser?.department);
+
+      const nowMs = now.getTime();
+      const totalStaff = Math.max(staff.length, 1);
+
+      const unconfirmedNoScanStaff = staff.filter((s) => {
+        if (s.status === "LEFT_ZONE" || !s.lastScanAt) return true;
+        if (s.standbyExpiresAt) {
+          const expMs = new Date(s.standbyExpiresAt).getTime();
+          if (Number.isFinite(expMs) && nowMs > expMs) return true;
+        }
+        return false;
+      }).length;
+
+      const scannedStandbyStaff = Math.max(0, staff.length - unconfirmedNoScanStaff);
+      const openIncidents = incidents.filter((i) => !i.resolved);
+      const pendingSwaps = openIncidents.filter((i) => String(i.id || "").startsWith("SWAP_") || String(i.title || "").toLowerCase().includes("swap")).length;
+      const openAlertsOnly = Math.max(0, openIncidents.length - pendingSwaps);
+
+      const baseLate = Number(data.lateTotal || 0);
+      const baseNoShow = Number(data.noShowTotal || 0);
+      const hasSeed = Array.isArray(data.series) && data.series.length > 0;
+      const isExplicitlyCleared = !hasSeed && baseLate === 0 && baseNoShow === 0;
+
+      const lateTotal = isExplicitlyCleared
+        ? openAlertsOnly
+        : baseLate + openAlertsOnly;
+
+      const noShowTotal = isExplicitlyCleared
+        ? unconfirmedNoScanStaff
+        : baseNoShow + unconfirmedNoScanStaff;
+
+      const zoneCounts = zones.map((z) => {
+        const incMatch = openIncidents.filter((i) =>
+          String(i.zone || "").toLowerCase().includes(z.id.toLowerCase()) ||
+          String(i.zone || "").toLowerCase().includes(z.enName.toLowerCase()) ||
+          String(i.zone || "").toLowerCase().includes(z.khName.toLowerCase())
+        ).length;
+        const noScanWeight = unconfirmedNoScanStaff > 0 ? Math.max(0, 1 - Number(z.scans || 0)) : 0;
+        return {
+          name: z.khName || z.enName || z.id,
+          score: incMatch * 3 + noScanWeight
+        };
+      }).sort((a, b) => b.score - a.score);
+
+      const topZone = openIncidents.length > 0 && zoneCounts[0]?.score > 0
+        ? { name: zoneCounts[0].name, count: Math.max(openIncidents.length, Number(data.topZoneIncidents || 0)) }
+        : (unconfirmedNoScanStaff > 0 && zoneCounts[0]
+            ? { name: zoneCounts[0].name, count: Math.max(unconfirmedNoScanStaff, Number(data.topZoneIncidents || 0)) }
+            : { name: data.topZoneName || "គ្មានទិន្នន័យ • None", count: Number(data.topZoneIncidents || 0) });
+
+      const liveRate = staff.length > 0
+        ? Math.max(0, Math.min(100, Math.round((scannedStandbyStaff / totalStaff) * 100)))
+        : Number(data.attendanceRate || 0);
+
+      const attendanceRate = isExplicitlyCleared
+        ? liveRate
+        : (hasSeed && scannedStandbyStaff === 0 && openIncidents.length === 0
+            ? Number(data.attendanceRate || 0)
+            : liveRate);
+
+      const swapsApproved = Number(data.swapsApproved || 0);
+      const swapsPending = Number(data.swapsPending || 0) + pendingSwaps;
+      const conflictsCount = Number(data.conflictsCount || 0) + Math.max(0, openAlertsOnly - (hasSeed ? 2 : 0));
+
+      const dayCount = Math.min(chartRange, 14);
+      const series = [];
+      for (let offset = dayCount - 1; offset >= 0; offset--) {
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+        const seedItem = hasSeed ? data.series[(dayCount - 1 - offset) % data.series.length] : { late: 0, noshow: 0 };
+        const isToday = offset === 0;
+        const dayLate = (hasSeed ? Number(seedItem.late || 0) : 0) + (isToday ? openAlertsOnly : 0);
+        const dayNoShow = (hasSeed ? Number(seedItem.noshow || 0) : 0) + (isToday ? unconfirmedNoScanStaff : 0);
+        series.push({
+          label: formatCalendarDayLabel(dt),
+          late: Math.max(0, dayLate),
+          noshow: Math.max(0, dayNoShow),
+          timeStamp: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+      }
+
+      return {
+        lateTotal,
+        noShowTotal,
+        topZoneName: topZone.name,
+        topZoneIncidents: topZone.count,
+        attendanceRate,
+        swapsApproved,
+        swapsPending,
+        conflictsCount,
+        series,
+        unconfirmedNoScanStaff,
+        openIncidentsCount: openIncidents.length,
+        isExplicitlyCleared,
+        clockText: formatRealDateTime(now)
+      };
+    }
+
+    function renderAttendanceChart() {
+      const now = new Date();
+      const live = computeLiveAnalyticsSnapshot(now);
       const factor = chartRange === 7 ? 1 : chartRange === 14 ? 1.4 : 2.1;
 
-      const lateCount = Math.round((data.lateTotal || 0) * factor);
-      const noShowCount = Math.round((data.noShowTotal || 0) * factor);
+      const clockBadge = document.getElementById("liveRealCalendarClock");
+      if (clockBadge) clockBadge.textContent = live.clockText;
+
+      const lateCount = Math.round((live.lateTotal || 0) * factor);
+      const noShowCount = Math.round((live.noShowTotal || 0) * factor);
 
       document.getElementById("metricLateVal").textContent = `${lateCount} ដង`;
       document.getElementById("metricNoShowVal").textContent = `${noShowCount} ដង`;
-      document.getElementById("metricTopZoneName").textContent = data.topZoneName || "គ្មានទិន្នន័យ • None";
-      document.getElementById("metricTopZoneCount").textContent = `(${data.topZoneIncidents || 0} Incidents)`;
-      document.getElementById("metricRateVal").textContent = `${data.attendanceRate || 0}%`;
-      document.getElementById("metricSwapsVal").textContent = `${data.swapsApproved || 0} អនុម័ត • ${data.swapsPending || 0} រង់ចាំ`;
-      document.getElementById("metricConflictsVal").textContent = `${data.conflictsCount || 0} ករណី`;
+      document.getElementById("metricTopZoneName").textContent = live.topZoneName || "គ្មានទិន្នន័យ • None";
+      document.getElementById("metricTopZoneCount").textContent = `(${live.topZoneIncidents || 0} Incidents)`;
+      document.getElementById("metricRateVal").textContent = `${live.attendanceRate || 0}%`;
+      document.getElementById("metricSwapsVal").textContent = `${live.swapsApproved || 0} អនុម័ត • ${live.swapsPending || 0} រង់ចាំ`;
+      document.getElementById("metricConflictsVal").textContent = `${live.conflictsCount || 0} ករណី`;
 
       const area = document.getElementById("attendanceBarsArea");
       if (!area) return;
 
-      const baseSeries = Array.isArray(data.series) ? data.series : [];
-      if (baseSeries.length === 0) {
-        area.innerHTML = `<div class="small" style="width:100%; text-align:center; align-self:center; padding:24px 0;">ទិន្នន័យត្រូវបានសម្អាត (Cleared) — ចុច "ទិន្នន័យគំរូ • Auto-Seed" ឬធ្វើបច្ចុប្បន្នភាពថ្មី។</div>`;
+      const series = live.series || [];
+      const hasAnyActivity = lateCount > 0 || noShowCount > 0 || series.some((s) => s.late > 0 || s.noshow > 0);
+      if (series.length === 0 || (live.isExplicitlyCleared && !hasAnyActivity)) {
+        area.innerHTML = `<div class="small" style="width:100%; text-align:center; align-self:center; padding:24px 0;">${live.clockText} — ទិន្នន័យត្រូវបានសម្អាត (Cleared) • ចុច "ទិន្នន័យគំរូ • Auto-Seed" ឬមានបុគ្គលិកមិនទាន់ស្កេន។</div>`;
         return;
       }
 
-      const series = baseSeries.map((item) => ({
-        label: item.label,
-        late: Math.max(0, Math.round((item.late || 0) * factor)),
-        noshow: Math.max(0, Math.round((item.noshow || 0) * factor))
-      }));
       const maxVal = Math.max(...series.map((s) => (chartMode === "stacked" ? s.late + s.noshow : Math.max(s.late, s.noshow))), 10);
 
       area.innerHTML = series.map((s) => {
@@ -2712,7 +2892,7 @@
         const hNoShow = Math.round((s.noshow / maxVal) * 145);
         if (chartMode === "stacked") {
           return `
-            <div class="bar-col-wrap" title="${s.label}: Late ${s.late}, No-Show ${s.noshow}">
+            <div class="bar-col-wrap" title="${s.label} (${live.clockText}): Late ${s.late}, No-Scan/No-Show ${s.noshow}">
               <div class="bar-stack">
                 <div class="bar-noshow" style="height:${hNoShow}px;"></div>
                 <div class="bar-late" style="height:${hLate}px;"></div>
@@ -2721,7 +2901,7 @@
             </div>`;
         }
         return `
-          <div class="bar-col-wrap" title="${s.label}: Late ${s.late}, No-Show ${s.noshow}">
+          <div class="bar-col-wrap" title="${s.label} (${live.clockText}): Late ${s.late}, No-Scan/No-Show ${s.noshow}">
             <div style="display:flex; align-items:flex-end; gap:3px; height:150px;">
               <div style="width:11px; height:${hLate}px; background:var(--gold-bright); border-radius:6px 6px 0 0; animation:barRise 0.5s var(--ease-elastic) both;"></div>
               <div style="width:11px; height:${hNoShow}px; background:#ef4444; border-radius:6px 6px 0 0; animation:barRise 0.5s var(--ease-elastic) both;"></div>
@@ -2780,6 +2960,7 @@
               : `<button type="button" class="btn-resolve" onclick="resolveIncident('${inc.id}')">✓ ដោះស្រាយ (Resolve)</button>`}
           </div>
         </div>`).join("");
+      syncDashboardAlertBannerFromIncidents();
     }
 
     function toggleShowAllQrZones() {
@@ -3159,8 +3340,13 @@
       const tbody = document.getElementById("weeklyRosterTbody");
       const pool = document.getElementById("draggableStaffPool");
       if (!tbody || !pool) return;
-      const startDay = 19 + weekOffset * 7;
-      document.getElementById("weekRangeLabel").textContent = `សប្តាហ៍ ${startDay}/10 - ${startDay + 5}/10`;
+      const now = new Date();
+      const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon..6=Sat
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon + weekOffset * 7);
+      const satDate = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + 5);
+      const fmtShort = (dt) => `${dt.getDate()}/${dt.getMonth() + 1}`;
+      document.getElementById("weekRangeLabel").textContent = `សប្តាហ៍ ${fmtShort(monDate)} - ${fmtShort(satDate)} (${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`;
 
       const zones = getZonesList().slice(0, 6);
       const allStaff = getStaffList();
@@ -3410,7 +3596,13 @@
     function startLiveZoneCheck() {
       if (monitorTimerId) clearInterval(monitorTimerId);
       evaluateZoneNow();
-      monitorTimerId = setInterval(evaluateZoneNow, CHECK_INTERVAL_MS);
+      monitorTimerId = setInterval(() => {
+        evaluateZoneNow();
+        if (currentUser) {
+          renderAttendanceChart();
+          renderStaffPortal();
+        }
+      }, CHECK_INTERVAL_MS);
     }
 
     function enableAlerts() {
@@ -3788,30 +3980,59 @@
     }
 
     function openQrScannerModal() { document.getElementById("sharedQrScannerCard")?.scrollIntoView({ behavior: "smooth" }); startCameraQr(); }
-    function quickReportIncident() {
+    function submitStaffDashboardRequest(kind = "INCIDENT") {
       if (!currentUser) return;
+      const isSwap = kind === "SWAP";
       const list = getIncidentsList();
-      const newInc = {
-        id: `INC_${Date.now()}`,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        title: "ការរាយការណ៍សុវត្ថិភាពបន្ទាន់ • Safety Report",
-        desc: `Reported by ${currentUser.fullName} (${currentUser.khName}) on ${currentUser.floor}.`,
-        zone: currentUser.floor,
+      const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const newItem = {
+        id: `${isSwap ? "SWAP" : "INC"}_${Date.now()}`,
+        time: nowTime,
+        title: isSwap
+          ? "សំណើប្តូរវេនយាម • Shift Swap Request"
+          : "ការរាយការណ៍សុវត្ថិភាពបន្ទាន់ • Safety Report",
+        desc: isSwap
+          ? `Shift swap requested by ${currentUser.fullName} (${currentUser.khName}) on ${currentUser.floor || "FL G"}.`
+          : `Reported by ${currentUser.fullName} (${currentUser.khName}) on ${currentUser.floor || "FL G"}.`,
+        zone: currentUser.floor || "FL G",
         department: currentUser.department || "Operation",
         reporter: currentUser.fullName,
         resolved: false
       };
-      list.unshift(newInc);
+      list.unshift(newItem);
       setIncidentsList(list);
       if (typeof pushAppStateToCloud === "function") {
         pushAppStateToCloud({ incidents: list });
       }
+      if (db) {
+        db.collection(STANDBY_COLLECTION).add({
+          type: isSwap ? "SHIFT_SWAP_REQUEST" : "INCIDENT_REPORT",
+          requestId: newItem.id,
+          userId: currentUser.userId || "",
+          staffName: currentUser.fullName,
+          department: currentUser.department || "Operation",
+          floor: currentUser.floor || "FL G",
+          title: newItem.title,
+          desc: newItem.desc,
+          status: "OPEN",
+          createdAt: new Date().toISOString()
+        }).catch((err) => console.error("Failed to save staff request:", err));
+      }
       const statusEl = document.getElementById("staffActionStatus");
       if (statusEl) {
         statusEl.style.color = "#4ade80";
-        statusEl.textContent = `✓ Incident submitted (${newInc.id}) at ${newInc.time}`;
+        statusEl.textContent = `✓ ${isSwap ? "Shift swap request" : "Incident"} submitted (${newItem.id}) at ${nowTime}`;
       }
+      triggerDashboardAlert(`🔔 ${newItem.title}: ${newItem.desc}`, newItem.id);
       renderIncidents();
+    }
+
+    function requestShiftSwap() {
+      submitStaffDashboardRequest("SWAP");
+    }
+
+    function quickReportIncident() {
+      submitStaffDashboardRequest("INCIDENT");
     }
 
     function getUserWeeklyShifts(user) {
@@ -3905,10 +4126,24 @@
     function updateTopStats() {
       const staff = isAdmin() ? getStaffList() : getStaffList().filter((s) => s.department === currentUser?.department);
       const floors = getFloorsList();
+      const nowMs = Date.now();
+      const unconfirmedOrLeft = staff.filter((s) => {
+        if (s.status === "LEFT_ZONE" || !s.lastScanAt) return true;
+        if (s.standbyExpiresAt) {
+          const expMs = new Date(s.standbyExpiresAt).getTime();
+          if (Number.isFinite(expMs) && nowMs > expMs) return true;
+        }
+        return false;
+      }).length;
+      const activeScanned = Math.max(0, staff.length - unconfirmedOrLeft);
+
       document.getElementById("kpi1Val").textContent = String(staff.length);
-      document.getElementById("kpi2Val").textContent = String(staff.filter((s) => (s.status || "STANDBY") !== "LEFT_ZONE").length);
+      document.getElementById("kpi2Val").textContent = String(activeScanned);
       document.getElementById("kpi3Val").textContent = String(floors.length);
-      document.getElementById("kpi4Val").textContent = String(staff.filter((s) => s.status === "LEFT_ZONE").length);
+      document.getElementById("kpi4Val").textContent = String(unconfirmedOrLeft);
+
+      const clockBadge = document.getElementById("liveRealCalendarClock");
+      if (clockBadge) clockBadge.textContent = formatRealDateTime(new Date());
     }
 
     function renderAllViews() {
