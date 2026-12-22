@@ -3416,7 +3416,95 @@
     function enableAlerts() {
       zoneRuntime.alertsEnabled = true;
       if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
-      alert("Alerts Enabled");
+      if (typeof evaluateZoneNow === "function") {
+        evaluateZoneNow();
+      }
+      const badge = document.getElementById("alertBadgeCount");
+      const count = badge ? badge.textContent.trim() : "0";
+      setQrFeedback(`Alerts active (${count} open items).`, false);
+    }
+
+    function validateStaffQrScan(parsed, now = new Date(), windowMinutes = 20, graceMinutes = 5) {
+      if (!currentUser || !isStaff()) {
+        return { ok: true, reason: "NON_STAFF", alertMessage: "" };
+      }
+
+      const dayName = DAYS[now.getDay() - 1];
+      const assignments = getRosterAssignments();
+      const zones = getZonesList();
+
+      const assignedZones = dayName
+        ? zones.filter((z) => {
+            const entries = Array.isArray(assignments[`${z.id}__${dayName}`])
+              ? assignments[`${z.id}__${dayName}`]
+              : [];
+            return entries.some(
+              (e) =>
+                normalizeIdValue(e.userId) === normalizeIdValue(currentUser.userId) ||
+                String(e.name || "").trim().toLowerCase() === String(currentUser.fullName || "").trim().toLowerCase()
+            );
+          })
+        : [];
+
+      const matchedZone = assignedZones.find((z) => {
+        const byId = parsed.zoneId && z.id.toLowerCase() === parsed.zoneId.toLowerCase();
+        const byFloor = !parsed.zoneId && parsed.floor && String(z.band || "").toUpperCase() === String(parsed.floor).toUpperCase();
+        return byId || byFloor;
+      });
+
+      const expectedLabels = assignedZones.map((z) => `${z.enName || z.khName} (${z.band})`).join(", ");
+      const currentMins = now.getHours() * 60 + now.getMinutes();
+
+      const shiftStartRaw = currentUser.shiftStart || currentUser.dutyStart || "";
+      const shiftEndRaw = currentUser.shiftEnd || currentUser.dutyEnd || "";
+      let isRightTime = true;
+      let timeWindowText = "";
+
+      if (shiftStartRaw && shiftEndRaw) {
+        const [sh, sm] = String(shiftStartRaw).split(":").map(Number);
+        const [eh, em] = String(shiftEndRaw).split(":").map(Number);
+        if (Number.isFinite(sh) && Number.isFinite(sm) && Number.isFinite(eh) && Number.isFinite(em)) {
+          const startMins = sh * 60 + sm - graceMinutes;
+          const endMins = eh * 60 + em + graceMinutes;
+          isRightTime = currentMins >= startMins && currentMins <= endMins;
+          timeWindowText = `${shiftStartRaw} - ${shiftEndRaw}`;
+        }
+      } else if (currentUser.standbyExpiresAt) {
+        const expMs = new Date(currentUser.standbyExpiresAt).getTime();
+        if (Number.isFinite(expMs)) {
+          const startMs = expMs - windowMinutes * 60 * 1000 - graceMinutes * 60 * 1000;
+          const endMs = expMs + graceMinutes * 60 * 1000;
+          const nowMs = now.getTime();
+          isRightTime = nowMs >= startMs && nowMs <= endMs;
+          timeWindowText = new Date(expMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+      }
+
+      const isRightQr = assignedZones.length > 0 && Boolean(matchedZone);
+
+      if (!isRightQr && !isRightTime) {
+        return {
+          ok: false,
+          reason: "WRONG_QR_AND_TIME",
+          alertMessage: `Staff Alert: Wrong QR & wrong scan time! Expected ${expectedLabels || "your assigned zone"}${timeWindowText ? ` (${timeWindowText})` : ""}.`
+        };
+      }
+      if (!isRightQr) {
+        return {
+          ok: false,
+          reason: "WRONG_QR",
+          alertMessage: `Staff Alert: Wrong QR code! Expected ${expectedLabels || "your assigned duty zone for today"}.`
+        };
+      }
+      if (!isRightTime) {
+        return {
+          ok: false,
+          reason: "WRONG_TIME",
+          alertMessage: `Staff Alert: Not the right scan time! Allowed window: ${timeWindowText || "current scheduled duty slot"}.`
+        };
+      }
+
+      return { ok: true, reason: "VALID", alertMessage: "" };
     }
 
     let pendingQrLogContext = null;
@@ -3461,6 +3549,12 @@
 
     function openQrConfirmLogTemplate(raw) {
       const parsed = parseQrPayloadDetails(raw);
+      const check = validateStaffQrScan(parsed);
+      if (!check.ok) {
+        setQrFeedback(check.alertMessage, true);
+        alert(check.alertMessage);
+        return;
+      }
       pendingQrLogContext = parsed;
 
       if (isAdmin() && parsed.floor && getFloorsList().some((fl) => fl.code === parsed.floor)) {
@@ -3497,6 +3591,12 @@
     async function submitConfirmedQrLog() {
       const ctx = pendingQrLogContext;
       if (!ctx) return;
+      const check = validateStaffQrScan(ctx);
+      if (!check.ok) {
+        setQrFeedback(check.alertMessage, true);
+        alert(check.alertMessage);
+        return;
+      }
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const expiresAt = new Date(now.getTime() + 20 * 60 * 1000).toISOString();
