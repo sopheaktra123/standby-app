@@ -1004,7 +1004,7 @@
       <button type="button" id="loginSubmitBtn" class="btn-primary-grad" style="width:100%;" onclick="login()">
         <span id="loginBtnLabel">ចូលប្រើ • LOGIN</span>
       </button>
-      <div id="loginSubtext" class="small" style="text-align:center; margin-bottom:14px;">
+      <div class="small" style="text-align:center; margin-top:14px;">
         Develop By Say Sopheaktra
       </div>
     </div>
@@ -1632,14 +1632,14 @@
 
   <script>
   (() => {
-    // Replace with your Firebase Console > Project settings > Your apps config for project "Test"
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
+      authDomain: "test-a8b1b.firebaseapp.com",
+      projectId: "test-a8b1b",
+      storageBucket: "test-a8b1b.firebasestorage.app",
+      messagingSenderId: "335352697921",
+      appId: "1:335352697921:web:8d2a02fb35b94aba53e2c0",
+      measurementId: "G-QDMEZ5CMZB"
     };
 
     const USERS_COLLECTION = "app_users";
@@ -1924,6 +1924,8 @@
     let activeModalQrUrl = "";
     let monitorTimerId = null;
     let autoSyncTimerId = null;
+    let unsubUsers = null;
+    let unsubRoster = null;
     let lastSnapshotSignature = "";
     let camStream = null;
     let camRafId = null;
@@ -1992,24 +1994,30 @@
     const getAnalyticsData = () => loadJson(STORAGE_ANALYTICS_KEY, DEFAULT_ANALYTICS);
     const setAnalyticsData = (v) => saveJson(STORAGE_ANALYTICS_KEY, v);
 
-    function mergeStaffLists(localArr, cloudArr) {
-      const byUserId = new Map();
-      (Array.isArray(localArr) ? localArr : []).forEach((item) => {
-        if (item && item.userId) {
-          const key = normalizeIdValue(item.userId);
-          byUserId.set(key, { ...item, userId: key, staffId: String(item.staffId ?? "").replace(/^'+/, "").trim() });
+    function mapFirestoreUserDoc(doc) {
+      const d = doc.data() || {};
+      return {
+        ...d,
+        userId: normalizeIdValue(d.userId || doc.id),
+        staffId: String(d.staffId ?? d.staff_id ?? "").replace(/^'+/, "").trim(),
+        fullName: d.fullName || d.full_name || d.name || doc.id,
+        khName: d.khName || d.kh_name || d.fullName || doc.id,
+        department: d.department || d.dept || "Operation",
+        role: d.role || "STAFF",
+        password: String(d.password ?? "").replace(/^'+/, "").trim()
+      };
+    }
+
+    function applyCloudStaffSnapshot(cloudList) {
+      const normalized = cloudList.filter((u) => u && u.userId);
+      setStaffList(normalized);
+      if (currentUser) {
+        const stillExists = normalized.find((u) => normalizeIdValue(u.userId) === normalizeIdValue(currentUser.userId));
+        if (!stillExists) {
+          logout();
         }
-      });
-      (Array.isArray(cloudArr) ? cloudArr : []).forEach((item) => {
-        if (item && item.userId) {
-          const key = normalizeIdValue(item.userId);
-          const prev = byUserId.get(key) || {};
-          const cleanStaffId = String(item.staffId ?? prev.staffId ?? "").replace(/^'+/, "").trim();
-          const cleanPassword = String(item.password ?? prev.password ?? "").replace(/^'+/, "").trim();
-          byUserId.set(key, { ...prev, ...item, userId: key, staffId: cleanStaffId, password: cleanPassword });
-        }
-      });
-      return Array.from(byUserId.values());
+      }
+      return normalized;
     }
 
     async function syncStaffFromCloud() {
@@ -2017,24 +2025,15 @@
       if (!db) return localList;
       try {
         const snap = await db.collection(USERS_COLLECTION).get();
-        const cloudList = snap.docs.map((doc) => {
-          const d = doc.data() || {};
-          return {
-            ...d,
-            userId: normalizeIdValue(d.userId || doc.id),
-            staffId: String(d.staffId ?? d.staff_id ?? "").replace(/^'+/, "").trim(),
-            fullName: d.fullName || d.full_name || d.name || doc.id,
-            khName: d.khName || d.kh_name || d.fullName || doc.id,
-            department: d.department || d.dept || "Operation",
-            role: d.role || "STAFF",
-            password: String(d.password ?? "").replace(/^'+/, "").trim()
-          };
-        });
+        const cloudList = snap.docs.map(mapFirestoreUserDoc);
         if (cloudList.length > 0) {
-          const merged = mergeStaffLists(localList, cloudList);
-          setStaffList(merged);
-          return merged;
+          return applyCloudStaffSnapshot(cloudList);
         }
+        if (localList.length > 0) {
+          await Promise.all(localList.map((u) => pushStaffToCloud(u)));
+          return localList;
+        }
+        return applyCloudStaffSnapshot([]);
       } catch (err) {
         console.error("Firestore app_users sync error:", err);
       }
@@ -2055,6 +2054,17 @@
         return true;
       } catch (err) {
         console.error("Firestore app_users save error:", err);
+        return false;
+      }
+    }
+
+    async function deleteStaffFromCloud(userId) {
+      if (!db || !userId) return false;
+      try {
+        await db.collection(USERS_COLLECTION).doc(normalizeIdValue(userId)).delete();
+        return true;
+      } catch (err) {
+        console.error("Firestore app_users delete error:", err);
         return false;
       }
     }
@@ -2090,6 +2100,32 @@
       }
     }
 
+    function attachRealtimeListeners() {
+      if (!db) return;
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+      if (unsubRoster) { unsubRoster(); unsubRoster = null; }
+
+      unsubUsers = db.collection(USERS_COLLECTION).onSnapshot(
+        (snap) => {
+          const cloudList = snap.docs.map(mapFirestoreUserDoc);
+          if (cloudList.length > 0 || !snap.metadata.hasPendingWrites) {
+            applyCloudStaffSnapshot(cloudList);
+          }
+        },
+        (err) => console.error("Realtime app_users listener error:", err)
+      );
+
+      unsubRoster = db.collection(STANDBY_COLLECTION).doc(ROSTER_DOC_ID).onSnapshot(
+        (doc) => {
+          if (doc.exists && doc.data()?.assignments) {
+            try { localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(doc.data().assignments)); } catch (_) {}
+            refreshAutoSyncSnapshot(true);
+          }
+        },
+        (err) => console.error("Realtime standby_records listener error:", err)
+      );
+    }
+
     function computeStateSignature() {
       return [
         localStorage.getItem(STORAGE_FLOORS_KEY) || "",
@@ -2115,6 +2151,7 @@
     function startAutoSyncLoop() {
       if (autoSyncTimerId) clearInterval(autoSyncTimerId);
       lastSnapshotSignature = computeStateSignature();
+      attachRealtimeListeners();
       autoSyncTimerId = setInterval(() => {
         Promise.all([syncStaffFromCloud(), syncRosterFromCloud()]).then(() => refreshAutoSyncSnapshot(false));
       }, AUTO_SYNC_INTERVAL_MS);
@@ -2454,6 +2491,8 @@
       stopCameraQr();
       if (monitorTimerId) { clearInterval(monitorTimerId); monitorTimerId = null; }
       if (autoSyncTimerId) { clearInterval(autoSyncTimerId); autoSyncTimerId = null; }
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+      if (unsubRoster) { unsubRoster(); unsubRoster = null; }
       currentUser = null;
       document.getElementById("loggedUserBar")?.classList.add("hidden");
       document.getElementById("topNavLinks")?.classList.add("hidden");
@@ -2908,10 +2947,11 @@
       renderAllViews();
     }
 
-    function deleteStaffRow(userId) {
+    async function deleteStaffRow(userId) {
       if (!isAdmin() || userId === "pheaktra") return;
-      setStaffList(getStaffList().filter((s) => s.userId !== userId));
-      if (db) db.collection(USERS_COLLECTION).doc(normalizeIdValue(userId)).delete().catch(() => {});
+      const targetKey = normalizeIdValue(userId);
+      setStaffList(getStaffList().filter((s) => normalizeIdValue(s.userId) !== targetKey));
+      await deleteStaffFromCloud(targetKey);
       renderAllViews();
     }
 
