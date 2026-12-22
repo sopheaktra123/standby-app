@@ -16,6 +16,7 @@
   <!-- Firebase SDKs (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <style>
     :root {
@@ -1633,6 +1634,29 @@
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
         <button type="button" class="btn-primary-grad" style="margin:0;" onclick="copyCurrentModalQr()">Copy Link</button>
         <button type="button" class="btn-outline-pill" onclick="closeQrPreviewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="qrConfirmLogModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQrConfirmLogModal()">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px; color:var(--gold-bright);">✅ Confirm Standby Log • បញ្ជាក់ការកត់ត្រាវត្តមាន</h3>
+        <button type="button" class="btn-outline-pill" onclick="closeQrConfirmLogModal()">✕</button>
+      </div>
+      <div style="background:rgba(7,16,36,0.85); border:1px solid var(--gold-border); border-radius:14px; padding:12px; font-size:13px; line-height:1.7;">
+        <div><strong>Staff • បុគ្គលិក:</strong> <span id="confirmLogStaff">-</span></div>
+        <div><strong>Zone / Floor • តំបន់/ជាន់:</strong> <span id="confirmLogZone">-</span></div>
+        <div><strong>Scanned Payload • កូដ QR:</strong> <span id="confirmLogPayload" class="small" style="word-break:break-all;">-</span></div>
+        <div><strong>Timestamp • ម៉ោង:</strong> <span id="confirmLogTime">-</span></div>
+        <div><strong>Standby Window • ពេលកំណត់:</strong> <span style="color:#4ade80; font-weight:700;">20 mins active on confirm</span></div>
+      </div>
+      <label for="confirmLogNote" style="margin-top:10px;">Note / Remarks • កំណត់សម្គាល់ (Optional)</label>
+      <input id="confirmLogNote" type="text" placeholder="On standby check-in..." />
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px;">
+        <button type="button" class="btn-outline-pill" onclick="closeQrConfirmLogModal()">Cancel</button>
+        <button type="button" class="btn-primary-grad" style="margin:0;" onclick="submitConfirmedQrLog()">✓ Confirm &amp; Log</button>
       </div>
     </div>
   </div>
@@ -3395,24 +3419,157 @@
       alert("Alerts Enabled");
     }
 
+    let pendingQrLogContext = null;
+
+    function parseQrPayloadDetails(raw) {
+      const zones = getZonesList();
+      const floors = getFloorsList();
+      let zoneId = "";
+      let floor = "";
+      let radius = zoneRuntime.radiusMeters;
+      let lat = NaN;
+      let lng = NaN;
+      try {
+        const qs = raw.includes("?") ? raw.split("?")[1].split("#")[0] : raw;
+        const u = new URLSearchParams(qs);
+        zoneId = (u.get("zoneId") || u.get("zone") || "").trim();
+        floor = (u.get("floor") || u.get("band") || "").trim();
+        if (u.get("radius")) radius = Number(u.get("radius"));
+        if (u.get("lat")) lat = Number(u.get("lat"));
+        if (u.get("lng")) lng = Number(u.get("lng"));
+      } catch (_) {}
+
+      if (!zoneId) {
+        const directZone = zones.find((z) => raw.toLowerCase().includes(z.id.toLowerCase()));
+        if (directZone) zoneId = directZone.id;
+      }
+      const matchedZone = zones.find((z) => z.id.toLowerCase() === zoneId.toLowerCase());
+      if (!floor) {
+        if (matchedZone) {
+          floor = matchedZone.band;
+        } else {
+          const directFloor = floors.find((fl) => raw.toUpperCase().includes(fl.code.toUpperCase()));
+          if (directFloor) floor = directFloor.code;
+        }
+      }
+      const zoneLabel = matchedZone
+        ? `${matchedZone.id} — ${matchedZone.khName} (${floor || matchedZone.band})`
+        : (zoneId ? `${zoneId} (${floor || "Floor"})` : (floor ? `Floor ${floor}` : raw));
+
+      return { raw, zoneId, floor, radius, lat, lng, zoneLabel };
+    }
+
+    function openQrConfirmLogTemplate(raw) {
+      const parsed = parseQrPayloadDetails(raw);
+      pendingQrLogContext = parsed;
+
+      if (isAdmin() && parsed.floor && getFloorsList().some((fl) => fl.code === parsed.floor)) {
+        const cfgFloorEl = document.getElementById("cfgFloorSelect");
+        if (cfgFloorEl) cfgFloorEl.value = parsed.floor;
+        if (Number.isFinite(parsed.radius) && parsed.radius > 0) {
+          document.getElementById("cfgCatchMeters").value = String(parsed.radius);
+        }
+        if (Number.isFinite(parsed.lat) && Number.isFinite(parsed.lng) && parsed.lat !== 0 && parsed.lng !== 0) {
+          document.getElementById("cfgLat").value = String(parsed.lat);
+          document.getElementById("cfgLng").value = String(parsed.lng);
+        }
+        saveAnchorConfig();
+      }
+
+      const staffLabel = currentUser
+        ? `${currentUser.fullName} (${currentUser.khName || ""}) • ID: ${currentUser.staffId || currentUser.userId}`
+        : "Guest / Unauthenticated";
+      const nowStr = new Date().toLocaleString();
+
+      document.getElementById("confirmLogStaff").textContent = staffLabel;
+      document.getElementById("confirmLogZone").textContent = parsed.zoneLabel;
+      document.getElementById("confirmLogPayload").textContent = parsed.raw;
+      document.getElementById("confirmLogTime").textContent = nowStr;
+      document.getElementById("confirmLogNote").value = "";
+      document.getElementById("qrConfirmLogModal")?.classList.remove("hidden");
+    }
+
+    function closeQrConfirmLogModal() {
+      document.getElementById("qrConfirmLogModal")?.classList.add("hidden");
+      pendingQrLogContext = null;
+    }
+
+    async function submitConfirmedQrLog() {
+      const ctx = pendingQrLogContext;
+      if (!ctx) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const expiresAt = new Date(now.getTime() + 20 * 60 * 1000).toISOString();
+      const note = (document.getElementById("confirmLogNote")?.value || "").trim();
+
+      if (ctx.zoneId) {
+        const nextZones = getZonesList().map((z) => {
+          if (z.id.toLowerCase() === ctx.zoneId.toLowerCase()) {
+            const nextScans = (Number(z.scans) || 0) + 1;
+            return { ...z, scans: nextScans, rate: Math.min(100, Math.max(z.rate || 0, 85)) };
+          }
+          return z;
+        });
+        setZonesList(nextZones);
+      }
+
+      if (currentUser) {
+        const nextStaff = getStaffList().map((s) => {
+          if (normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId)) {
+            return {
+              ...s,
+              status: "STANDBY",
+              floor: ctx.floor || s.floor,
+              lastScanAt: now.toISOString(),
+              standbyExpiresAt: expiresAt
+            };
+          }
+          return s;
+        });
+        writeLocalOnly(STORAGE_STAFF_KEY, nextStaff);
+        const updatedMe = nextStaff.find((s) => normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId));
+        if (updatedMe) {
+          currentUser = { ...updatedMe, role: normalizeRole(updatedMe.role) };
+          await pushStaffToCloud(updatedMe);
+        }
+      }
+
+      if (db) {
+        try {
+          await db.collection(STANDBY_COLLECTION).add({
+            type: "QR_STANDBY_CONFIRM",
+            userId: currentUser?.userId || "unknown",
+            staffId: currentUser?.staffId || "",
+            staffName: currentUser?.fullName || "Unknown",
+            department: currentUser?.department || "Operation",
+            zoneId: ctx.zoneId || "",
+            floor: ctx.floor || currentUser?.floor || "FL G",
+            payload: ctx.raw,
+            note,
+            status: "STANDBY",
+            standbyExpiresAt: expiresAt,
+            createdAt: now.toISOString()
+          });
+        } catch (err) {
+          console.error("Failed to save QR standby log:", err);
+        }
+      }
+
+      setQrFeedback(`✓ Confirmed & logged ${ctx.zoneLabel} at ${timeStr} (20m standby active).`, false);
+      const staffStatusEl = document.getElementById("staffActionStatus");
+      if (staffStatusEl) {
+        staffStatusEl.style.color = "#4ade80";
+        staffStatusEl.textContent = `✓ Standby confirmed for ${ctx.zoneLabel} at ${timeStr} (expires in 20m)`;
+      }
+
+      closeQrConfirmLogModal();
+      renderAllViews();
+    }
+
     function applyManualQrInput() {
       const raw = (document.getElementById("qrPayloadInput")?.value || "").trim();
-      const fb = document.getElementById("qrScannerFeedback");
       if (!raw) return;
-      try {
-        const u = raw.includes("?") ? new URLSearchParams(raw.split("?")[1]) : new URLSearchParams(raw);
-        const f = u.get("floor"), r = Number(u.get("radius")), lat = Number(u.get("lat")), lng = Number(u.get("lng"));
-        if (isAdmin() && f && getFloorsList().some((fl) => fl.code === f)) {
-          document.getElementById("cfgFloorSelect").value = f;
-          if (Number.isFinite(r) && r > 0) document.getElementById("cfgCatchMeters").value = String(r);
-          if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
-            document.getElementById("cfgLat").value = String(lat);
-            document.getElementById("cfgLng").value = String(lng);
-          }
-          saveAnchorConfig();
-        }
-        if (fb) fb.textContent = `Scanned QR: ${f || "Zone"} • Radius ${r || zoneRuntime.radiusMeters}m`;
-      } catch (_) { if (fb) fb.textContent = `Scanned payload: ${raw}`; }
+      openQrConfirmLogTemplate(raw);
     }
 
     function setQrFeedback(message, isError = false) {
@@ -3422,41 +3579,77 @@
       fb.textContent = message;
     }
 
+    function decodeFrameWithJsQr(sourceEl, w, h) {
+      if (typeof window.jsQR !== "function" || !w || !h) return null;
+      const maxDim = 640;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const cw = Math.max(1, Math.round(w * scale));
+      const ch = Math.max(1, Math.round(h * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(sourceEl, 0, 0, cw, ch);
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      const code = window.jsQR(imgData.data, cw, ch, { inversionAttempts: "attemptBoth" });
+      return code?.data || null;
+    }
+
     async function startCameraQr() {
       const vid = document.getElementById("qrCamVideo");
       if (!vid) return;
       if (!navigator.mediaDevices?.getUserMedia) {
-        setQrFeedback("Camera unavailable. Open this page over HTTPS (or localhost) and allow camera permission, or paste the QR link below and tap Apply.", true);
+        setQrFeedback("Camera unavailable. Open over HTTPS (or localhost) and allow camera permission, or paste the QR link below and tap Apply.", true);
         return;
       }
       try {
         stopCameraQr();
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
         vid.srcObject = camStream;
         vid.classList.remove("hidden");
         await vid.play();
-        if ("BarcodeDetector" in window) {
-          setQrFeedback("Camera active — point at a QR code to scan...", false);
-          const det = new window.BarcodeDetector({ formats: ["qr_code"] });
-          const loop = async () => {
-            if (!camStream || vid.readyState < 2) { camRafId = requestAnimationFrame(loop); return; }
+
+        const hasNative = "BarcodeDetector" in window;
+        const hasJsQr = typeof window.jsQR === "function";
+        if (!hasNative && !hasJsQr) {
+          setQrFeedback("Camera opened, but QR decoder is unavailable offline. Paste the QR link below and tap Apply.", true);
+          return;
+        }
+
+        const det = hasNative ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
+        setQrFeedback(hasNative ? "Camera active (BarcodeDetector) — hold QR in frame..." : "Camera active (jsQR) — hold QR in frame...", false);
+
+        let lastJsQrRun = 0;
+        const loop = async (now = 0) => {
+          if (!camStream) return;
+          if (vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
             try {
-              const codes = await det.detect(vid);
-              if (codes?.[0]?.rawValue) {
-                document.getElementById("qrPayloadInput").value = codes[0].rawValue;
+              let rawVal = null;
+              if (det) {
+                const codes = await det.detect(vid);
+                if (codes?.[0]?.rawValue) rawVal = codes[0].rawValue;
+              }
+              if (!rawVal && hasJsQr && now - lastJsQrRun > 180) {
+                lastJsQrRun = now;
+                rawVal = decodeFrameWithJsQr(vid, vid.videoWidth, vid.videoHeight);
+              }
+              if (rawVal) {
+                document.getElementById("qrPayloadInput").value = rawVal;
                 stopCameraQr();
                 applyManualQrInput();
                 return;
               }
             } catch (_) {}
-            camRafId = requestAnimationFrame(loop);
-          };
+          }
           camRafId = requestAnimationFrame(loop);
-        } else {
-          setQrFeedback("Camera opened, but this browser lacks built-in QR detection (BarcodeDetector). Please paste the QR link below and tap Apply, or use Chrome/Edge on HTTPS.", true);
-        }
+        };
+        camRafId = requestAnimationFrame(loop);
       } catch (e) {
-        setQrFeedback(`Camera error: ${e.message}. You can paste the QR link below and tap Apply.`, true);
+        setQrFeedback(`Camera error: ${e.message}. Paste the QR link below and tap Apply.`, true);
       }
     }
 
@@ -3470,20 +3663,22 @@
     async function scanQrImageFile(ev) {
       const file = ev?.target?.files?.[0];
       if (!file) return;
-      if (!("BarcodeDetector" in window)) {
-        setQrFeedback("This browser does not support QR image detection (BarcodeDetector). Please paste the QR link below and tap Apply, or use Chrome/Edge.", true);
-        ev.target.value = "";
-        return;
-      }
       try {
-        const det = new window.BarcodeDetector({ formats: ["qr_code"] });
         const bmp = await createImageBitmap(file);
-        const codes = await det.detect(bmp);
-        if (codes?.[0]?.rawValue) {
-          document.getElementById("qrPayloadInput").value = codes[0].rawValue;
+        let rawVal = null;
+        if ("BarcodeDetector" in window) {
+          const det = new window.BarcodeDetector({ formats: ["qr_code"] });
+          const codes = await det.detect(bmp);
+          if (codes?.[0]?.rawValue) rawVal = codes[0].rawValue;
+        }
+        if (!rawVal && typeof window.jsQR === "function") {
+          rawVal = decodeFrameWithJsQr(bmp, bmp.width, bmp.height);
+        }
+        if (rawVal) {
+          document.getElementById("qrPayloadInput").value = rawVal;
           applyManualQrInput();
         } else {
-          setQrFeedback("No QR code found in the selected image. Try a clearer photo or paste the link manually.", true);
+          setQrFeedback("No QR code decoded from image. Try a closer/clearer photo or paste the link manually.", true);
         }
       } catch (e) {
         setQrFeedback(`Image scan error: ${e.message}`, true);
@@ -3565,14 +3760,38 @@
 
       const schedEl = document.getElementById("staffWeeklyScheduleList");
       if (schedEl) {
-        schedEl.innerHTML = weeklyShifts
-          .map(
-            (s) =>
-              `<div style="padding:4px 0; border-bottom:1px solid rgba(251,191,36,0.12);">
-                <strong>${s.day}:</strong> ${s.zones.length > 0 ? s.zones.join(", ") : `<span class="small">Off / Unassigned</span>`}
-              </div>`
-          )
-          .join("");
+        const expText = currentUser.standbyExpiresAt
+          ? new Date(currentUser.standbyExpiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "20m cycle";
+        schedEl.innerHTML = `
+          <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:12px;">
+            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+              <thead>
+                <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left;">
+                  <th style="padding:8px;">Day</th>
+                  <th style="padding:8px;">Assigned Zone / Floor</th>
+                  <th style="padding:8px;">Standby Window</th>
+                  <th style="padding:8px;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${weeklyShifts.map((s) => {
+                  const hasZone = s.zones.length > 0;
+                  const zoneText = hasZone ? s.zones.join(", ") : `${currentUser.floor || "FL G"} • Standby Template`;
+                  const badge = hasZone
+                    ? `<span style="color:#4ade80; font-weight:700;">Scheduled</span>`
+                    : `<span style="color:var(--gold-bright); font-weight:700;">Template (${currentUser.status || "STANDBY"})</span>`;
+                  return `
+                    <tr style="border-top:1px solid rgba(251,191,36,0.12);">
+                      <td style="padding:8px; font-weight:700;">${s.day}</td>
+                      <td style="padding:8px;">${zoneText}</td>
+                      <td style="padding:8px;" class="small">20m check-in (${expText})</td>
+                      <td style="padding:8px;">${badge}</td>
+                    </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
       }
 
       document.getElementById("staffProfileReadout").innerHTML = `
@@ -3624,7 +3843,7 @@
       closeBatchAssignModal, applyBatchAssignment, syncAnchorInputsFromState,
       saveAnchorConfig, captureCurrentAnchorGps, evaluateZoneNow, enableAlerts,
       applyManualQrInput, startCameraQr, stopCameraQr, scanQrImageFile,
-      openQrScannerModal, quickReportIncident
+      openQrScannerModal, quickReportIncident, closeQrConfirmLogModal, submitConfirmedQrLog
     });
 
     document.addEventListener("DOMContentLoaded", () => {
