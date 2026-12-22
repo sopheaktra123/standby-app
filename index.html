@@ -1473,7 +1473,7 @@
             <strong>ហេតុការណ៍ • Incident</strong>
             <span class="small">រាយការណ៍បន្ទាន់ • Alert</span>
           </button>
-          <button type="button" class="quick-card-btn" onclick="document.getElementById('staffProfileCard').scrollIntoView({behavior:'smooth'})">
+          <button type="button" class="quick-card-btn" onclick="document.getElementById('staffScheduleCard').scrollIntoView({behavior:'smooth'})">
             <span style="font-size:20px;">📅</span>
             <strong>កាលវិភាគ • Schedule</strong>
             <span class="small">ថ្ងៃធ្វើការ • Working Days</span>
@@ -1485,9 +1485,15 @@
           </button>
         </div>
 
+        <div id="staffScheduleCard" class="bento-card anim-card">
+          <h3 style="margin:0 0 8px; font-size:16px; color:var(--gold-bright);">កាលវិភាគប្រចាំសប្តាហ៍ • My Weekly Schedule (Mon–Sat)</h3>
+          <div id="staffWeeklyScheduleList" class="small" style="font-size:13px; color:#f8fafc; line-height:1.7;"></div>
+        </div>
+
         <div id="staffProfileCard" class="bento-card anim-card">
           <h3 style="margin:0 0 8px; font-size:16px; color:var(--gold-bright);">ប្រវត្តិបុគ្គលិក • Staff Profile (View Only)</h3>
           <div id="staffProfileReadout" class="small" style="font-size:13px; color:#f8fafc; line-height:1.7;"></div>
+          <div id="staffActionStatus" class="small" style="margin-top:8px; font-weight:700; color:#4ade80;"></div>
         </div>
       </div>
 
@@ -3409,27 +3415,49 @@
       } catch (_) { if (fb) fb.textContent = `Scanned payload: ${raw}`; }
     }
 
+    function setQrFeedback(message, isError = false) {
+      const fb = document.getElementById("qrScannerFeedback");
+      if (!fb) return;
+      fb.style.color = isError ? "#f87171" : "#4ade80";
+      fb.textContent = message;
+    }
+
     async function startCameraQr() {
       const vid = document.getElementById("qrCamVideo");
-      const fb = document.getElementById("qrScannerFeedback");
-      if (!navigator.mediaDevices?.getUserMedia || !vid) return;
+      if (!vid) return;
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setQrFeedback("Camera unavailable. Open this page over HTTPS (or localhost) and allow camera permission, or paste the QR link below and tap Apply.", true);
+        return;
+      }
       try {
         stopCameraQr();
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-        vid.srcObject = camStream; vid.classList.remove("hidden"); await vid.play();
+        vid.srcObject = camStream;
+        vid.classList.remove("hidden");
+        await vid.play();
         if ("BarcodeDetector" in window) {
+          setQrFeedback("Camera active — point at a QR code to scan...", false);
           const det = new window.BarcodeDetector({ formats: ["qr_code"] });
           const loop = async () => {
             if (!camStream || vid.readyState < 2) { camRafId = requestAnimationFrame(loop); return; }
             try {
               const codes = await det.detect(vid);
-              if (codes?.[0]?.rawValue) { document.getElementById("qrPayloadInput").value = codes[0].rawValue; stopCameraQr(); applyManualQrInput(); return; }
+              if (codes?.[0]?.rawValue) {
+                document.getElementById("qrPayloadInput").value = codes[0].rawValue;
+                stopCameraQr();
+                applyManualQrInput();
+                return;
+              }
             } catch (_) {}
             camRafId = requestAnimationFrame(loop);
           };
           camRafId = requestAnimationFrame(loop);
-        } else if (fb) fb.textContent = "Camera ready; choose QR image or paste link.";
-      } catch (e) { if (fb) fb.textContent = `Camera error: ${e.message}`; }
+        } else {
+          setQrFeedback("Camera opened, but this browser lacks built-in QR detection (BarcodeDetector). Please paste the QR link below and tap Apply, or use Chrome/Edge on HTTPS.", true);
+        }
+      } catch (e) {
+        setQrFeedback(`Camera error: ${e.message}. You can paste the QR link below and tap Apply.`, true);
+      }
     }
 
     function stopCameraQr() {
@@ -3441,28 +3469,76 @@
 
     async function scanQrImageFile(ev) {
       const file = ev?.target?.files?.[0];
-      if (!file || !("BarcodeDetector" in window)) return;
+      if (!file) return;
+      if (!("BarcodeDetector" in window)) {
+        setQrFeedback("This browser does not support QR image detection (BarcodeDetector). Please paste the QR link below and tap Apply, or use Chrome/Edge.", true);
+        ev.target.value = "";
+        return;
+      }
       try {
         const det = new window.BarcodeDetector({ formats: ["qr_code"] });
         const bmp = await createImageBitmap(file);
         const codes = await det.detect(bmp);
-        if (codes?.[0]?.rawValue) { document.getElementById("qrPayloadInput").value = codes[0].rawValue; applyManualQrInput(); }
-      } finally { ev.target.value = ""; }
+        if (codes?.[0]?.rawValue) {
+          document.getElementById("qrPayloadInput").value = codes[0].rawValue;
+          applyManualQrInput();
+        } else {
+          setQrFeedback("No QR code found in the selected image. Try a clearer photo or paste the link manually.", true);
+        }
+      } catch (e) {
+        setQrFeedback(`Image scan error: ${e.message}`, true);
+      } finally {
+        ev.target.value = "";
+      }
     }
 
     function openQrScannerModal() { document.getElementById("sharedQrScannerCard")?.scrollIntoView({ behavior: "smooth" }); startCameraQr(); }
     function quickReportIncident() {
       if (!currentUser) return;
       const list = getIncidentsList();
-      list.unshift({
-        id: `INC_${Date.now()}`, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      const newInc = {
+        id: `INC_${Date.now()}`,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         title: "ការរាយការណ៍សុវត្ថិភាពបន្ទាន់ • Safety Report",
         desc: `Reported by ${currentUser.fullName} (${currentUser.khName}) on ${currentUser.floor}.`,
-        zone: currentUser.floor, department: currentUser.department || "Operation", reporter: currentUser.fullName, resolved: false
-      });
+        zone: currentUser.floor,
+        department: currentUser.department || "Operation",
+        reporter: currentUser.fullName,
+        resolved: false
+      };
+      list.unshift(newInc);
       setIncidentsList(list);
-      alert("Safety incident submitted");
+      if (typeof pushAppStateToCloud === "function") {
+        pushAppStateToCloud({ incidents: list });
+      }
+      const statusEl = document.getElementById("staffActionStatus");
+      if (statusEl) {
+        statusEl.style.color = "#4ade80";
+        statusEl.textContent = `✓ Incident submitted (${newInc.id}) at ${newInc.time}`;
+      }
       renderIncidents();
+    }
+
+    function getUserWeeklyShifts(user) {
+      if (!user) return [];
+      const assignments = getRosterAssignments();
+      const zones = getZonesList();
+      const shifts = [];
+      DAYS.forEach((day) => {
+        const dayZones = [];
+        zones.forEach((z) => {
+          const key = `${z.id}__${day}`;
+          const entries = Array.isArray(assignments[key]) ? assignments[key] : [];
+          const matched = entries.some(
+            (e) =>
+              normalizeIdValue(e.userId) === normalizeIdValue(user.userId) ||
+              String(e.name || "").trim().toLowerCase() === String(user.fullName || "").trim().toLowerCase()
+          );
+          if (matched) dayZones.push(`${z.khName} (${z.band})`);
+        });
+        shifts.push({ day, zones: dayZones });
+      });
+      return shifts;
     }
 
     function renderStaffPortal() {
@@ -3471,9 +3547,34 @@
       document.getElementById("staffHeroTitle").textContent = `ស្វាគមន៍ • Welcome, ${currentUser.fullName}`;
       document.getElementById("staffHeroSub").textContent = `${currentUser.khName} • ${currentUser.position || "Staff"} • ${currentUser.floor}`;
       document.getElementById("staffTodayDateText").textContent = new Date().toLocaleDateString();
+
+      const weeklyShifts = getUserWeeklyShifts(currentUser);
+      const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const todayIdx = new Date().getDay() - 1;
+      const todayShift = todayIdx >= 0 && todayIdx < 6 ? weeklyShifts[todayIdx] : null;
+
       document.getElementById("staffTodayShiftInfo").innerHTML = `
         <div style="font-weight:700; font-size:14px; color:var(--gold-bright);">Status: ${currentUser.status || "STANDBY"}</div>
-        <div class="small" style="margin-top:4px;">Position: ${currentUser.position || "Staff"} • Floor: ${currentUser.floor}</div>`;
+        <div class="small" style="margin-top:4px;">
+          ${
+            todayShift && todayShift.zones.length > 0
+              ? `Today (${todayShift.day}): ${todayShift.zones.join(", ")}`
+              : `Today (${dayNames[todayIdx] || "Sun"}): No duty slot assigned`
+          }
+        </div>`;
+
+      const schedEl = document.getElementById("staffWeeklyScheduleList");
+      if (schedEl) {
+        schedEl.innerHTML = weeklyShifts
+          .map(
+            (s) =>
+              `<div style="padding:4px 0; border-bottom:1px solid rgba(251,191,36,0.12);">
+                <strong>${s.day}:</strong> ${s.zones.length > 0 ? s.zones.join(", ") : `<span class="small">Off / Unassigned</span>`}
+              </div>`
+          )
+          .join("");
+      }
+
       document.getElementById("staffProfileReadout").innerHTML = `
         <div><strong>Khmer Name:</strong> ${currentUser.khName}</div>
         <div><strong>English Name:</strong> ${currentUser.fullName}</div>
