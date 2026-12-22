@@ -990,7 +990,7 @@
     <div id="loginView" class="login-box">
       <h2 id="loginHeading" style="text-align:center; font-size:20px; margin:0 0 4px; color:var(--gold-bright);">ចូលប្រព័ន្ធ SPSCPV1 • Sign In</h2>
       <div id="loginSubtext" class="small" style="text-align:center; margin-bottom:14px;">
-        សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១ 
+        សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១
       </div>
 
       <label id="lblLoginUser" for="loginUsername">User ID ឬ Staff ID • User ID or Staff ID</label>
@@ -1332,7 +1332,7 @@
                   <option value="Graphic Designer & Marketing">Graphic Designer &amp; Marketing</option>
                   <option value="Campus Duty Coordinator">Campus Duty Coordinator</option>
                   <option value="Floor Standby Guard">Floor Standby Guard • អ្នកយាមជាន់</option>
-                  <option value="Floor Standby Guard">Staff • បុគ្គលិក</option>
+                  <option value="Staff">Staff • បុគ្គលិក</option>
                   <option value="Department Supervisor">Department Supervisor • ប្រធានផ្នែក</option>
                   <option value="System Administrator">System Administrator • អ្នកគ្រប់គ្រងប្រព័ន្ធ</option>
                 </select>
@@ -1536,6 +1536,7 @@
           <option value="Graphic Designer & Marketing">Graphic Designer &amp; Marketing</option>
           <option value="Campus Duty Coordinator">Campus Duty Coordinator</option>
           <option value="Floor Standby Guard">Floor Standby Guard • អ្នកយាមជាន់</option>
+          <option value="Staff">Staff • បុគ្គលិក</option>
           <option value="Department Supervisor">Department Supervisor • ប្រធានផ្នែក</option>
           <option value="System Administrator">System Administrator • អ្នកគ្រប់គ្រងប្រព័ន្ធ</option>
         </select>
@@ -1645,6 +1646,9 @@
     const USERS_COLLECTION = "app_users";
     const STANDBY_COLLECTION = "standby_records";
     const ROSTER_DOC_ID = "weekly_mon_sat";
+    const SYSTEM_CONFIG_DOC_ID = "system_config";
+    const APP_STATE_DOC_ID = "app_state";
+    const ACTIVE_ALERTS_DOC_ID = "active_alerts";
 
     let db = null;
     try {
@@ -1926,6 +1930,8 @@
     let autoSyncTimerId = null;
     let unsubUsers = null;
     let unsubRoster = null;
+    let unsubConfig = null;
+    let unsubAppState = null;
     let lastSnapshotSignature = "";
     let camStream = null;
     let camRafId = null;
@@ -1976,23 +1982,38 @@
     function loadJson(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
     }
-    function saveJson(key, val) {
+    function writeLocalOnly(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+    function saveJson(key, val) {
+      writeLocalOnly(key, val);
       refreshAutoSyncSnapshot(true);
     }
 
     const getFloorsList = () => loadJson(STORAGE_FLOORS_KEY, DEFAULT_FLOORS);
-    const setFloorsList = (v) => saveJson(STORAGE_FLOORS_KEY, v);
+    const setFloorsList = (v) => {
+      saveJson(STORAGE_FLOORS_KEY, v);
+      pushSystemConfigToCloud({ floors: v });
+    };
     const getStaffList = () => loadJson(STORAGE_STAFF_KEY, DEFAULT_STAFF);
     const setStaffList = (v) => saveJson(STORAGE_STAFF_KEY, v);
     const getZonesList = () => loadJson(STORAGE_ZONES_KEY, DEFAULT_ZONES);
-    const setZonesList = (v) => saveJson(STORAGE_ZONES_KEY, v);
+    const setZonesList = (v) => {
+      saveJson(STORAGE_ZONES_KEY, v);
+      pushAppStateToCloud({ zones: v });
+    };
     const getIncidentsList = () => loadJson(STORAGE_INC_KEY, DEFAULT_INCIDENTS);
-    const setIncidentsList = (v) => saveJson(STORAGE_INC_KEY, v);
+    const setIncidentsList = (v) => {
+      saveJson(STORAGE_INC_KEY, v);
+      pushAppStateToCloud({ incidents: v });
+    };
     const getRosterAssignments = () => loadJson(STORAGE_ROSTER_KEY, {});
     const setRosterAssignments = (v) => saveJson(STORAGE_ROSTER_KEY, v);
     const getAnalyticsData = () => loadJson(STORAGE_ANALYTICS_KEY, DEFAULT_ANALYTICS);
-    const setAnalyticsData = (v) => saveJson(STORAGE_ANALYTICS_KEY, v);
+    const setAnalyticsData = (v) => {
+      saveJson(STORAGE_ANALYTICS_KEY, v);
+      pushAppStateToCloud({ analytics: v });
+    };
 
     function mapFirestoreUserDoc(doc) {
       const d = doc.data() || {};
@@ -2004,18 +2025,25 @@
         khName: d.khName || d.kh_name || d.fullName || doc.id,
         department: d.department || d.dept || "Operation",
         role: d.role || "STAFF",
+        floor: d.floor || "FL G",
+        status: d.status || "STANDBY",
         password: String(d.password ?? "").replace(/^'+/, "").trim()
       };
     }
 
     function applyCloudStaffSnapshot(cloudList) {
       const normalized = cloudList.filter((u) => u && u.userId);
-      setStaffList(normalized);
+      writeLocalOnly(STORAGE_STAFF_KEY, normalized);
       if (currentUser) {
-        const stillExists = normalized.find((u) => normalizeIdValue(u.userId) === normalizeIdValue(currentUser.userId));
-        if (!stillExists) {
+        const updatedSelf = normalized.find((u) => normalizeIdValue(u.userId) === normalizeIdValue(currentUser.userId));
+        if (!updatedSelf) {
           logout();
+          return normalized;
         }
+        currentUser = { ...updatedSelf, role: normalizeRole(updatedSelf.role) };
+        document.getElementById("hdrUserName").textContent = `${currentUser.fullName} (${currentUser.department})`;
+        document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : (currentUser.role === "BOSS" ? "SUPERVISOR" : "STAFF");
+        refreshAutoSyncSnapshot(true);
       }
       return normalized;
     }
@@ -2076,7 +2104,7 @@
         const doc = await db.collection(STANDBY_COLLECTION).doc(ROSTER_DOC_ID).get();
         if (doc.exists && doc.data()?.assignments) {
           const cloudRoster = doc.data().assignments;
-          try { localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(cloudRoster)); } catch (_) {}
+          writeLocalOnly(STORAGE_ROSTER_KEY, cloudRoster);
           return cloudRoster;
         }
       } catch (err) {
@@ -2100,10 +2128,90 @@
       }
     }
 
+    async function pushSystemConfigToCloud(partial = {}) {
+      if (!db) return false;
+      try {
+        await db.collection(STANDBY_COLLECTION).doc(SYSTEM_CONFIG_DOC_ID).set({
+          floors: getFloorsList(),
+          radiusMeters: zoneRuntime.radiusMeters,
+          floorAnchors: zoneRuntime.floorAnchors,
+          ...partial,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Firestore system_config save error:", err);
+        return false;
+      }
+    }
+
+    async function pushAppStateToCloud(partial = {}) {
+      if (!db) return false;
+      try {
+        await db.collection(STANDBY_COLLECTION).doc(APP_STATE_DOC_ID).set({
+          zones: getZonesList(),
+          incidents: getIncidentsList(),
+          analytics: getAnalyticsData(),
+          ...partial,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Firestore app_state save error:", err);
+        return false;
+      }
+    }
+
+    function applyCloudConfigDoc(data) {
+      if (!data || typeof data !== "object") return;
+      if (Array.isArray(data.floors) && data.floors.length > 0) {
+        writeLocalOnly(STORAGE_FLOORS_KEY, data.floors);
+      }
+      if (typeof data.radiusMeters === "number" && data.radiusMeters > 0) {
+        zoneRuntime.radiusMeters = data.radiusMeters;
+      }
+      if (data.floorAnchors && typeof data.floorAnchors === "object") {
+        zoneRuntime.floorAnchors = data.floorAnchors;
+      }
+      writeLocalOnly(STORAGE_ZONE_KEY, {
+        radiusMeters: zoneRuntime.radiusMeters,
+        floorAnchors: zoneRuntime.floorAnchors
+      });
+    }
+
+    function applyCloudAppStateDoc(data) {
+      if (!data || typeof data !== "object") return;
+      if (Array.isArray(data.zones) && data.zones.length > 0) {
+        writeLocalOnly(STORAGE_ZONES_KEY, data.zones);
+      }
+      if (Array.isArray(data.incidents)) {
+        writeLocalOnly(STORAGE_INC_KEY, data.incidents);
+      }
+      if (data.analytics && typeof data.analytics === "object") {
+        writeLocalOnly(STORAGE_ANALYTICS_KEY, data.analytics);
+      }
+    }
+
+    async function syncStandbyDocsFromCloud() {
+      if (!db) return;
+      try {
+        const [cfgSnap, stateSnap] = await Promise.all([
+          db.collection(STANDBY_COLLECTION).doc(SYSTEM_CONFIG_DOC_ID).get(),
+          db.collection(STANDBY_COLLECTION).doc(APP_STATE_DOC_ID).get()
+        ]);
+        if (cfgSnap.exists) applyCloudConfigDoc(cfgSnap.data());
+        if (stateSnap.exists) applyCloudAppStateDoc(stateSnap.data());
+      } catch (err) {
+        console.error("Firestore standby_records sync error:", err);
+      }
+    }
+
     function attachRealtimeListeners() {
       if (!db) return;
       if (unsubUsers) { unsubUsers(); unsubUsers = null; }
       if (unsubRoster) { unsubRoster(); unsubRoster = null; }
+      if (unsubConfig) { unsubConfig(); unsubConfig = null; }
+      if (unsubAppState) { unsubAppState(); unsubAppState = null; }
 
       unsubUsers = db.collection(USERS_COLLECTION).onSnapshot(
         (snap) => {
@@ -2118,11 +2226,31 @@
       unsubRoster = db.collection(STANDBY_COLLECTION).doc(ROSTER_DOC_ID).onSnapshot(
         (doc) => {
           if (doc.exists && doc.data()?.assignments) {
-            try { localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(doc.data().assignments)); } catch (_) {}
+            writeLocalOnly(STORAGE_ROSTER_KEY, doc.data().assignments);
             refreshAutoSyncSnapshot(true);
           }
         },
-        (err) => console.error("Realtime standby_records listener error:", err)
+        (err) => console.error("Realtime standby_records roster listener error:", err)
+      );
+
+      unsubConfig = db.collection(STANDBY_COLLECTION).doc(SYSTEM_CONFIG_DOC_ID).onSnapshot(
+        (doc) => {
+          if (doc.exists) {
+            applyCloudConfigDoc(doc.data());
+            refreshAutoSyncSnapshot(true);
+          }
+        },
+        (err) => console.error("Realtime system_config listener error:", err)
+      );
+
+      unsubAppState = db.collection(STANDBY_COLLECTION).doc(APP_STATE_DOC_ID).onSnapshot(
+        (doc) => {
+          if (doc.exists) {
+            applyCloudAppStateDoc(doc.data());
+            refreshAutoSyncSnapshot(true);
+          }
+        },
+        (err) => console.error("Realtime app_state listener error:", err)
       );
     }
 
@@ -2153,7 +2281,7 @@
       lastSnapshotSignature = computeStateSignature();
       attachRealtimeListeners();
       autoSyncTimerId = setInterval(() => {
-        Promise.all([syncStaffFromCloud(), syncRosterFromCloud()]).then(() => refreshAutoSyncSnapshot(false));
+        Promise.all([syncStaffFromCloud(), syncRosterFromCloud(), syncStandbyDocsFromCloud()]).then(() => refreshAutoSyncSnapshot(false));
       }, AUTO_SYNC_INTERVAL_MS);
     }
 
@@ -2308,9 +2436,10 @@
       }
 
       floors.push({ code, name });
-      setFloorsList(floors);
       zoneRuntime.floorAnchors[code] = [{ lat: null, lng: null }, { lat: null, lng: null }];
-      saveJson(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+      writeLocalOnly(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+      setFloorsList(floors);
+      pushSystemConfigToCloud({ floors, radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
 
       ev.target.reset();
       if (msg) { msg.style.color = "#4ade80"; msg.textContent = `បានបន្ថែមជាន់ ${code} (${name}) និងធ្វើបច្ចុប្បន្នភាពគ្រប់ទំព័រ!`; }
@@ -2327,16 +2456,18 @@
       const remaining = floors.filter((f) => f.code !== code);
       const fallbackCode = remaining[0].code;
 
-      setFloorsList(remaining);
-
       const updatedZones = getZonesList().map((z) => (z.band === code ? { ...z, band: fallbackCode, scope: `${fallbackCode} • Updated` } : z));
-      setZonesList(updatedZones);
+      writeLocalOnly(STORAGE_ZONES_KEY, updatedZones);
 
       const updatedStaff = getStaffList().map((s) => (s.floor === code ? { ...s, floor: fallbackCode } : s));
-      setStaffList(updatedStaff);
+      writeLocalOnly(STORAGE_STAFF_KEY, updatedStaff);
+      updatedStaff.forEach((s) => pushStaffToCloud(s));
 
       delete zoneRuntime.floorAnchors[code];
-      saveJson(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+      writeLocalOnly(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+      setFloorsList(remaining);
+      pushSystemConfigToCloud({ floors: remaining, floorAnchors: zoneRuntime.floorAnchors });
+      pushAppStateToCloud({ zones: updatedZones });
 
       renderAllViews();
     }
@@ -2366,7 +2497,7 @@
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "km";
       document.documentElement.lang = currentLang;
-      saveJson(STORAGE_LANG_KEY, currentLang);
+      writeLocalOnly(STORAGE_LANG_KEY, currentLang);
       document.getElementById("btnLangKm")?.classList.toggle("active", currentLang === "km");
       document.getElementById("btnLangEn")?.classList.toggle("active", currentLang === "en");
       renderAllViews();
@@ -2471,7 +2602,7 @@
       }
 
       currentUser = { ...found, role: normalizeRole(found.role) };
-      await syncRosterFromCloud();
+      await Promise.all([syncRosterFromCloud(), syncStandbyDocsFromCloud()]);
       document.getElementById("loginView")?.classList.add("hidden");
       document.getElementById("appView")?.classList.remove("hidden");
       document.getElementById("loggedUserBar")?.classList.remove("hidden");
@@ -2493,6 +2624,8 @@
       if (autoSyncTimerId) { clearInterval(autoSyncTimerId); autoSyncTimerId = null; }
       if (unsubUsers) { unsubUsers(); unsubUsers = null; }
       if (unsubRoster) { unsubRoster(); unsubRoster = null; }
+      if (unsubConfig) { unsubConfig(); unsubConfig = null; }
+      if (unsubAppState) { unsubAppState(); unsubAppState = null; }
       currentUser = null;
       document.getElementById("loggedUserBar")?.classList.add("hidden");
       document.getElementById("topNavLinks")?.classList.add("hidden");
@@ -2850,7 +2983,7 @@
       document.getElementById("editStaffModal")?.classList.add("hidden");
     }
 
-    function saveEditedStaff(ev) {
+    async function saveEditedStaff(ev) {
       ev.preventDefault();
       const origId = document.getElementById("editOriginalUserId").value;
       const list = getStaffList();
@@ -2875,7 +3008,10 @@
       };
       list[idx] = updated;
       setStaffList(list);
-      pushStaffToCloud(updated);
+      await pushStaffToCloud(updated);
+      if (origId !== userId) {
+        await deleteStaffFromCloud(origId);
+      }
 
       const roster = getRosterAssignments();
       Object.keys(roster).forEach((k) => {
@@ -2884,7 +3020,7 @@
         }
       });
       setRosterAssignments(roster);
-      pushRosterToCloud(roster);
+      await pushRosterToCloud(roster);
 
       if (currentUser && currentUser.userId === origId) {
         currentUser = { ...updated };
@@ -3179,6 +3315,7 @@
       if (!zoneRuntime.floorAnchors[floor]) zoneRuntime.floorAnchors[floor] = [{ lat: null, lng: null }, { lat: null, lng: null }];
       if (Number.isFinite(latVal) && Number.isFinite(lngVal) && latVal !== 0 && lngVal !== 0) zoneRuntime.floorAnchors[floor][slot] = { lat: latVal, lng: lngVal };
       saveJson(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+      pushSystemConfigToCloud({ radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
       syncAnchorInputsFromState();
       renderZoneQrGrid();
       renderCampusMap();
@@ -3215,13 +3352,25 @@
           pts.forEach((p) => { const d = haversineMeters(p.lat, p.lng, pos.coords.latitude, pos.coords.longitude); if (d < minDist) minDist = d; });
           zoneRuntime.lastDistanceMeters = minDist;
           const banner = document.getElementById("liveAlertBanner");
-          if (minDist > zoneRuntime.radiusMeters) {
-            zoneRuntime.lastStatus = "LEFT_ZONE";
+          const nextStatus = minDist > zoneRuntime.radiusMeters ? "LEFT_ZONE" : "STANDBY";
+          const statusChanged = zoneRuntime.lastStatus !== nextStatus;
+          zoneRuntime.lastStatus = nextStatus;
+
+          if (nextStatus === "LEFT_ZONE") {
             if (banner) { banner.classList.remove("hidden"); banner.textContent = `⚠ LEFT_ZONE (${floor}): Distance ${minDist.toFixed(1)}m exceeds ${zoneRuntime.radiusMeters}m catch radius!`; }
           } else {
-            zoneRuntime.lastStatus = "STANDBY";
             if (banner) banner.classList.add("hidden");
           }
+
+          if (statusChanged && currentUser && currentUser.status !== nextStatus) {
+            const list = getStaffList().map((s) => (
+              normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId) ? { ...s, status: nextStatus } : s
+            ));
+            setStaffList(list);
+            const updatedMe = list.find((s) => normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId));
+            if (updatedMe) pushStaffToCloud(updatedMe);
+          }
+
           document.getElementById("anchorStatusText").textContent = `${floor} • Dist: ${minDist.toFixed(1)}m / Catch: ${zoneRuntime.radiusMeters}m • Status: ${zoneRuntime.lastStatus}`;
         },
         () => {}, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -3386,6 +3535,7 @@
       setLanguage(loadJson(STORAGE_LANG_KEY, "km"));
       syncStaffFromCloud();
       syncRosterFromCloud();
+      syncStandbyDocsFromCloud();
     });
   })();
   </script>
