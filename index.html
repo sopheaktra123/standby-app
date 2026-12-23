@@ -1640,6 +1640,7 @@
               <button type="button" class="btn-primary-grad" style="margin:0;" onclick="prepareConfirmStaffRequest()">ពិនិត្យ &amp; បញ្ជាក់មុនផ្ញើ • Review &amp; Confirm</button>
             </div>
             <div id="staffActionStatus" class="small" style="margin-top:10px; font-weight:700; color:#4ade80;"></div>
+            <div id="staffSubmittedRequestsBox" style="margin-top:14px;"></div>
           </div>
         </div>
 
@@ -3990,7 +3991,15 @@
       setQrFeedback(`Alerts active (${count} open items).`, false);
     }
 
-    function validateStaffQrScan(parsed, now = new Date(), windowMinutes = 20, graceMinutes = 5) {
+    function parseHhMmToMins(hhmm) {
+      const m = String(hhmm || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      const h = Number(m[1]), min = Number(m[2]);
+      if (!Number.isFinite(h) || !Number.isFinite(min) || h < 0 || h > 23 || min < 0 || min > 59) return null;
+      return h * 60 + min;
+    }
+
+    function validateStaffQrScan(parsed, now = new Date(), windowMinutes = 20, graceMinutes = 15) {
       if (!currentUser || !isStaff()) {
         return { ok: true, reason: "NON_STAFF", alertMessage: "" };
       }
@@ -3999,50 +4008,59 @@
       const assignments = getRosterAssignments();
       const zones = getZonesList();
 
-      const assignedZones = dayName
-        ? zones.filter((z) => {
+      const matchedAssignments = dayName
+        ? zones.flatMap((z) => {
             const entries = Array.isArray(assignments[`${z.id}__${dayName}`])
               ? assignments[`${z.id}__${dayName}`]
               : [];
-            return entries.some(
-              (e) =>
+            return entries
+              .filter((e) =>
                 normalizeIdValue(e.userId) === normalizeIdValue(currentUser.userId) ||
                 String(e.name || "").trim().toLowerCase() === String(currentUser.fullName || "").trim().toLowerCase()
-            );
+              )
+              .map((entry) => ({ zone: z, entry }));
           })
         : [];
 
-      const matchedZone = assignedZones.find((z) => {
+      const assignedZones = matchedAssignments.map((item) => item.zone);
+      const matchedPairs = matchedAssignments.filter(({ zone: z }) => {
         const byId = parsed.zoneId && z.id.toLowerCase() === parsed.zoneId.toLowerCase();
         const byFloor = !parsed.zoneId && parsed.floor && String(z.band || "").toUpperCase() === String(parsed.floor).toUpperCase();
         return byId || byFloor;
       });
+      const matchedZone = matchedPairs[0]?.zone || null;
+      const matchedEntry = matchedPairs[0]?.entry || matchedAssignments[0]?.entry || null;
 
       const expectedLabels = assignedZones.map((z) => `${z.enName || z.khName} (${z.band})`).join(", ");
       const currentMins = now.getHours() * 60 + now.getMinutes();
 
-      const shiftStartRaw = currentUser.shiftStart || currentUser.dutyStart || "";
-      const shiftEndRaw = currentUser.shiftEnd || currentUser.dutyEnd || "";
+      const shiftStartRaw = matchedEntry?.startTime || currentUser.shiftStart || currentUser.dutyStart || "";
+      const shiftEndRaw = matchedEntry?.endTime || currentUser.shiftEnd || currentUser.dutyEnd || "";
       let isRightTime = true;
       let timeWindowText = "";
 
       if (shiftStartRaw && shiftEndRaw) {
-        const [sh, sm] = String(shiftStartRaw).split(":").map(Number);
-        const [eh, em] = String(shiftEndRaw).split(":").map(Number);
-        if (Number.isFinite(sh) && Number.isFinite(sm) && Number.isFinite(eh) && Number.isFinite(em)) {
-          const startMins = sh * 60 + sm - graceMinutes;
-          const endMins = eh * 60 + em + graceMinutes;
+        const startBase = parseHhMmToMins(shiftStartRaw);
+        const endBase = parseHhMmToMins(shiftEndRaw);
+        if (startBase !== null && endBase !== null) {
+          const startMins = startBase - graceMinutes;
+          const endMins = endBase + graceMinutes;
           isRightTime = currentMins >= startMins && currentMins <= endMins;
-          timeWindowText = `${shiftStartRaw} - ${shiftEndRaw}`;
+          timeWindowText = `${shiftStartRaw}–${shiftEndRaw}`;
         }
       } else if (currentUser.standbyExpiresAt) {
-        const expMs = new Date(currentUser.standbyExpiresAt).getTime();
+        const expDate = new Date(currentUser.standbyExpiresAt);
+        const expMs = expDate.getTime();
         if (Number.isFinite(expMs)) {
-          const startMs = expMs - windowMinutes * 60 * 1000 - graceMinutes * 60 * 1000;
-          const endMs = expMs + graceMinutes * 60 * 1000;
-          const nowMs = now.getTime();
-          isRightTime = nowMs >= startMs && nowMs <= endMs;
-          timeWindowText = new Date(expMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          // If standbyExpiresAt was an old/stale timestamp from a prior day or expired long ago, only enforce if within 24h
+          const diffHours = Math.abs(now.getTime() - expMs) / (1000 * 60 * 60);
+          if (diffHours <= 24) {
+            const startMs = expMs - windowMinutes * 60 * 1000 - graceMinutes * 60 * 1000;
+            const endMs = expMs + graceMinutes * 60 * 1000;
+            const nowMs = now.getTime();
+            isRightTime = nowMs >= startMs && nowMs <= endMs;
+            timeWindowText = expDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          }
         }
       }
 
@@ -4595,6 +4613,26 @@
         <div><strong>Position:</strong> ${currentUser.position || "Staff"}</div>
         <div><strong>User ID:</strong> @${currentUser.userId} | <strong>Staff ID:</strong> ${currentUser.staffId}</div>
         <div><strong>Department:</strong> ${currentUser.department} | <strong>Floor:</strong> ${currentUser.floor}</div>`;
+
+      const reqBox = document.getElementById("staffSubmittedRequestsBox");
+      if (reqBox) {
+        const myItems = getIncidentsList().filter(
+          (i) => String(i.reporter || "").toLowerCase() === String(currentUser.fullName || "").toLowerCase()
+        );
+        reqBox.innerHTML = myItems.length
+          ? `<div class="small" style="font-weight:700; color:var(--gold-bright); margin-bottom:6px;">Your Submitted Reports &amp; Swap Requests (${myItems.length})</div>` +
+            myItems.slice(0, 6).map((it) => `
+              <div style="background:rgba(7,16,36,0.75); border:1px solid var(--gold-border); border-radius:12px; padding:9px 11px; margin-bottom:6px; font-size:12px;">
+                <div style="display:flex; justify-content:space-between; gap:6px; font-weight:700; color:var(--gold-bright);">
+                  <span>${it.title}</span>
+                  <span style="color:${it.resolved ? "#4ade80" : "#fbbf24"};">${it.resolved ? "Resolved" : "Open"}</span>
+                </div>
+                <div style="color:#e2e8f0; margin-top:3px;">${it.desc}</div>
+                <div class="small" style="margin-top:2px;">📍 ${it.zone || currentUser.floor} • ${it.time}</div>
+              </div>
+            `).join("")
+          : "";
+      }
     }
 
     function updateTopStats() {
