@@ -1906,6 +1906,7 @@
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn-primary-grad" style="margin:0; padding:7px 12px; font-size:12px;" onclick="openBatchAssignModal()">⚡ Batch Assign</button>
+                <button type="button" class="btn-gold-outline" style="margin:0; padding:7px 12px; font-size:12px;" onclick="copyCurrentWeekToNextWeek()">📋 Copy Week → Next</button>
                 <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(-1)">◀</button>
                 <span id="weekRangeLabel" class="btn-gold-outline">សប្តាហ៍ 19/10 - 24/10</span>
                 <button type="button" class="btn-outline-pill" onclick="shiftWeekOffset(1)">▶</button>
@@ -3416,7 +3417,9 @@
       const all = getIncidentsList();
       const scoped = isAdmin()
         ? all
-        : all.filter((i) => !i.department || i.department === currentUser?.department);
+        : isStaff()
+          ? all.filter((i) => isAlertForCurrentStaff(i))
+          : all.filter((i) => !i.department || i.department === currentUser?.department);
       const openItems = scoped.filter((i) => !i.resolved);
       if (openItems.length > 0) {
         const latest = openItems[0];
@@ -3440,7 +3443,7 @@
       }
       if (Array.isArray(data.incidents)) {
         writeLocalOnly(STORAGE_INC_KEY, data.incidents);
-        const newlyOpened = data.incidents.find((i) => !i.resolved && !prevOpenIds.has(i.id));
+        const newlyOpened = data.incidents.find((i) => !i.resolved && !prevOpenIds.has(i.id) && isAlertForCurrentStaff(i));
         if (newlyOpened) {
           triggerDashboardAlert(
             `🔔 New Staff Request / Alert: ${newlyOpened.title} — ${newlyOpened.desc} (${newlyOpened.reporter || "Staff"})`,
@@ -3998,6 +4001,7 @@
       const totalStaff = Math.max(staff.length, 1);
 
       const unconfirmedNoScanStaff = staff.filter((s) => {
+        if (!isStaffAssignedToday(s, now)) return false;
         if (s.status === "LEFT_ZONE" || !s.lastScanAt) return true;
         if (s.standbyExpiresAt) {
           const expMs = new Date(s.standbyExpiresAt).getTime();
@@ -4485,6 +4489,52 @@
     }
 
     function shiftWeekOffset(delta) { weekOffset += delta; renderWeeklyRoster(); }
+
+    function getWeekStartKey(offset = 0) {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon + offset * 7);
+      return `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, "0")}-${String(mon.getDate()).padStart(2, "0")}`;
+    }
+
+    async function copyCurrentWeekToNextWeek() {
+      if (!isAdmin() && !isBoss()) return;
+      const roster = getRosterAssignments();
+      const sourceEntries = Object.entries(roster).filter(([key, list]) => !key.startsWith("__week_snapshot_") && Array.isArray(list) && list.length > 0);
+      if (sourceEntries.length === 0) {
+        showAlertToast("⚠ No assignments in the current roster to copy.", "info");
+        return;
+      }
+
+      const nextWeekKey = getWeekStartKey(weekOffset + 1);
+      const confirmed = confirm(`Copy all current duty assignments to the next week (${nextWeekKey})?`);
+      if (!confirmed) return;
+
+      const updatedRoster = { ...roster };
+      const snapshot = sourceEntries.reduce((acc, [k, list]) => {
+        const scopedList = isAdmin()
+          ? list
+          : list.filter((entry) => {
+              const norm = normalizeRosterEntry(entry);
+              const st = getStaffList().find((s) => normalizeIdValue(s.userId) === norm?.userId);
+              return canManageTargetStaff(st);
+            });
+        if (scopedList.length > 0) acc[k] = scopedList;
+        return acc;
+      }, {});
+
+      updatedRoster[`__week_snapshot_${nextWeekKey}`] = snapshot;
+      Object.entries(snapshot).forEach(([k, list]) => {
+        updatedRoster[k] = list;
+      });
+
+      setRosterAssignments(updatedRoster);
+      await pushRosterToCloud(updatedRoster);
+      weekOffset += 1;
+      renderWeeklyRoster();
+      showAlertToast(`✓ Copied duty roster to week starting ${nextWeekKey}!`, "info");
+    }
 
     function formatDutyWindow(entry) {
       if (!entry || typeof entry === "string") return "07:00–11:00";
@@ -5260,6 +5310,37 @@
       };
     }
 
+    function isStaffAssignedToday(staffMember, now = new Date()) {
+      if (!staffMember) return false;
+      if (staffMember.assignedZoneId) return true;
+      const roster = getRosterAssignments();
+      const dayCode = DAYS[now.getDay() === 0 ? 0 : Math.min(now.getDay() - 1, 5)] || "Mon";
+      const uid = normalizeIdValue(staffMember.userId || "");
+      for (const [key, list] of Object.entries(roster)) {
+        if (!key.endsWith(`__${dayCode}`)) continue;
+        const found = (list || [])
+          .map((item) => normalizeRosterEntry(item))
+          .find((item) => item && item.userId === uid);
+        if (found) return true;
+      }
+      return false;
+    }
+
+    function isAlertForCurrentStaff(inc) {
+      if (!inc || !currentUser) return false;
+      if (!isStaff()) return true;
+      const myName = String(currentUser.fullName || "").trim().toLowerCase();
+      const myId = normalizeIdValue(currentUser.userId || "");
+      const reporter = String(inc.reporter || "").trim().toLowerCase();
+      const incId = String(inc.id || "").toLowerCase();
+      const desc = String(inc.desc || "").toLowerCase();
+      return (
+        (myName && reporter === myName) ||
+        (myId && incId.includes(`_${myId}_`)) ||
+        (myName && desc.includes(myName))
+      );
+    }
+
     async function recordLeftZoneIncident(staffMember, anchorInfo, distMeters) {
       const incidents = getIncidentsList();
       const incId = `INC_ZONE_${normalizeIdValue(staffMember.userId)}_${anchorInfo.zone?.id || anchorInfo.floorCode}`;
@@ -5283,7 +5364,13 @@
       }
       setIncidentsList(incidents);
       await pushAppStateToCloud({ incidents });
-      triggerDashboardAlert(`🚨 ${desc}`, incId, "alert");
+      const shouldNotifyHere =
+        isAdmin() ||
+        (isBoss() && currentUser?.department === staffMember.department) ||
+        (isStaff() && normalizeIdValue(currentUser?.userId) === normalizeIdValue(staffMember.userId));
+      if (shouldNotifyHere) {
+        triggerDashboardAlert(`🚨 ${desc}`, incId, "alert");
+      }
     }
 
     function evaluateZoneNow(silent = false) {
@@ -5297,6 +5384,9 @@
         let lastStatusFound = "STANDBY";
 
         const nextStaff = allStaff.map((s) => {
+          if (!isStaffAssignedToday(s)) {
+            return s;
+          }
           const anchorInfo = getAnchorForStaffMember(s, zones);
           if (typeof anchorInfo.lat !== "number" || typeof anchorInfo.lng !== "number") {
             return s;
@@ -5429,7 +5519,7 @@
       if ("Notification" in window && Notification.permission === "default") {
         Notification.requestPermission().catch(() => {});
       }
-      const all = getIncidentsList().filter((i) => !i.resolved && (isAdmin() || !i.department || i.department === currentUser?.department));
+      const all = getIncidentsList().filter((i) => !i.resolved && (isAdmin() ? true : isStaff() ? isAlertForCurrentStaff(i) : (!i.department || i.department === currentUser?.department)));
       if (all.length > 0) {
         showAlertToast(`🔔 ${all.length} Active Alert(s): ${all[0].title} — ${all[0].desc}`, "alert");
       } else {
@@ -6459,7 +6549,7 @@
       setChartRange, setChartMode, clearAnalyticsData, restoreSampleAnalytics,
       renderOverview, renderScanLoginFeed, openMetricDetailModal, closeMetricDetailModal,
       renderCampusMap, focusAnchorForZone, handleCreateZone, deleteZone,
-      shiftWeekOffset, renderWeeklyRoster, handleDropOnRosterCell, handleDropToDelete, unassignStaffFromSlot,
+      shiftWeekOffset, copyCurrentWeekToNextWeek, renderWeeklyRoster, handleDropOnRosterCell, handleDropToDelete, unassignStaffFromSlot,
       openBatchAssignModal, closeBatchAssignModal, applyBatchAssignment,
       openAssignTimeModal, closeAssignTimeModal, confirmAssignTimeModal, setModalTimePreset,
       setIncidentFilter, resolveIncident, clearResolvedIncidents,
