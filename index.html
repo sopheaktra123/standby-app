@@ -645,6 +645,47 @@
       align-items: start;
     }
     .split-two-col > * { min-width: 0; }
+    .split-two-col.single-col-view { grid-template-columns: 1fr; }
+    .supervisor-notice-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(19, 37, 75, 0.72));
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .supervisor-badge-pill {
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .zones-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-border);
+    }
+    .zones-count-pill.has-zones {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.42);
+    }
 
     .roster-toolbar {
       display: flex;
@@ -718,6 +759,22 @@
       gap: 4px;
     }
     .assigned-chip.noshow-chip { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+    .assigned-time-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(5, 11, 24, 0.55);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: #fde68a;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      margin: 2px 0 0;
+      cursor: pointer;
+    }
+    .assigned-time-btn:hover { background: rgba(251, 191, 36, 0.22); border-color: var(--gold-bright); }
+    .time-preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 
     .dragger-card {
       background: rgba(17, 35, 74, 0.9);
@@ -838,6 +895,34 @@
       margin-bottom: 16px;
       box-shadow: 0 14px 32px rgba(2, 6, 23, 0.55);
     }
+    .staff-subnav-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(10, 22, 48, 0.9);
+      border: 1px solid var(--gold-border);
+    }
+    .staff-subnav-btn {
+      flex: 1 1 110px;
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .staff-subnav-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
+      color: #060e20;
+      border-color: var(--gold-bright);
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.25);
+    }
+    .staff-subpage { display: block; }
     .quick-4-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1163,15 +1248,26 @@
         </div>
 
         <div id="page-zones" class="single-page-panel hidden">
+          <div id="supervisorZonesBanner" class="supervisor-notice-bar hidden anim-card">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="supervisor-badge-pill">SUPERVISOR VIEW</span>
+              <span id="supervisorZonesSummary" style="color:#f8fafc; font-weight:600;"></span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-gold-outline" onclick="openPage('roster')">📅 Duty Roster (Mon–Sat)</button>
+              <button type="button" class="btn-outline-pill" onclick="openPage('map')">🗺 Campus Map</button>
+            </div>
+          </div>
+
           <div class="bento-card anim-card">
-            <h2 style="margin:0 0 10px; font-size:17px; color:var(--gold-bright);">
+            <h2 id="floorManagerHeading" style="margin:0 0 6px; font-size:17px; color:var(--gold-bright);">
               🏗️ គ្រប់គ្រងជាន់អគារ (បន្ថែមជាន់ផ្ទាល់ខ្លួន / លុបជាន់) • Floor Manager
             </h2>
-            <div class="small" style="margin-bottom:12px;">
+            <div id="floorManagerSubtext" class="small" style="margin-bottom:12px;">
               ADMIN អាចបន្ថែមជាន់ថ្មី ឬជាន់ផ្ទាល់ខ្លួន (Custom Floor) និងលុបជាន់ — នៅពេលបន្ថែម កែ ឬលុប ប្រព័ន្ធនឹងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិនៅគ្រប់ទំព័រទាំងអស់។
             </div>
 
-            <div class="split-two-col">
+            <div id="floorsSplitGrid" class="split-two-col">
               <form id="addFloorForm" onsubmit="handleAddCustomFloor(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
                 <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បន្ថែមជាន់ / ជាន់ផ្ទាល់ខ្លួន • Add / Custom Floor</div>
                 <label for="newFloorCode">កូដជាន់ខ្លី • Short Code (ឧ. FL 4, ROOF, B1) *</label>
@@ -1205,7 +1301,7 @@
               <svg class="ico ico-lg"><use href="#i-map"></use></svg>
               <span>គ្រប់គ្រងតំបន់យាម • Duty Zones Manager</span>
             </h2>
-            <div class="split-two-col">
+            <div id="zonesSplitGrid" class="split-two-col">
               <form id="createZoneForm" onsubmit="handleCreateZone(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
                 <div style="font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:6px;">+ បង្កើតតំបន់ថ្មី • Create Zone</div>
                 <label for="znKhmerName">ឈ្មោះតំបន់ខ្មែរ • Khmer Zone Name *</label>
@@ -1447,55 +1543,114 @@
         </div>
       </div>
 
-      <div id="staffWorkspace" class="hidden" style="max-width:620px; margin:0 auto;">
-        <div class="staff-hero anim-card">
-          <div id="staffHeroDeptBadge" style="display:inline-block; background:rgba(251,191,36,0.2); border:1px solid var(--gold-bright); color:var(--gold-bright); border-radius:999px; padding:3px 12px; font-size:12px; font-weight:700; margin-bottom:8px;">
-            ផ្នែក • Operation
+      <div id="staffWorkspace" class="hidden" style="max-width:640px; margin:0 auto;">
+        <div class="staff-subnav-bar anim-card" role="navigation" aria-label="Staff Pages">
+          <button type="button" id="snavHome" class="staff-subnav-btn active" onclick="openStaffPage('home')">🏠 ទំព័រដើម • Home</button>
+          <button type="button" id="snavQr" class="staff-subnav-btn" onclick="openStaffPage('qr')">📷 ស្កេន QR • Scan QR</button>
+          <button type="button" id="snavSchedule" class="staff-subnav-btn" onclick="openStaffPage('schedule')">📅 កាលវិភាគ • Schedule</button>
+          <button type="button" id="snavRequest" class="staff-subnav-btn" onclick="openStaffPage('request')">📝 ហេតុការណ៍ &amp; ប្តូរវេន</button>
+          <button type="button" id="snavProfile" class="staff-subnav-btn" onclick="openStaffPage('profile')">👤 ប្រវត្តិ • Profile</button>
+        </div>
+
+        <div id="staff-page-home" class="staff-subpage">
+          <div class="staff-hero anim-card">
+            <div id="staffHeroDeptBadge" style="display:inline-block; background:rgba(251,191,36,0.2); border:1px solid var(--gold-bright); color:var(--gold-bright); border-radius:999px; padding:3px 12px; font-size:12px; font-weight:700; margin-bottom:8px;">
+              ផ្នែក • Operation
+            </div>
+            <div id="staffHeroTitle" style="font-size:22px; font-weight:700; color:var(--gold-bright);">ស្វាគមន៍ • Welcome</div>
+            <div id="staffHeroSub" style="font-size:13px; color:#e2e8f0; margin-top:3px;"></div>
           </div>
-          <div id="staffHeroTitle" style="font-size:22px; font-weight:700; color:var(--gold-bright);">ស្វាគមន៍ • Welcome</div>
-          <div id="staffHeroSub" style="font-size:13px; color:#e2e8f0; margin-top:3px;"></div>
-        </div>
 
-        <div class="bento-card anim-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:10px;">
-            <span>កាលវិភាគប្រចាំថ្ងៃ • Today's Duty</span>
-            <span id="staffTodayDateText" class="small"></span>
+          <div class="bento-card anim-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:14px; color:var(--gold-bright); margin-bottom:10px;">
+              <span>កាលវិភាគប្រចាំថ្ងៃ • Today's Duty</span>
+              <span id="staffTodayDateText" class="small"></span>
+            </div>
+            <div id="staffTodayShiftInfo" style="background:rgba(7,16,36,0.75); border:1px dashed var(--gold-border); border-radius:14px; padding:14px; text-align:center;"></div>
           </div>
-          <div id="staffTodayShiftInfo" style="background:rgba(7,16,36,0.75); border:1px dashed var(--gold-border); border-radius:14px; padding:14px; text-align:center;"></div>
+
+          <div class="quick-4-grid anim-card">
+            <button type="button" class="quick-card-btn" onclick="openStaffPage('qr')">
+              <span style="font-size:20px;">📷</span>
+              <strong>ស្កេន QR • Scan QR</strong>
+              <span class="small">កត់ត្រាវត្តមាន • Check-In</span>
+            </button>
+            <button type="button" class="quick-card-btn" onclick="openStaffPage('request', 'INCIDENT')">
+              <span style="font-size:20px;">🚩</span>
+              <strong>ហេតុការណ៍ • Incident</strong>
+              <span class="small">សរសេរមតិ &amp; បញ្ជាក់</span>
+            </button>
+            <button type="button" class="quick-card-btn" onclick="openStaffPage('schedule')">
+              <span style="font-size:20px;">📅</span>
+              <strong>កាលវិភាគ • Schedule</strong>
+              <span class="small">ថ្ងៃធ្វើការ • Working Days</span>
+            </button>
+            <button type="button" class="quick-card-btn" onclick="openStaffPage('request', 'SWAP')">
+              <span style="font-size:20px;">🔄</span>
+              <strong>ប្តូរវេន • Shift Swap</strong>
+              <span class="small">សរសេរមតិ &amp; បញ្ជាក់</span>
+            </button>
+          </div>
+
+          <div id="staffHomeActionFeedback" class="small" style="margin-top:8px; font-weight:700; color:#4ade80;"></div>
         </div>
 
-        <div class="quick-4-grid anim-card">
-          <button type="button" class="quick-card-btn" onclick="openQrScannerModal()">
-            <span style="font-size:20px;">📷</span>
-            <strong>ស្កេន QR • Scan QR</strong>
-            <span class="small">កត់ត្រាវត្តមាន • Check-In</span>
-          </button>
-          <button type="button" class="quick-card-btn" onclick="quickReportIncident()">
-            <span style="font-size:20px;">🚩</span>
-            <strong>ហេតុការណ៍ • Incident</strong>
-            <span class="small">រាយការណ៍បន្ទាន់ • Alert</span>
-          </button>
-          <button type="button" class="quick-card-btn" onclick="document.getElementById('staffScheduleCard').scrollIntoView({behavior:'smooth'})">
-            <span style="font-size:20px;">📅</span>
-            <strong>កាលវិភាគ • Schedule</strong>
-            <span class="small">ថ្ងៃធ្វើការ • Working Days</span>
-          </button>
-          <button type="button" class="quick-card-btn" onclick="requestShiftSwap()">
-            <span style="font-size:20px;">🔄</span>
-            <strong>ប្តូរវេន • Shift Swap</strong>
-            <span class="small">ស្នើសុំប្តូរវេន • Swap</span>
-          </button>
+        <div id="staff-page-qr" class="staff-subpage hidden">
+          <div class="bento-card anim-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <h3 style="margin:0; font-size:16px; color:var(--gold-bright);">📷 ទំព័រស្កេន QR • QR Standby Check-In</h3>
+              <button type="button" class="btn-outline-pill" onclick="openStaffPage('home')">← ត្រឡប់ទៅទំព័រដើម</button>
+            </div>
+            <div class="small" style="margin-bottom:10px;">ស្កេនកូដ QR នៅតំបន់យាមរបស់អ្នកដើម្បីកត់ត្រាវត្តមានប្រចាំថ្ងៃ។</div>
+            <div id="staffQrMountSlot"></div>
+          </div>
         </div>
 
-        <div id="staffScheduleCard" class="bento-card anim-card">
-          <h3 style="margin:0 0 8px; font-size:16px; color:var(--gold-bright);">កាលវិភាគប្រចាំសប្តាហ៍ • My Weekly Schedule (Mon–Sat)</h3>
-          <div id="staffWeeklyScheduleList" class="small" style="font-size:13px; color:#f8fafc; line-height:1.7;"></div>
+        <div id="staff-page-schedule" class="staff-subpage hidden">
+          <div id="staffScheduleCard" class="bento-card anim-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <h3 style="margin:0; font-size:16px; color:var(--gold-bright);">📅 កាលវិភាគប្រចាំសប្តាហ៍ • My Weekly Schedule (Mon–Sat)</h3>
+              <button type="button" class="btn-outline-pill" onclick="openStaffPage('home')">← ត្រឡប់ទៅទំព័រដើម</button>
+            </div>
+            <div id="staffWeeklyScheduleList" class="small" style="font-size:13px; color:#f8fafc; line-height:1.7;"></div>
+          </div>
         </div>
 
-        <div id="staffProfileCard" class="bento-card anim-card">
-          <h3 style="margin:0 0 8px; font-size:16px; color:var(--gold-bright);">ប្រវត្តិបុគ្គលិក • Staff Profile (View Only)</h3>
-          <div id="staffProfileReadout" class="small" style="font-size:13px; color:#f8fafc; line-height:1.7;"></div>
-          <div id="staffActionStatus" class="small" style="margin-top:8px; font-weight:700; color:#4ade80;"></div>
+        <div id="staff-page-request" class="staff-subpage hidden">
+          <div class="bento-card anim-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <h3 style="margin:0; font-size:16px; color:var(--gold-bright);">📝 រាយការណ៍ហេតុការណ៍ &amp; ស្នើប្តូរវេន • Incident &amp; Shift Swap</h3>
+              <button type="button" class="btn-outline-pill" onclick="openStaffPage('home')">← ត្រឡប់ទៅទំព័រដើម</button>
+            </div>
+
+            <div class="pill-tabs" style="margin-bottom:12px;">
+              <button type="button" id="reqTabIncident" class="pill-tab-btn active" onclick="setStaffRequestKind('INCIDENT')">🚩 ហេតុការណ៍ • Incident</button>
+              <button type="button" id="reqTabSwap" class="pill-tab-btn" onclick="setStaffRequestKind('SWAP')">🔄 ប្តូរវេន • Shift Swap</button>
+            </div>
+
+            <label id="lblStaffReqZone" for="staffReqZone">តំបន់ / ជាន់ • Zone or Floor</label>
+            <input id="staffReqZone" type="text" placeholder="ឧ. Zone A - Front / FL G" />
+
+            <label id="lblStaffReqComment" for="staffReqComment">មតិយោបល់ / ហេតុផល • Text Comment *</label>
+            <textarea id="staffReqComment" rows="3" placeholder="សរសេរព័ត៌មានលម្អិត ឬមូលហេតុប្តូរវេន..."></textarea>
+
+            <div id="staffReqError" class="small" style="color:#f87171; font-weight:700; margin-top:6px;"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="btn-primary-grad" style="margin:0;" onclick="prepareConfirmStaffRequest()">ពិនិត្យ &amp; បញ្ជាក់មុនផ្ញើ • Review &amp; Confirm</button>
+            </div>
+            <div id="staffActionStatus" class="small" style="margin-top:10px; font-weight:700; color:#4ade80;"></div>
+          </div>
+        </div>
+
+        <div id="staff-page-profile" class="staff-subpage hidden">
+          <div id="staffProfileCard" class="bento-card anim-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <h3 style="margin:0; font-size:16px; color:var(--gold-bright);">👤 ប្រវត្តិបុគ្គលិក • Staff Profile (View Only)</h3>
+              <button type="button" class="btn-outline-pill" onclick="openStaffPage('home')">← ត្រឡប់ទៅទំព័រដើម</button>
+            </div>
+            <div id="staffProfileReadout" class="small" style="font-size:13px; color:#f8fafc; line-height:1.7;"></div>
+          </div>
         </div>
       </div>
 
@@ -1611,7 +1766,24 @@
       <select id="batchZoneSelect"></select>
       <label for="batchStaffSelect">២. ជ្រើសរើសបុគ្គលិក • Select Staff</label>
       <select id="batchStaffSelect"></select>
-      <label>៣. ជ្រើសរើសថ្ងៃ (ចន្ទ–សៅរ៍) • Select Days (Mon–Sat)</label>
+      <label>៣. ម៉ោងយាម (កំណត់ផ្ទាល់ខ្លួនបាន) • Duty Time (Custom Supported)</label>
+      <div class="time-preset-row">
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('batchStartTime','batchEndTime','07:00','11:00')">07:00–11:00</button>
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('batchStartTime','batchEndTime','11:00','15:00')">11:00–15:00</button>
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('batchStartTime','batchEndTime','15:00','19:00')">15:00–19:00</button>
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('batchStartTime','batchEndTime','07:30','17:00')">Full Day</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
+        <div>
+          <label for="batchStartTime" style="margin-top:0;">ចាប់ផ្តើម • Start Time</label>
+          <input id="batchStartTime" type="time" value="07:00" />
+        </div>
+        <div>
+          <label for="batchEndTime" style="margin-top:0;">បញ្ចប់ • End Time</label>
+          <input id="batchEndTime" type="time" value="11:00" />
+        </div>
+      </div>
+      <label>៤. ជ្រើសរើសថ្ងៃ (ចន្ទ–សៅរ៍) • Select Days (Mon–Sat)</label>
       <div id="batchDaysCheckboxes" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Mon" checked /> Mon</label>
         <label style="margin:0; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" value="Tue" checked /> Tue</label>
@@ -1623,6 +1795,41 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px;">
         <button type="button" class="btn-outline-pill" onclick="closeBatchAssignModal()">Cancel</button>
         <button type="button" class="btn-primary-grad" style="margin:0;" onclick="applyBatchAssignment()">⚡ Assign Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="assignTimeModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAssignTimeModal()">
+    <div class="modal-card" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="assignTimeModalTitle" style="margin:0; font-size:16px; color:var(--gold-bright);">🕒 កំណត់ម៉ោងយាម • Assign Duty Time</h3>
+        <button type="button" class="btn-outline-pill" onclick="closeAssignTimeModal()">✕</button>
+      </div>
+      <div id="assignTimeContext" class="small" style="color:#e2e8f0; margin-bottom:8px;"></div>
+      <div id="assignStaffSelectWrap">
+        <label for="assignModalStaffSelect">បុគ្គលិក • Select Staff</label>
+        <select id="assignModalStaffSelect"></select>
+      </div>
+      <label>ជ្រើសម៉ោងរហ័ស ឬ កំណត់ផ្ទាល់ខ្លួន • Presets or Custom Time</label>
+      <div class="time-preset-row">
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('assignStartTime','assignEndTime','07:00','11:00')">07:00–11:00</button>
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('assignStartTime','assignEndTime','11:00','15:00')">11:00–15:00</button>
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('assignStartTime','assignEndTime','15:00','19:00')">15:00–19:00</button>
+        <button type="button" class="btn-outline-pill" onclick="setModalTimePreset('assignStartTime','assignEndTime','07:30','17:00')">Full Day</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+        <div>
+          <label for="assignStartTime" style="margin-top:0;">ចាប់ផ្តើម • Start Time</label>
+          <input id="assignStartTime" type="time" value="07:00" />
+        </div>
+        <div>
+          <label for="assignEndTime" style="margin-top:0;">បញ្ចប់ • End Time</label>
+          <input id="assignEndTime" type="time" value="11:00" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px;">
+        <button type="button" class="btn-outline-pill" onclick="closeAssignTimeModal()">Cancel</button>
+        <button type="button" class="btn-primary-grad" style="margin:0;" onclick="confirmAssignTimeModal()">💾 Save Duty Time</button>
       </div>
     </div>
   </div>
@@ -1639,6 +1846,26 @@
     </div>
   </div>
 
+
+  <div id="staffRequestConfirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeStaffRequestConfirmModal()">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="reqConfirmTitle" style="margin:0; font-size:16px; color:var(--gold-bright);">✓ បញ្ជាក់មុនផ្ញើ • Confirm Before Sending</h3>
+        <button type="button" class="btn-outline-pill" onclick="closeStaffRequestConfirmModal()">✕</button>
+      </div>
+      <div style="background:rgba(7,16,36,0.88); border:1px solid var(--gold-border); border-radius:14px; padding:12px; font-size:13px; line-height:1.7;">
+        <div><strong>ប្រភេទ • Type:</strong> <span id="reqConfirmKind">-</span></div>
+        <div><strong>បុគ្គលិក • Staff:</strong> <span id="reqConfirmStaff">-</span></div>
+        <div><strong>តំបន់ / ជាន់ • Zone/Floor:</strong> <span id="reqConfirmZone">-</span></div>
+        <div style="margin-top:6px;"><strong>មតិយោបល់ • Comment:</strong></div>
+        <div id="reqConfirmComment" style="background:rgba(16,32,66,0.9); border-radius:10px; padding:8px 10px; margin-top:4px; color:#fde68a; white-space:pre-wrap;">-</div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px;">
+        <button type="button" class="btn-outline-pill" onclick="closeStaffRequestConfirmModal()">← កែសម្រួល • Edit</button>
+        <button type="button" class="btn-primary-grad" style="margin:0;" onclick="confirmAndSendStaffRequest()">✓ បញ្ជាក់ &amp; ផ្ញើ • Confirm &amp; Send</button>
+      </div>
+    </div>
+  </div>
 
   <div id="qrConfirmLogModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQrConfirmLogModal()">
     <div class="modal-card" style="max-width:460px;">
@@ -2575,13 +2802,13 @@
         const zCount = zones.filter((z) => z.band === f.code).length;
         return `
           <tr style="border-bottom:1px solid rgba(251,191,36,0.12);">
-            <td style="padding:9px 10px; font-weight:700; color:var(--gold-bright);">${f.code}</td>
-            <td style="padding:9px 10px; font-weight:700; color:#f8fafc;">${f.name}</td>
-            <td style="padding:9px 10px;"><span class="floor-g-chip">${zCount} Zones</span></td>
-            <td style="padding:9px 10px;">
+            <td style="padding:10px 12px; font-weight:700; color:var(--gold-bright); white-space:nowrap;">${f.code}</td>
+            <td style="padding:10px 12px; font-weight:700; color:#f8fafc;">${f.name}</td>
+            <td style="padding:10px 12px;"><span class="zones-count-pill ${zCount > 0 ? "has-zones" : ""}">${zCount} ${zCount === 1 ? "Zone" : "Zones"}</span></td>
+            <td style="padding:10px 12px; white-space:nowrap;">
               ${isAdmin()
                 ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteFloor('${f.code}')">🗑 លុបជាន់</button>`
-                : `<span class="small">View only</span>`}
+                : `<button type="button" class="btn-outline-pill" onclick="buildingFloorFilter='${f.code}'; openPage('map')">View on Map</button>`}
             </td>
           </tr>`;
       }).join("");
@@ -2616,6 +2843,28 @@
       document.getElementById("btnRestoreAnalytics")?.classList.toggle("hidden", !admin);
       document.getElementById("addFloorForm")?.classList.toggle("hidden", !admin);
       document.getElementById("createZoneForm")?.classList.toggle("hidden", !admin);
+      document.getElementById("floorsSplitGrid")?.classList.toggle("single-col-view", !admin);
+      document.getElementById("zonesSplitGrid")?.classList.toggle("single-col-view", !admin);
+
+      const supBanner = document.getElementById("supervisorZonesBanner");
+      const supSummary = document.getElementById("supervisorZonesSummary");
+      const flHeading = document.getElementById("floorManagerHeading");
+      const flSub = document.getElementById("floorManagerSubtext");
+      if (supBanner) {
+        supBanner.classList.toggle("hidden", !boss);
+      }
+      if (boss) {
+        const floorCount = getFloorsList().length;
+        const zoneCount = getZonesList().length;
+        if (supSummary) {
+          supSummary.textContent = `${currentUser?.department || "Department"} Supervisor • ${floorCount} Floors & ${zoneCount} Duty Zones available for roster assignment.`;
+        }
+        if (flHeading) flHeading.textContent = "🏢 បញ្ជីជាន់អគារ • Building Floors Reference";
+        if (flSub) flSub.textContent = `Supervisor view (${currentUser?.department || "Department"}) — Full-width floor & zone reference for scheduling duty shifts.`;
+      } else {
+        if (flHeading) flHeading.textContent = "🏗️ គ្រប់គ្រងជាន់អគារ (បន្ថែមជាន់ផ្ទាល់ខ្លួន / លុបជាន់) • Floor Manager";
+        if (flSub) flSub.textContent = "ADMIN អាចបន្ថែមជាន់ថ្មី ឬជាន់ផ្ទាល់ខ្លួន (Custom Floor) និងលុបជាន់ — នៅពេលបន្ថែម កែ ឬលុប ប្រព័ន្ធនឹងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិនៅគ្រប់ទំព័រទាំងអស់។";
+      }
 
       document.getElementById("addStaffForm")?.classList.toggle("hidden", !(admin || boss));
       const stRoleSel = document.getElementById("stRole");
@@ -2659,7 +2908,7 @@
       document.getElementById("adminBossWorkspace")?.classList.toggle("hidden", staff);
       document.getElementById("staffWorkspace")?.classList.toggle("hidden", !staff);
       document.getElementById("topNavLinks")?.classList.toggle("hidden", staff);
-      document.getElementById("sharedQrScannerCard")?.classList.toggle("hidden", !currentUser);
+      mountQrScannerForRole();
     }
 
     async function login() {
@@ -2706,6 +2955,7 @@
       document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : (currentUser.role === "BOSS" ? "SUPERVISOR" : "STAFF");
 
       applyRoleLockdown();
+      if (isStaff()) openStaffPage("home");
       openPage("overview");
       startLiveZoneCheck();
       startAutoSyncLoop();
@@ -3326,11 +3576,11 @@
       if (!tbody) return;
       tbody.innerHTML = getZonesList().map((z) => `
         <tr style="border-bottom:1px solid rgba(251,191,36,0.12);">
-          <td style="padding:9px 10px; font-weight:700; color:var(--gold-bright);">${z.id}</td>
-          <td style="padding:9px 10px;"><div style="font-weight:700;">${z.khName}</div><div class="small" style="margin:0;">${z.enName}</div></td>
-          <td style="padding:9px 10px;"><span class="floor-g-chip">${z.band}</span></td>
-          <td style="padding:9px 10px;">${z.scope}</td>
-          <td style="padding:9px 10px;">${isAdmin() ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteZoneRow('${z.id}')">🗑</button>` : `<span class="small">—</span>`}</td>
+          <td style="padding:10px 12px; font-weight:700; color:var(--gold-bright); white-space:nowrap;">${z.id}</td>
+          <td style="padding:10px 12px;"><div style="font-weight:700; color:#f8fafc;">${z.khName}</div><div class="small" style="margin:0;">${z.enName}</div></td>
+          <td style="padding:10px 12px;"><span class="floor-g-chip">${z.band}</span></td>
+          <td style="padding:10px 12px; color:#cbd5e1;">${z.scope}</td>
+          <td style="padding:10px 12px; white-space:nowrap;">${isAdmin() ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteZoneRow('${z.id}')">🗑</button>` : `<button type="button" class="btn-outline-pill" onclick="selectMapZone('${z.id}'); openPage('map')">Inspect</button>`}</td>
         </tr>`).join("");
     }
 
@@ -3365,10 +3615,16 @@
                 ${list.map((entry, idx) => {
                   const targetObj = allStaff.find((s) => s.userId === entry.userId) || { department: entry.department, role: "STAFF" };
                   const allowModify = canManageTargetStaff(targetObj);
+                  const timeLabel = (entry.startTime && entry.endTime) ? `${entry.startTime}–${entry.endTime}` : (entry.shiftTime || "Set Time");
                   return `
-                    <div class="assigned-chip ${entry.noShow ? "noshow-chip" : ""}" draggable="${allowModify ? "true" : "false"}" ondragstart="handleDragStart(event, '${entry.userId}', '${key}', ${idx})">
-                      <span>${entry.name} (${entry.department || targetObj.department || ""})</span>
-                      ${allowModify ? `<button type="button" style="background:none; color:inherit; padding:0; margin:0; font-size:11px;" onclick="removeAssignment('${key}', ${idx})">✕</button>` : ""}
+                    <div class="assigned-chip ${entry.noShow ? "noshow-chip" : ""}" style="flex-direction:column; align-items:stretch; gap:2px;" draggable="${allowModify ? "true" : "false"}" ondragstart="handleDragStart(event, '${entry.userId}', '${key}', ${idx})">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                        <span>${entry.name} (${entry.department || targetObj.department || ""})</span>
+                        ${allowModify ? `<button type="button" style="background:none; color:inherit; padding:0; margin:0; font-size:11px;" onclick="removeAssignment('${key}', ${idx})">✕</button>` : ""}
+                      </div>
+                      ${allowModify
+                        ? `<button type="button" class="assigned-time-btn" onclick="openEditAssignmentTime('${key}', ${idx})">🕒 ${timeLabel}</button>`
+                        : `<span class="assigned-time-btn" style="cursor:default;">🕒 ${timeLabel}</span>`}
                     </div>`;
                 }).join("")}
                 <button type="button" class="drop-slot-btn" onclick="quickAssignFirstAvailable('${z.id}', '${day}')">+ Assign</button>
@@ -3404,6 +3660,124 @@
       ev.dataTransfer.setData("text/plain", JSON.stringify({ userId, fromKey, fromIdx }));
     }
 
+    let pendingAssignModal = null;
+
+    function setModalTimePreset(startId, endId, startVal, endVal) {
+      const s = document.getElementById(startId);
+      const e = document.getElementById(endId);
+      if (s) s.value = startVal;
+      if (e) e.value = endVal;
+    }
+
+    function openAssignTimeModal(opts) {
+      pendingAssignModal = opts;
+      const ctxEl = document.getElementById("assignTimeContext");
+      const selWrap = document.getElementById("assignStaffSelectWrap");
+      const sSel = document.getElementById("assignModalStaffSelect");
+      const titleEl = document.getElementById("assignTimeModalTitle");
+      const startEl = document.getElementById("assignStartTime");
+      const endEl = document.getElementById("assignEndTime");
+
+      const z = getZonesList().find((item) => item.id === opts.zoneId);
+      const zName = z ? `${z.enName} (${z.band})` : opts.zoneId;
+
+      if (opts.mode === "edit") {
+        if (titleEl) titleEl.textContent = "🕒 កែម៉ោងយាម • Edit Duty Time";
+        if (ctxEl) ctxEl.textContent = `${opts.entryName || "Staff"} • ${zName} — ${opts.day}`;
+        if (selWrap) selWrap.classList.add("hidden");
+      } else {
+        if (titleEl) titleEl.textContent = "🕒 កំណត់ម៉ោងយាម • Assign Duty Time";
+        if (ctxEl) ctxEl.textContent = `${zName} — ${opts.day}`;
+        if (selWrap) selWrap.classList.remove("hidden");
+        const candidates = getScopedStaffList();
+        if (sSel) {
+          sSel.innerHTML = candidates.map((s) => `<option value="${s.userId}">${s.fullName} (${s.department} • ${s.position || "Staff"})</option>`).join("");
+          if (opts.userId) sSel.value = opts.userId;
+        }
+      }
+      if (startEl) startEl.value = opts.startTime || "07:00";
+      if (endEl) endEl.value = opts.endTime || "11:00";
+      document.getElementById("assignTimeModal")?.classList.remove("hidden");
+    }
+
+    function closeAssignTimeModal() {
+      pendingAssignModal = null;
+      document.getElementById("assignTimeModal")?.classList.add("hidden");
+    }
+
+    function openEditAssignmentTime(key, idx) {
+      const assignments = getRosterAssignments();
+      const entry = Array.isArray(assignments[key]) ? assignments[key][idx] : null;
+      if (!entry) return;
+      const st = getStaffList().find((s) => s.userId === entry.userId) || { department: entry.department, role: "STAFF" };
+      if (!canManageTargetStaff(st)) {
+        alert("Access denied: You can only modify assignments for staff in your own department.");
+        return;
+      }
+      const [zoneId, day] = key.split("__");
+      openAssignTimeModal({
+        mode: "edit",
+        key,
+        idx,
+        zoneId,
+        day,
+        entryName: entry.name,
+        startTime: entry.startTime || "07:00",
+        endTime: entry.endTime || "11:00"
+      });
+    }
+
+    function confirmAssignTimeModal() {
+      if (!pendingAssignModal) return;
+      const startTime = (document.getElementById("assignStartTime")?.value || "").trim();
+      const endTime = (document.getElementById("assignEndTime")?.value || "").trim();
+      if (!startTime || !endTime) {
+        alert("Please select both Start Time and End Time.");
+        return;
+      }
+      const shiftTime = `${startTime}–${endTime}`;
+      const assignments = getRosterAssignments();
+
+      if (pendingAssignModal.mode === "edit") {
+        const list = assignments[pendingAssignModal.key];
+        if (Array.isArray(list) && list[pendingAssignModal.idx]) {
+          list[pendingAssignModal.idx] = {
+            ...list[pendingAssignModal.idx],
+            startTime,
+            endTime,
+            shiftTime
+          };
+          setRosterAssignments(assignments);
+          pushRosterToCloud(assignments);
+        }
+      } else {
+        const chosenUserId = document.getElementById("assignModalStaffSelect")?.value || pendingAssignModal.userId;
+        const st = getStaffList().find((s) => s.userId === chosenUserId);
+        if (!st || !canManageTargetStaff(st)) return;
+
+        if (pendingAssignModal.fromKey && Array.isArray(assignments[pendingAssignModal.fromKey]) && pendingAssignModal.fromIdx >= 0) {
+          assignments[pendingAssignModal.fromKey].splice(pendingAssignModal.fromIdx, 1);
+        }
+        const targetKey = `${pendingAssignModal.zoneId}__${pendingAssignModal.day}`;
+        if (!Array.isArray(assignments[targetKey])) assignments[targetKey] = [];
+        assignments[targetKey].push({
+          userId: st.userId,
+          name: st.fullName,
+          position: st.position || "",
+          department: st.department || "",
+          startTime,
+          endTime,
+          shiftTime,
+          noShow: st.status === "LEFT_ZONE"
+        });
+        setRosterAssignments(assignments);
+        pushRosterToCloud(assignments);
+      }
+
+      closeAssignTimeModal();
+      renderWeeklyRoster();
+    }
+
     function handleDropToCell(ev, zoneId, day) {
       ev.preventDefault();
       try {
@@ -3411,21 +3785,19 @@
         const st = getStaffList().find((s) => s.userId === data.userId);
         if (!st || !canManageTargetStaff(st)) return;
         const assignments = getRosterAssignments();
-        if (data.fromKey && Array.isArray(assignments[data.fromKey]) && data.fromIdx >= 0) {
-          assignments[data.fromKey].splice(data.fromIdx, 1);
-        }
-        const targetKey = `${zoneId}__${day}`;
-        if (!Array.isArray(assignments[targetKey])) assignments[targetKey] = [];
-        assignments[targetKey].push({
+        const prev = (data.fromKey && Array.isArray(assignments[data.fromKey]) && data.fromIdx >= 0)
+          ? assignments[data.fromKey][data.fromIdx]
+          : null;
+        openAssignTimeModal({
+          mode: "add",
+          zoneId,
+          day,
           userId: st.userId,
-          name: st.fullName,
-          position: st.position || "",
-          department: st.department || "",
-          noShow: st.status === "LEFT_ZONE"
+          fromKey: data.fromKey,
+          fromIdx: data.fromIdx,
+          startTime: prev?.startTime || "07:00",
+          endTime: prev?.endTime || "11:00"
         });
-        setRosterAssignments(assignments);
-        pushRosterToCloud(assignments);
-        renderWeeklyRoster();
       } catch (_) {}
     }
 
@@ -3456,24 +3828,20 @@
 
     function quickAssignFirstAvailable(zoneId, day) {
       const candidates = getScopedStaffList();
-      const firstStaff = candidates[0];
-      if (!firstStaff) {
+      if (candidates.length === 0) {
         alert("No staff available in your department to assign.");
         return;
       }
-      const assignments = getRosterAssignments();
-      const key = `${zoneId}__${day}`;
-      if (!Array.isArray(assignments[key])) assignments[key] = [];
-      assignments[key].push({
-        userId: firstStaff.userId,
-        name: firstStaff.fullName,
-        position: firstStaff.position || "",
-        department: firstStaff.department || "",
-        noShow: false
+      openAssignTimeModal({
+        mode: "add",
+        zoneId,
+        day,
+        userId: candidates[0].userId,
+        fromKey: "",
+        fromIdx: -1,
+        startTime: "07:00",
+        endTime: "11:00"
       });
-      setRosterAssignments(assignments);
-      pushRosterToCloud(assignments);
-      renderWeeklyRoster();
     }
 
     function openBatchAssignModal() {
@@ -3488,6 +3856,9 @@
     function applyBatchAssignment() {
       const zoneId = document.getElementById("batchZoneSelect")?.value;
       const userId = document.getElementById("batchStaffSelect")?.value;
+      const startTime = (document.getElementById("batchStartTime")?.value || "07:00").trim();
+      const endTime = (document.getElementById("batchEndTime")?.value || "11:00").trim();
+      const shiftTime = `${startTime}–${endTime}`;
       const checkedDays = Array.from(document.querySelectorAll("#batchDaysCheckboxes input:checked")).map((c) => c.value);
       const st = getStaffList().find((s) => s.userId === userId);
       if (!zoneId || !st || !canManageTargetStaff(st) || checkedDays.length === 0) return;
@@ -3500,6 +3871,9 @@
           name: st.fullName,
           position: st.position || "",
           department: st.department || "",
+          startTime,
+          endTime,
+          shiftTime,
           noShow: false
         });
       });
@@ -3979,22 +4353,110 @@
       }
     }
 
-    function openQrScannerModal() { document.getElementById("sharedQrScannerCard")?.scrollIntoView({ behavior: "smooth" }); startCameraQr(); }
-    function submitStaffDashboardRequest(kind = "INCIDENT") {
+    let activeStaffSubpage = "home";
+    let staffRequestKind = "INCIDENT";
+    let pendingStaffRequestDraft = null;
+
+    function mountQrScannerForRole() {
+      const card = document.getElementById("sharedQrScannerCard");
+      const slot = document.getElementById("staffQrMountSlot");
+      const shell = document.querySelector(".page-shell");
+      if (!card || !shell) return;
+      if (isStaff() && slot) {
+        if (card.parentElement !== slot) slot.appendChild(card);
+        card.style.maxWidth = "100%";
+        card.style.margin = "0";
+        card.classList.toggle("hidden", activeStaffSubpage !== "qr");
+      } else {
+        if (card.parentElement !== shell) shell.appendChild(card);
+        card.style.maxWidth = "620px";
+        card.style.margin = "16px auto 0";
+        card.classList.toggle("hidden", !currentUser);
+      }
+    }
+
+    function openStaffPage(subpage, reqKind = null) {
+      const valid = ["home", "qr", "schedule", "request", "profile"];
+      activeStaffSubpage = valid.includes(subpage) ? subpage : "home";
+      if (activeStaffSubpage !== "qr") stopCameraQr();
+
+      document.querySelectorAll(".staff-subpage").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`staff-page-${activeStaffSubpage}`)?.classList.remove("hidden");
+
+      const navMap = {
+        home: "snavHome",
+        qr: "snavQr",
+        schedule: "snavSchedule",
+        request: "snavRequest",
+        profile: "snavProfile"
+      };
+      document.querySelectorAll(".staff-subnav-btn").forEach((b) => b.classList.remove("active"));
+      if (navMap[activeStaffSubpage]) document.getElementById(navMap[activeStaffSubpage])?.classList.add("active");
+
+      if (activeStaffSubpage === "request") {
+        setStaffRequestKind(reqKind || staffRequestKind || "INCIDENT");
+        const zInp = document.getElementById("staffReqZone");
+        if (zInp && !zInp.value.trim() && currentUser) zInp.value = currentUser.floor || "FL G";
+      }
+      mountQrScannerForRole();
+    }
+
+    function setStaffRequestKind(kind) {
+      staffRequestKind = kind === "SWAP" ? "SWAP" : "INCIDENT";
+      document.getElementById("reqTabIncident")?.classList.toggle("active", staffRequestKind === "INCIDENT");
+      document.getElementById("reqTabSwap")?.classList.toggle("active", staffRequestKind === "SWAP");
+      const errEl = document.getElementById("staffReqError");
+      if (errEl) errEl.textContent = "";
+    }
+
+    function prepareConfirmStaffRequest() {
       if (!currentUser) return;
-      const isSwap = kind === "SWAP";
+      const comment = (document.getElementById("staffReqComment")?.value || "").trim();
+      const zone = (document.getElementById("staffReqZone")?.value || "").trim() || (currentUser.floor || "FL G");
+      const errEl = document.getElementById("staffReqError");
+      if (!comment) {
+        if (errEl) errEl.textContent = "សូមសរសេរមតិយោបល់ជាអក្សរមុនពេលផ្ញើ • Please enter a text comment before confirming.";
+        document.getElementById("staffReqComment")?.focus();
+        return;
+      }
+      if (errEl) errEl.textContent = "";
+
+      const isSwap = staffRequestKind === "SWAP";
+      pendingStaffRequestDraft = {
+        kind: staffRequestKind,
+        isSwap,
+        zone,
+        comment,
+        title: isSwap ? "សំណើប្តូរវេនយាម • Shift Swap Request" : "ការរាយការណ៍សុវត្ថិភាពបន្ទាន់ • Safety Incident Report"
+      };
+
+      document.getElementById("reqConfirmTitle").textContent = isSwap
+        ? "🔄 បញ្ជាក់សំណើប្តូរវេនមុនផ្ញើ • Confirm Shift Swap"
+        : "🚩 បញ្ជាក់របាយការណ៍ហេតុការណ៍មុនផ្ញើ • Confirm Incident";
+      document.getElementById("reqConfirmKind").textContent = pendingStaffRequestDraft.title;
+      document.getElementById("reqConfirmStaff").textContent = `${currentUser.fullName} (${currentUser.khName || ""}) • ${currentUser.department}`;
+      document.getElementById("reqConfirmZone").textContent = zone;
+      document.getElementById("reqConfirmComment").textContent = comment;
+      document.getElementById("staffRequestConfirmModal")?.classList.remove("hidden");
+    }
+
+    function closeStaffRequestConfirmModal() {
+      pendingStaffRequestDraft = null;
+      document.getElementById("staffRequestConfirmModal")?.classList.add("hidden");
+    }
+
+    function confirmAndSendStaffRequest() {
+      if (!currentUser || !pendingStaffRequestDraft) return;
+      const draft = pendingStaffRequestDraft;
       const list = getIncidentsList();
       const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       const newItem = {
-        id: `${isSwap ? "SWAP" : "INC"}_${Date.now()}`,
+        id: `${draft.isSwap ? "SWAP" : "INC"}_${Date.now()}`,
         time: nowTime,
-        title: isSwap
-          ? "សំណើប្តូរវេនយាម • Shift Swap Request"
-          : "ការរាយការណ៍សុវត្ថិភាពបន្ទាន់ • Safety Report",
-        desc: isSwap
-          ? `Shift swap requested by ${currentUser.fullName} (${currentUser.khName}) on ${currentUser.floor || "FL G"}.`
-          : `Reported by ${currentUser.fullName} (${currentUser.khName}) on ${currentUser.floor || "FL G"}.`,
-        zone: currentUser.floor || "FL G",
+        title: draft.title,
+        desc: `${draft.comment} — By ${currentUser.fullName} (${currentUser.khName}) on ${draft.zone}.`,
+        comment: draft.comment,
+        zone: draft.zone,
         department: currentUser.department || "Operation",
         reporter: currentUser.fullName,
         resolved: false
@@ -4006,34 +4468,38 @@
       }
       if (db) {
         db.collection(STANDBY_COLLECTION).add({
-          type: isSwap ? "SHIFT_SWAP_REQUEST" : "INCIDENT_REPORT",
+          type: draft.isSwap ? "SHIFT_SWAP_REQUEST" : "INCIDENT_REPORT",
           requestId: newItem.id,
           userId: currentUser.userId || "",
           staffName: currentUser.fullName,
           department: currentUser.department || "Operation",
-          floor: currentUser.floor || "FL G",
+          floor: draft.zone,
           title: newItem.title,
+          comment: draft.comment,
           desc: newItem.desc,
           status: "OPEN",
           createdAt: new Date().toISOString()
         }).catch((err) => console.error("Failed to save staff request:", err));
       }
+
+      const msg = `✓ ${draft.isSwap ? "Shift swap request" : "Incident report"} sent (${newItem.id}) at ${nowTime}`;
       const statusEl = document.getElementById("staffActionStatus");
-      if (statusEl) {
-        statusEl.style.color = "#4ade80";
-        statusEl.textContent = `✓ ${isSwap ? "Shift swap request" : "Incident"} submitted (${newItem.id}) at ${nowTime}`;
-      }
+      if (statusEl) { statusEl.style.color = "#4ade80"; statusEl.textContent = msg; }
+      const homeFb = document.getElementById("staffHomeActionFeedback");
+      if (homeFb) { homeFb.style.color = "#4ade80"; homeFb.textContent = msg; }
+
+      document.getElementById("staffReqComment").value = "";
+      closeStaffRequestConfirmModal();
       triggerDashboardAlert(`🔔 ${newItem.title}: ${newItem.desc}`, newItem.id);
       renderIncidents();
     }
 
-    function requestShiftSwap() {
-      submitStaffDashboardRequest("SWAP");
+    function openQrScannerModal() {
+      if (isStaff()) openStaffPage("qr");
+      startCameraQr();
     }
-
-    function quickReportIncident() {
-      submitStaffDashboardRequest("INCIDENT");
-    }
+    function requestShiftSwap() { openStaffPage("request", "SWAP"); }
+    function quickReportIncident() { openStaffPage("request", "INCIDENT"); }
 
     function getUserWeeklyShifts(user) {
       if (!user) return [];
@@ -4050,7 +4516,15 @@
               normalizeIdValue(e.userId) === normalizeIdValue(user.userId) ||
               String(e.name || "").trim().toLowerCase() === String(user.fullName || "").trim().toLowerCase()
           );
-          if (matched) dayZones.push(`${z.khName} (${z.band})`);
+          if (matched) {
+            const mEntry = entries.find(
+              (e) =>
+                normalizeIdValue(e.userId) === normalizeIdValue(user.userId) ||
+                String(e.name || "").trim().toLowerCase() === String(user.fullName || "").trim().toLowerCase()
+            );
+            const tLabel = (mEntry?.startTime && mEntry?.endTime) ? ` [${mEntry.startTime}–${mEntry.endTime}]` : "";
+            dayZones.push(`${z.khName} (${z.band})${tLabel}`);
+          }
         });
         shifts.push({ day, zones: dayZones });
       });
@@ -4175,10 +4649,15 @@
       deleteStaffRow, handleCreateZone, deleteZoneRow,
       shiftWeekOffset, handleDragStart, handleDropToCell, handleDropToDelete,
       removeAssignment, quickAssignFirstAvailable, openBatchAssignModal,
-      closeBatchAssignModal, applyBatchAssignment, syncAnchorInputsFromState,
+      closeBatchAssignModal, applyBatchAssignment,
+      setModalTimePreset, openAssignTimeModal, closeAssignTimeModal,
+      openEditAssignmentTime, confirmAssignTimeModal, syncAnchorInputsFromState,
       saveAnchorConfig, captureCurrentAnchorGps, evaluateZoneNow, enableAlerts,
       applyManualQrInput, startCameraQr, stopCameraQr, scanQrImageFile,
-      openQrScannerModal, quickReportIncident, closeQrConfirmLogModal, submitConfirmedQrLog
+      openStaffPage, setStaffRequestKind, prepareConfirmStaffRequest,
+      closeStaffRequestConfirmModal, confirmAndSendStaffRequest,
+      openQrScannerModal, requestShiftSwap, quickReportIncident,
+      closeQrConfirmLogModal, submitConfirmedQrLog
     });
 
     document.addEventListener("DOMContentLoaded", () => {
