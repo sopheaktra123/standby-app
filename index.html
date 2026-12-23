@@ -19,6 +19,9 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <style>
+    /* =====================================================================
+       BASE DESIGN TOKENS (Golden Classic / SPSCPV1 Navy & Gold Default)
+       ===================================================================== */
     :root {
       --navy-abyss: #050b18;
       --navy-deep: #0a1630;
@@ -35,16 +38,128 @@
       --ok: #22c55e;
       --alert: #ef4444;
       --warn: #fbbf24;
+      --theme-bg-1: #050b18;
+      --theme-bg-2: #091328;
+      --theme-glow-1: rgba(251, 191, 36, 0.14);
+      --theme-glow-2: rgba(37, 99, 235, 0.18);
+      --theme-header-grad: linear-gradient(90deg, #060e20 0%, #0d1e42 52%, #142b5c 100%);
+      --theme-btn-ink: #060e20;
       --ease-genz: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
       --font-khmer: "Kantumruy Pro", sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: var(--font-khmer);
+    /* =====================================================================
+       LIVE CAMBODIAN & SEASONAL THEMES (Adapted for High-Contrast Dark UI)
+       ===================================================================== */
+    [data-theme="golden"] {
+      --navy-abyss: #050b18;
+      --navy-deep: #0a1630;
+      --navy-royal: #11244d;
+      --navy-card: #0e1c3a;
+      --navy-surface: #13254b;
+      --gold-bright: #fbbf24;
+      --gold-warm: #f59e0b;
+      --gold-amber: #d97706;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --gold-border: rgba(251, 191, 36, 0.34);
+      --theme-bg-1: #050b18;
+      --theme-bg-2: #091328;
+      --theme-glow-1: rgba(251, 191, 36, 0.14);
+      --theme-glow-2: rgba(37, 99, 235, 0.18);
+      --theme-header-grad: linear-gradient(90deg, #060e20 0%, #0d1e42 52%, #142b5c 100%);
+      --theme-btn-ink: #060e20;
     }
 
+    [data-theme="christmas"] {
+      --navy-abyss: #071913;
+      --navy-deep: #0c261c;
+      --navy-royal: #143d2e;
+      --navy-card: #103225;
+      --navy-surface: #174434;
+      --gold-bright: #fde047;
+      --gold-warm: #dc2626;
+      --gold-amber: #b91c1c;
+      --gold-soft: rgba(220, 38, 38, 0.16);
+      --gold-border: rgba(253, 224, 71, 0.38);
+      --theme-bg-1: #071913;
+      --theme-bg-2: #123629;
+      --theme-glow-1: rgba(220, 38, 38, 0.22);
+      --theme-glow-2: rgba(34, 197, 94, 0.16);
+      --theme-header-grad: linear-gradient(90deg, #081c15 0%, #12382b 52%, #4c1118 100%);
+      --theme-btn-ink: #ffffff;
+    }
+
+    [data-theme="khmer-new-year"] {
+      --navy-abyss: #061c19;
+      --navy-deep: #0b2b26;
+      --navy-royal: #13423b;
+      --navy-card: #0f3630;
+      --navy-surface: #164b43;
+      --gold-bright: #fbbf24;
+      --gold-warm: #d97706;
+      --gold-amber: #b45309;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --gold-border: rgba(251, 191, 36, 0.42);
+      --theme-bg-1: #061c19;
+      --theme-bg-2: #113b35;
+      --theme-glow-1: rgba(251, 191, 36, 0.2);
+      --theme-glow-2: rgba(20, 184, 166, 0.18);
+      --theme-header-grad: linear-gradient(90deg, #061e1a 0%, #0f3b34 52%, #3a2a0b 100%);
+      --theme-btn-ink: #061c19;
+    }
+
+    [data-theme="china-new-year"] {
+      --navy-abyss: #1d0407;
+      --navy-deep: #2c070c;
+      --navy-royal: #4a0c14;
+      --navy-card: #380910;
+      --navy-surface: #520f18;
+      --gold-bright: #facc15;
+      --gold-warm: #dc2626;
+      --gold-amber: #eab308;
+      --gold-soft: rgba(250, 204, 21, 0.18);
+      --gold-border: rgba(250, 204, 21, 0.45);
+      --theme-bg-1: #1d0407;
+      --theme-bg-2: #400a12;
+      --theme-glow-1: rgba(250, 204, 21, 0.2);
+      --theme-glow-2: rgba(220, 38, 38, 0.26);
+      --theme-header-grad: linear-gradient(90deg, #210508 0%, #4d0d16 52%, #63111c 100%);
+      --theme-btn-ink: #2a070b;
+    }
+
+    [data-theme="water-festival"] {
+      --navy-abyss: #041322;
+      --navy-deep: #071e36;
+      --navy-royal: #0c355e;
+      --navy-card: #0a2a4a;
+      --navy-surface: #11406e;
+      --gold-bright: #38bdf8;
+      --gold-warm: #0284c7;
+      --gold-amber: #0369a1;
+      --gold-soft: rgba(56, 189, 248, 0.16);
+      --gold-border: rgba(56, 189, 248, 0.42);
+      --theme-bg-1: #041322;
+      --theme-bg-2: #0a2e52;
+      --theme-glow-1: rgba(56, 189, 248, 0.2);
+      --theme-glow-2: rgba(14, 165, 233, 0.2);
+      --theme-header-grad: linear-gradient(90deg, #051526 0%, #0b2e52 52%, #0e4a6e 100%);
+      --theme-btn-ink: #041322;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Kantumruy Pro", var(--font-khmer), sans-serif;
+    }
+
+    :lang(km), .km-text {
+      font-family: "Kantumruy Pro", sans-serif;
+      line-height: 1.65;
+    }
+
+    /* =====================================================================
+       KEYFRAMES (App + Seasonal Live Loop Particles)
+       ===================================================================== */
     @keyframes genzPopIn {
       0% { opacity: 0; transform: translateY(16px) scale(0.96); }
       65% { opacity: 1; transform: translateY(-2px) scale(1.006); }
@@ -69,6 +184,32 @@
       100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
     }
 
+    @keyframes fallLoop {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.85; }
+      88% { opacity: 0.8; }
+      100% { transform: translate3d(var(--drift-x, 40px), 112vh, 0) rotate(var(--spin-deg, 360deg)); opacity: 0; }
+    }
+
+    @keyframes floatRiseLoop {
+      0% { transform: translate3d(0, 108vh, 0) scale(0.88); opacity: 0; }
+      15% { opacity: 0.88; }
+      50% { transform: translate3d(var(--drift-x, 24px), 50vh, 0) scale(1.04); }
+      88% { opacity: 0.82; }
+      100% { transform: translate3d(calc(var(--drift-x, 24px) * -0.5), -14vh, 0) scale(0.95); opacity: 0; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.3)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65)); }
+    }
+
+    @keyframes waveRipple {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-28px); }
+      100% { transform: translateX(0); }
+    }
+
     html {
       -webkit-text-size-adjust: 100%;
       overflow-x: hidden;
@@ -78,13 +219,32 @@
       margin: 0;
       min-height: 100vh;
       overflow-x: hidden;
-      font-family: var(--font-khmer);
+      position: relative;
+      font-family: "Kantumruy Pro", var(--font-khmer), sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(251, 191, 36, 0.12), transparent 34%),
-        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.18), transparent 40%),
-        linear-gradient(180deg, var(--navy-abyss) 0%, #091328 55%, var(--navy-abyss) 100%);
+        radial-gradient(circle at 12% 8%, var(--theme-glow-1), transparent 36%),
+        radial-gradient(circle at 88% 12%, var(--theme-glow-2), transparent 42%),
+        linear-gradient(180deg, var(--theme-bg-1) 0%, var(--theme-bg-2) 55%, var(--theme-bg-1) 100%);
       color: var(--ink-light);
       padding-bottom: 64px;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
+
+    /* Live Looping Animation Layer (Non-blocking behind UI) */
+    #live-animation-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .anim-particle {
+      position: absolute;
+      top: -12vh;
+      user-select: none;
+      will-change: transform, opacity;
+      pointer-events: none;
     }
 
     .anim-card { animation: genzPopIn 0.36s var(--ease-genz) both; }
@@ -98,10 +258,11 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: linear-gradient(90deg, #060e20 0%, #0d1e42 52%, #142b5c 100%);
+      background: var(--theme-header-grad);
       border-bottom: 1.5px solid var(--gold-border);
       box-shadow: 0 10px 30px rgba(2, 6, 23, 0.55);
       backdrop-filter: blur(12px);
+      transition: background 0.4s ease, border-color 0.4s ease;
     }
 
     .top-header-inner {
@@ -111,7 +272,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -122,7 +283,7 @@
       height: 44px;
       flex-shrink: 0;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(15, 23, 42, 0.8));
+      background: linear-gradient(135deg, var(--gold-soft), rgba(15, 23, 42, 0.8));
       border: 1.5px solid var(--gold-bright);
       display: flex;
       align-items: center;
@@ -135,7 +296,7 @@
     }
     .school-badge:hover {
       transform: scale(1.08) rotate(-3deg);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+      box-shadow: 0 0 18px var(--gold-soft);
     }
     .school-badge img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -163,16 +324,16 @@
       transition: transform 0.2s var(--ease-elastic), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
     .nav-item-btn:hover {
-      background: rgba(251, 191, 36, 0.14);
+      background: var(--gold-soft);
       border-color: var(--gold-border);
       color: var(--gold-bright);
       transform: translateY(-2px);
     }
     .nav-item-btn.active {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.12));
+      background: linear-gradient(135deg, var(--gold-soft), rgba(245, 158, 11, 0.12));
       border-color: var(--gold-bright);
       color: var(--gold-bright);
-      box-shadow: 0 4px 16px rgba(251, 191, 36, 0.18);
+      box-shadow: 0 4px 16px var(--gold-soft);
     }
 
     .manage-dropdown-wrap { position: relative; }
@@ -205,18 +366,61 @@
       transition: transform 0.2s var(--ease-elastic), background-color 0.18s ease, color 0.18s ease;
     }
     .dd-option:hover {
-      background: rgba(251, 191, 36, 0.14);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       transform: translateX(4px);
     }
     .dd-option.selected-dd {
-      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
-      color: #060e20;
+      background: linear-gradient(90deg, var(--gold-warm) 0%, var(--gold-bright) 100%);
+      color: var(--theme-btn-ink);
       font-weight: 700;
-      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.3);
+      box-shadow: 0 8px 20px var(--gold-soft);
     }
 
     .header-right-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Compact Header Theme Control */
+    .theme-control-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(5, 11, 24, 0.65);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 3px 6px;
+    }
+    .theme-header-select {
+      width: auto;
+      min-width: 126px;
+      margin: 0;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-header-select option {
+      background: #0a1630;
+      color: #f8fafc;
+    }
+    .theme-mini-btn {
+      margin: 0;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-border);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .theme-mini-btn:hover {
+      background: var(--gold-bright);
+      color: var(--theme-btn-ink);
+    }
 
     .icon-circle-btn {
       width: 35px;
@@ -224,15 +428,19 @@
       padding: 0;
       margin: 0;
       border-radius: 50%;
-      background: rgba(251, 191, 36, 0.14);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-border);
       position: relative;
       transition: transform 0.22s var(--ease-elastic), background-color 0.2s ease;
     }
     .icon-circle-btn:hover {
-      background: rgba(251, 191, 36, 0.26);
+      background: var(--gold-soft);
       transform: scale(1.1) rotate(6deg);
+    }
+    .icon-circle-btn.alerts-armed {
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.55);
+      color: #4ade80;
     }
     .badge-dot {
       position: absolute;
@@ -251,7 +459,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(19, 37, 75, 0.92);
+      background: rgba(19, 37, 75, 0.85);
       border: 1px solid var(--gold-border);
       color: var(--ink-light);
       padding: 4px 11px 4px 5px;
@@ -264,7 +472,7 @@
       height: 26px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-amber));
-      color: #060e20;
+      color: var(--theme-btn-ink);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -272,7 +480,7 @@
       font-weight: 700;
     }
     .role-tag-pill {
-      background: rgba(251, 191, 36, 0.18);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-border);
       padding: 2px 7px;
@@ -300,10 +508,17 @@
     }
     .lang-pill.active {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
-      color: #060e20;
+      color: var(--theme-btn-ink);
     }
 
-    .page-shell { max-width: 1260px; margin: 18px auto 0; padding: 0 16px; width: 100%; }
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1260px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+      width: 100%;
+    }
 
     .login-box {
       max-width: 430px;
@@ -313,21 +528,23 @@
       border-radius: 24px;
       padding: 26px;
       box-shadow: 0 24px 54px rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(12px);
       animation: genzPopIn 0.4s var(--ease-genz) both;
     }
 
     .bento-card {
-      background: linear-gradient(165deg, rgba(16, 32, 66, 0.96) 0%, rgba(10, 22, 48, 0.98) 100%);
+      background: linear-gradient(165deg, rgba(16, 32, 66, 0.9) 0%, rgba(10, 22, 48, 0.94) 100%);
       border: 1px solid var(--gold-border);
       border-radius: 22px;
       padding: 18px 20px;
       margin-bottom: 16px;
       box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45);
+      backdrop-filter: blur(10px);
       transition: transform 0.24s var(--ease-elastic), border-color 0.22s ease, box-shadow 0.24s ease;
     }
     .bento-card:hover {
-      border-color: rgba(251, 191, 36, 0.58);
-      box-shadow: 0 18px 38px rgba(2, 6, 23, 0.6), 0 0 24px rgba(251, 191, 36, 0.08);
+      border-color: var(--gold-bright);
+      box-shadow: 0 18px 38px rgba(2, 6, 23, 0.6), 0 0 24px var(--gold-soft);
     }
 
     .active-page-header {
@@ -339,8 +556,9 @@
       margin-bottom: 14px;
       padding: 10px 14px;
       border-radius: 16px;
-      background: rgba(13, 30, 66, 0.75);
+      background: var(--navy-deep);
       border: 1px solid var(--gold-border);
+      opacity: 0.96;
     }
 
     .auto-sync-pill {
@@ -363,7 +581,7 @@
       margin-bottom: 16px;
     }
     .stat-tile {
-      background: linear-gradient(145deg, #11234a 0%, #0b1733 100%);
+      background: linear-gradient(145deg, var(--navy-royal) 0%, var(--navy-deep) 100%);
       border: 1px solid var(--gold-border);
       border-radius: 20px;
       padding: 16px 18px;
@@ -376,7 +594,7 @@
     .stat-tile:hover {
       transform: translateY(-4px) scale(1.012);
       border-color: var(--gold-bright);
-      box-shadow: 0 16px 32px rgba(2, 6, 23, 0.55), 0 0 20px rgba(251, 191, 36, 0.16);
+      box-shadow: 0 16px 32px rgba(2, 6, 23, 0.55), 0 0 20px var(--gold-soft);
     }
     .stat-tile-lbl { font-size: 11px; font-weight: 700; color: #cbd5e1; }
     .stat-tile-val { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--gold-bright); }
@@ -386,7 +604,7 @@
       height: 44px;
       flex-shrink: 0;
       border-radius: 14px;
-      background: rgba(251, 191, 36, 0.15);
+      background: var(--gold-soft);
       border: 1px solid var(--gold-border);
       color: var(--gold-bright);
       display: flex;
@@ -425,8 +643,8 @@
     }
     .pill-tab-btn.active {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
-      color: #060e20;
-      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+      color: var(--theme-btn-ink);
+      box-shadow: 0 4px 12px var(--gold-soft);
     }
 
     .mini-metrics-row {
@@ -439,7 +657,7 @@
       border-radius: 15px;
       padding: 11px 12px;
       border: 1px solid var(--gold-border);
-      background: rgba(19, 37, 75, 0.65);
+      background: rgba(19, 37, 75, 0.55);
       transition: transform 0.2s var(--ease-elastic), border-color 0.2s ease;
     }
     .mini-metric-card:hover { transform: translateY(-3px); border-color: var(--gold-bright); }
@@ -459,8 +677,8 @@
       justify-content: space-around;
       gap: 10px;
       padding: 10px 8px 0;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
-      border-left: 1px solid rgba(251, 191, 36, 0.28);
+      border-bottom: 1px solid var(--gold-border);
+      border-left: 1px solid var(--gold-border);
     }
     .bar-col-wrap {
       flex: 1;
@@ -487,8 +705,8 @@
     .bar-x-label { font-size: 11px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
 
     .incident-card {
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      background: linear-gradient(90deg, rgba(22, 41, 82, 0.92) 0%, rgba(11, 23, 51, 0.96) 100%);
+      border: 1px solid var(--gold-border);
+      background: linear-gradient(90deg, var(--navy-royal) 0%, var(--navy-deep) 100%);
       border-radius: 16px;
       padding: 15px 18px;
       margin-top: 12px;
@@ -503,13 +721,13 @@
 
     .btn-resolve {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
-      color: #060e20;
+      color: var(--theme-btn-ink);
       border-radius: 12px;
       padding: 9px 16px;
       font-size: 13px;
       font-weight: 700;
       margin: 0;
-      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.28);
+      box-shadow: 0 8px 20px var(--gold-soft);
     }
 
     .qr-zones-grid {
@@ -519,7 +737,7 @@
       margin-top: 12px;
     }
     .zone-qr-card {
-      background: linear-gradient(160deg, #12254d 0%, #0a1630 100%);
+      background: linear-gradient(160deg, var(--navy-royal) 0%, var(--navy-deep) 100%);
       border: 1px solid var(--gold-border);
       border-radius: 18px;
       padding: 14px;
@@ -531,11 +749,11 @@
     .zone-qr-card:hover {
       transform: translateY(-5px) scale(1.015);
       border-color: var(--gold-bright);
-      box-shadow: 0 16px 32px rgba(2, 6, 23, 0.6), 0 0 22px rgba(251, 191, 36, 0.16);
+      box-shadow: 0 16px 32px rgba(2, 6, 23, 0.6), 0 0 22px var(--gold-soft);
     }
     .zone-qr-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--gold-bright); }
     .floor-g-chip {
-      background: rgba(251, 191, 36, 0.14);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-border);
       padding: 2px 8px;
@@ -554,8 +772,30 @@
       display: inline-block;
       margin-top: 3px;
     }
+    .dept-folder-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 10px;
+    }
+    .dept-folder-btn {
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(10, 22, 48, 0.85);
+      color: #cbd5e1;
+      border: 1px solid var(--gold-border);
+    }
+    .dept-folder-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
+      color: var(--theme-btn-ink);
+      border-color: var(--gold-bright);
+      box-shadow: 0 4px 12px var(--gold-soft);
+    }
     .scan-rate-strip {
-      background: rgba(251, 191, 36, 0.1);
+      background: var(--gold-soft);
       border: 1px solid var(--gold-border);
       color: var(--gold-bright);
       border-radius: 10px;
@@ -579,7 +819,7 @@
       flex: 1;
       margin: 0;
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
-      color: #060e20;
+      color: var(--theme-btn-ink);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 12px;
@@ -609,7 +849,7 @@
     }
     .floor-band-card.active-band {
       border-color: var(--gold-bright);
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(16, 32, 66, 0.92));
+      background: linear-gradient(135deg, var(--gold-soft), rgba(16, 32, 66, 0.92));
     }
     .zone-slots-grid {
       display: grid;
@@ -622,7 +862,7 @@
       padding: 9px 10px;
       border-radius: 11px;
       background: rgba(30, 58, 110, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.25);
+      border: 1px solid var(--gold-border);
       color: #f8fafc;
       text-align: left;
       flex-direction: column;
@@ -632,9 +872,9 @@
     }
     .zone-slot-tile.active-zone {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
-      color: #060e20;
+      color: var(--theme-btn-ink);
       font-weight: 700;
-      box-shadow: 0 8px 18px rgba(251, 191, 36, 0.28);
+      box-shadow: 0 8px 18px var(--gold-soft);
     }
     .zone-slot-tile.selected-slot { outline: 2px solid #ffffff; }
 
@@ -652,7 +892,7 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(19, 37, 75, 0.72));
+      background: linear-gradient(90deg, var(--gold-soft), rgba(19, 37, 75, 0.72));
       border: 1px solid var(--gold-border);
       border-radius: 14px;
       padding: 10px 14px;
@@ -660,7 +900,7 @@
       font-size: 12px;
     }
     .supervisor-badge-pill {
-      background: rgba(251, 191, 36, 0.2);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-border);
       border-radius: 999px;
@@ -677,7 +917,7 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      background: rgba(251, 191, 36, 0.14);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-border);
     }
@@ -716,7 +956,7 @@
       font-size: 12px;
     }
     table.roster-table th {
-      background: rgba(251, 191, 36, 0.12);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       padding: 10px 8px;
       border-bottom: 1px solid var(--gold-border);
@@ -742,9 +982,9 @@
       font-size: 11px;
       font-weight: 600;
     }
-    .drop-slot-btn:hover { background: rgba(251, 191, 36, 0.18); border-color: var(--gold-bright); }
+    .drop-slot-btn:hover { background: var(--gold-soft); border-color: var(--gold-bright); }
     .assigned-chip {
-      background: rgba(251, 191, 36, 0.16);
+      background: var(--gold-soft);
       border: 1px solid var(--gold-border);
       color: var(--gold-bright);
       border-radius: 8px;
@@ -764,7 +1004,7 @@
       align-items: center;
       gap: 3px;
       background: rgba(5, 11, 24, 0.55);
-      border: 1px solid rgba(251, 191, 36, 0.32);
+      border: 1px solid var(--gold-border);
       color: #fde68a;
       border-radius: 6px;
       padding: 2px 6px;
@@ -773,7 +1013,7 @@
       margin: 2px 0 0;
       cursor: pointer;
     }
-    .assigned-time-btn:hover { background: rgba(251, 191, 36, 0.22); border-color: var(--gold-bright); }
+    .assigned-time-btn:hover { background: var(--gold-soft); border-color: var(--gold-bright); }
     .time-preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 
     .dragger-card {
@@ -809,7 +1049,7 @@
       padding: 9px 11px;
       border-radius: 11px;
       border: 1px solid var(--gold-border);
-      font-family: var(--font-khmer);
+      font-family: "Kantumruy Pro", var(--font-khmer), sans-serif;
       font-size: 13px;
       background: rgba(6, 14, 32, 0.88);
       color: var(--ink-light);
@@ -817,7 +1057,7 @@
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--gold-bright);
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22);
+      box-shadow: 0 0 0 3px var(--gold-soft);
     }
     input:disabled, select:disabled, textarea:disabled {
       background: rgba(15, 23, 42, 0.5);
@@ -828,7 +1068,7 @@
     button {
       border: none;
       cursor: pointer;
-      font-family: var(--font-khmer);
+      font-family: "Kantumruy Pro", var(--font-khmer), sans-serif;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -842,15 +1082,15 @@
 
     .btn-primary-grad {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
-      color: #060e20;
+      color: var(--theme-btn-ink);
       border-radius: 12px;
       padding: 10px 15px;
       font-size: 13px;
       margin-top: 12px;
-      box-shadow: 0 10px 22px rgba(251, 191, 36, 0.28);
+      box-shadow: 0 10px 22px var(--gold-soft);
     }
     .btn-gold-outline {
-      background: rgba(251, 191, 36, 0.14);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-border);
       border-radius: 12px;
@@ -868,7 +1108,7 @@
       margin: 0;
     }
     .btn-dark-pill {
-      background: rgba(251, 191, 36, 0.18);
+      background: var(--gold-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-border);
       border-radius: 10px;
@@ -879,7 +1119,7 @@
     .btn-outline-pill {
       background: rgba(15, 28, 58, 0.85);
       color: #e2e8f0;
-      border: 1px solid rgba(251, 191, 36, 0.25);
+      border: 1px solid var(--gold-border);
       border-radius: 10px;
       padding: 6px 10px;
       font-size: 11px;
@@ -887,7 +1127,7 @@
     }
 
     .staff-hero {
-      background: linear-gradient(135deg, #132854 0%, #0b1733 65%, rgba(251, 191, 36, 0.2) 100%);
+      background: linear-gradient(135deg, var(--navy-royal) 0%, var(--navy-deep) 65%, var(--gold-soft) 100%);
       border: 1.5px solid var(--gold-bright);
       color: var(--ink-light);
       border-radius: 22px;
@@ -918,9 +1158,9 @@
     }
     .staff-subnav-btn.active {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-warm));
-      color: #060e20;
+      color: var(--theme-btn-ink);
       border-color: var(--gold-bright);
-      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.25);
+      box-shadow: 0 4px 14px var(--gold-soft);
     }
     .staff-subpage { display: block; }
     .quick-4-grid {
@@ -931,7 +1171,7 @@
     }
     .quick-card-btn {
       margin: 0;
-      background: linear-gradient(155deg, #12254d 0%, #0a1630 100%);
+      background: linear-gradient(155deg, var(--navy-royal) 0%, var(--navy-deep) 100%);
       border: 1px solid var(--gold-border);
       border-radius: 18px;
       padding: 16px;
@@ -965,6 +1205,113 @@
       animation: genzPopIn 0.26s var(--ease-elastic) both;
     }
 
+    /* Full 5-Card Visual Seasonal Theme Picker Grid (Inside Modal) */
+    .theme-modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .template-card {
+      position: relative;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(6, 14, 32, 0.72);
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink-light);
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      margin: 0;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .template-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .template-card.active {
+      border-color: var(--gold-bright);
+      background: var(--gold-soft);
+      box-shadow: 0 0 0 2px var(--gold-bright);
+    }
+    .template-icon { font-size: 1.55rem; display: block; margin-bottom: 4px; }
+    .template-name-kh { font-size: 0.92rem; font-weight: 700; display: block; color: var(--gold-bright); }
+    .template-name-en { font-size: 0.78rem; color: var(--ink-muted); display: block; }
+    .template-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--ink-light);
+    }
+    .water-wave-strip {
+      margin-top: 14px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      opacity: 0.55;
+      animation: waveRipple 4s ease-in-out infinite;
+    }
+
+    .alert-toast-stack {
+      position: fixed;
+      top: 74px;
+      right: 16px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: min(390px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+    .alert-toast-card {
+      pointer-events: auto;
+      background: linear-gradient(145deg, #1b1122 0%, #0d1a38 100%);
+      border: 1.5px solid #ef4444;
+      box-shadow: 0 18px 42px rgba(2, 6, 23, 0.85), 0 0 22px rgba(239, 68, 68, 0.25);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: #fef2f2;
+      animation: genzPopIn 0.28s var(--ease-genz) both;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alert-toast-card.info-toast {
+      border-color: var(--gold-bright);
+      background: linear-gradient(145deg, var(--navy-royal) 0%, var(--navy-deep) 100%);
+      color: #fef9c3;
+      box-shadow: 0 18px 42px rgba(2, 6, 23, 0.82), 0 0 22px var(--gold-soft);
+    }
+    .alert-toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .alert-toast-body {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+    .alert-toast-close {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 11px;
+      margin: 0;
+    }
+
     @media (max-width: 980px) {
       .top-kpi-row, .mini-metrics-row, .qr-zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .building-layout, .split-two-col, .roster-grid-shell { grid-template-columns: 1fr; }
@@ -980,10 +1327,14 @@
       .brand-titles .km-name { font-size: 13px; }
       .nav-item-btn, .btn-outline-pill, .btn-dark-pill, .btn-gold-outline { min-height: 36px; }
       input, select, textarea { font-size: 16px; }
+      .theme-header-select { font-size: 12px; min-width: 105px; }
     }
   </style>
 </head>
-<body>
+<body data-theme="golden">
+  <!-- Live Looping Seasonal Animation Layer -->
+  <div id="live-animation-layer" aria-hidden="true"></div>
+
   <svg style="display:none;" aria-hidden="true">
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 1 0-14 0v5l-2 2v1h18v-1l-2-2Z"/></symbol>
     <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8 0h2v2h-2v-2Zm4 0h4v2h-4v-2Zm-4 4h4v2h-4v-2Zm6-2h2v4h-2v-4Z"/></symbol>
@@ -1046,6 +1397,19 @@
       </nav>
 
       <div class="header-right-tools">
+        <!-- Compact Live Seasonal Theme Selector -->
+        <div class="theme-control-bar" role="group" aria-label="Seasonal Theme Selector">
+          <select id="headerThemeSelect" class="theme-header-select" title="Select Seasonal Theme" onchange="applyThemeTemplate(this.value, true)">
+            <option value="golden">👑 Golden Classic</option>
+            <option value="christmas">🎄 Christmas</option>
+            <option value="khmer-new-year">🪷 Khmer New Year</option>
+            <option value="china-new-year">🏮 Chinese New Year</option>
+            <option value="water-festival">🚣 Water Festival</option>
+          </select>
+          <button type="button" id="headerAnimToggleBtn" class="theme-mini-btn" title="Pause / Resume Animation" onclick="toggleThemeAnimations()">⏸</button>
+          <button type="button" class="theme-mini-btn" title="Open Full Theme Picker" onclick="openThemePickerModal()">🎨 Themes</button>
+        </div>
+
         <div class="lang-switch-group" role="group" aria-label="Language">
           <button type="button" id="btnLangKm" class="lang-pill active" onclick="setLanguage('km')">ខ្មែរ</button>
           <button type="button" id="btnLangEn" class="lang-pill" onclick="setLanguage('en')">EN</button>
@@ -1078,6 +1442,9 @@
       <div id="loginSubtext" class="small" style="text-align:center; margin-bottom:14px;">
         សាលារៀនសុវណ្ណភូមិ ទីតាំងជម្ពូវ័នទី១
       </div>
+      <div style="text-align:center; margin-bottom:10px;">
+        <span id="loginThemePill" class="floor-g-chip" style="cursor:pointer; animation:pulseGlow 3.2s ease-in-out infinite;" onclick="openThemePickerModal()">✨ សុវណ្ណភូមិ (Golden Classic)</span>
+      </div>
 
       <label id="lblLoginUser" for="loginUsername">User ID ឬ Staff ID • User ID or Staff ID</label>
       <input id="loginUsername" type="text" autocomplete="username" />
@@ -1097,6 +1464,7 @@
 
     <div id="appView" class="hidden">
       <div id="liveAlertBanner" class="hidden" style="background:rgba(239,68,68,0.16); border:1.5px solid #ef4444; color:#fecaca; border-radius:16px; padding:12px 16px; margin-bottom:14px; font-weight:700; animation:goldRingPulse 2s infinite;"></div>
+      <div id="alertToastStack" class="alert-toast-stack" aria-live="polite"></div>
 
       <div id="adminBossWorkspace" class="hidden">
         <div class="active-page-header anim-card">
@@ -1283,7 +1651,7 @@
               <div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
                   <thead>
-                    <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
+                    <tr style="background:var(--gold-soft); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
                       <th style="padding:10px;">កូដ • Code</th>
                       <th style="padding:10px;">ឈ្មោះជាន់ • Floor Name</th>
                       <th style="padding:10px;">តំបន់ • Zones</th>
@@ -1318,7 +1686,7 @@
               <div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
                   <thead>
-                    <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
+                    <tr style="background:var(--gold-soft); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
                       <th style="padding:10px;">ID</th>
                       <th style="padding:10px;">ឈ្មោះតំបន់ • Zone</th>
                       <th style="padding:10px;">ជាន់ • Floor</th>
@@ -1370,7 +1738,8 @@
               </div>
 
               <div style="background:rgba(7,16,36,0.75); border:1px solid var(--gold-border); border-radius:16px; padding:12px;">
-                <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:8px;">បុគ្គលិក &amp; តួនាទី • Staff &amp; Positions</div>
+                <div style="font-weight:700; font-size:13px; color:var(--gold-bright); margin-bottom:4px;">បុគ្គលិក &amp; តួនាទី • Staff &amp; Positions</div>
+                <div id="adminRosterFoldersBar" class="dept-folder-bar hidden"></div>
                 <input id="rosterStaffFilter" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី..." oninput="renderWeeklyRoster()" style="margin-top:0; margin-bottom:8px;" />
                 <div id="draggableStaffPool"></div>
                 <div id="dropDeleteZone" class="drop-delete-zone" ondragover="event.preventDefault()" ondrop="handleDropToDelete(event)">
@@ -1407,7 +1776,7 @@
               </h2>
               <div style="display:flex; gap:8px; flex-wrap:wrap; width:100%; max-width:420px;">
                 <input id="staffTableSearch" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី, ID..." oninput="renderStaffDirectory()" style="flex:1 1 180px; margin:0;" />
-                <select id="staffDeptFilter" onchange="renderStaffDirectory()" style="flex:1 1 150px; margin:0;">
+                <select id="staffDeptFilter" onchange="onStaffDeptDropdownChange(this.value)" style="flex:1 1 150px; margin:0;">
                   <option value="ALL">គ្រប់ផ្នែក • All Depts</option>
                   <option value="Admin">Admin</option>
                   <option value="KGE">KGE</option>
@@ -1416,6 +1785,7 @@
                 </select>
               </div>
             </div>
+            <div id="adminStaffFoldersBar" class="dept-folder-bar hidden"></div>
 
             <div class="split-two-col">
               <form id="addStaffForm" onsubmit="handleAddStaff(event)" style="background:rgba(7,16,36,0.72); border:1px solid var(--gold-border); border-radius:16px; padding:14px;">
@@ -1462,7 +1832,7 @@
               <div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--gold-border); border-radius:16px; background:rgba(7,16,36,0.78);">
                 <table style="width:100%; border-collapse:collapse; min-width:540px; font-size:12px;">
                   <thead>
-                    <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
+                    <tr style="background:var(--gold-soft); color:var(--gold-bright); text-align:left; border-bottom:1px solid var(--gold-border);">
                       <th style="padding:10px;">ល.រ</th>
                       <th style="padding:10px;">ឈ្មោះបុគ្គលិក • Name</th>
                       <th style="padding:10px;">តួនាទី / ជាន់ • Position</th>
@@ -1554,7 +1924,7 @@
 
         <div id="staff-page-home" class="staff-subpage">
           <div class="staff-hero anim-card">
-            <div id="staffHeroDeptBadge" style="display:inline-block; background:rgba(251,191,36,0.2); border:1px solid var(--gold-bright); color:var(--gold-bright); border-radius:999px; padding:3px 12px; font-size:12px; font-weight:700; margin-bottom:8px;">
+            <div id="staffHeroDeptBadge" style="display:inline-block; background:var(--gold-soft); border:1px solid var(--gold-bright); color:var(--gold-bright); border-radius:999px; padding:3px 12px; font-size:12px; font-weight:700; margin-bottom:8px;">
               ផ្នែក • Operation
             </div>
             <div id="staffHeroTitle" style="font-size:22px; font-weight:700; color:var(--gold-bright);">ស្វាគមន៍ • Welcome</div>
@@ -1601,7 +1971,7 @@
               <h3 style="margin:0; font-size:16px; color:var(--gold-bright);">📷 ទំព័រស្កេន QR • QR Standby Check-In</h3>
               <button type="button" class="btn-outline-pill" onclick="openStaffPage('home')">← ត្រឡប់ទៅទំព័រដើម</button>
             </div>
-            <div class="small" style="margin-bottom:10px;">ស្កេនកូដ QR នៅតំបន់យាមរបស់អ្នកដើម្បីកត់ត្រាវត្តមានប្រចាំថ្ងៃ។</div>
+            <div class="small" style="margin-bottom:10px;">ស្កេនកូដ QR នៅតំបន់យាមរបស់អ្នកតាមម៉ោងដែលប្រធានផ្នែក ឬ Admin បានកំណត់។</div>
             <div id="staffQrMountSlot"></div>
           </div>
         </div>
@@ -1677,6 +2047,69 @@
         </div>
         <div id="qrScannerFeedback" class="small" style="font-weight:700; color:var(--gold-bright); margin-top:8px;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Full 5-Card Visual Seasonal Theme Picker Modal -->
+  <div id="themePickerModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeThemePickerModal()">
+    <div class="modal-card" style="width:min(760px, 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+        <div>
+          <h3 style="margin:0; font-size:17px; color:var(--gold-bright);">🎨 ជ្រើសរើសសំណាក • Live Cambodian &amp; Seasonal Themes</h3>
+          <div id="themeModalGreeting" class="small" style="margin-top:2px;">SPS-CPV1 Scanlog &amp; Live Cambodian Seasonal Template Switcher</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="modalAnimToggleBtn" class="btn-gold-outline" onclick="toggleThemeAnimations()">Pause Animation</button>
+          <button type="button" class="btn-outline-pill" onclick="closeThemePickerModal()">✕</button>
+        </div>
+      </div>
+
+      <div class="theme-modal-grid" id="template-grid">
+        <button type="button" class="template-card active" data-template="golden" onclick="applyThemeTemplate('golden', true)">
+          <span class="template-icon">👑</span>
+          <span class="template-name-kh">សុវណ្ណភូមិ (Golden)</span>
+          <span class="template-name-en">Golden Classic (Default)</span>
+          <span class="template-tag">Original Base · Gold Sparkles</span>
+        </button>
+
+        <button type="button" class="template-card" data-template="christmas" onclick="applyThemeTemplate('christmas', true)">
+          <span class="template-icon">🎄</span>
+          <span class="template-name-kh">បុណ្យណូអែល</span>
+          <span class="template-name-en">Christmas Holiday</span>
+          <span class="template-tag">Snowflakes &amp; Festive Lights</span>
+        </button>
+
+        <button type="button" class="template-card" data-template="khmer-new-year" onclick="applyThemeTemplate('khmer-new-year', true)">
+          <span class="template-icon">🪷</span>
+          <span class="template-name-kh">បុណ្យចូលឆ្នាំថ្មីប្រពៃណីជាតិ</span>
+          <span class="template-name-en">Khmer New Year (Moha Sangkran)</span>
+          <span class="template-tag">Angka / Champa &amp; Lotus</span>
+        </button>
+
+        <button type="button" class="template-card" data-template="china-new-year" onclick="applyThemeTemplate('china-new-year', true)">
+          <span class="template-icon">🏮</span>
+          <span class="template-name-kh">បុណ្យចូលឆ្នាំចិន</span>
+          <span class="template-name-en">Chinese New Year (Cambodia)</span>
+          <span class="template-tag">Lanterns &amp; Gold Ingots</span>
+        </button>
+
+        <button type="button" class="template-card" data-template="water-festival" onclick="applyThemeTemplate('water-festival', true)">
+          <span class="template-icon">🚣</span>
+          <span class="template-name-kh">ព្រះរាជពិធីបុណ្យអុំទូក</span>
+          <span class="template-name-en">Khmer Water Festival</span>
+          <span class="template-tag">Mekong Ripples &amp; Boats</span>
+        </button>
+      </div>
+
+      <div style="margin-top:14px; background:rgba(6,14,32,0.7); border:1px solid var(--gold-border); border-radius:14px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--gold-bright);">Active: <span id="modalThemeTitle">Golden Classic</span></div>
+          <div id="modalThemeDesc" class="small" style="margin-top:2px;">Your original Golden template with continuous looping gold sparkles and warm royal accents.</div>
+        </div>
+        <span id="modalAnimStatus" class="floor-g-chip">Active (Loop)</span>
+      </div>
+
+      <div class="water-wave-strip"></div>
     </div>
   </div>
 
@@ -1847,7 +2280,6 @@
     </div>
   </div>
 
-
   <div id="staffRequestConfirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeStaffRequestConfirmModal()">
     <div class="modal-card" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1877,8 +2309,9 @@
       <div style="background:rgba(7,16,36,0.85); border:1px solid var(--gold-border); border-radius:14px; padding:12px; font-size:13px; line-height:1.7;">
         <div><strong>Staff • បុគ្គលិក:</strong> <span id="confirmLogStaff">-</span></div>
         <div><strong>Zone / Floor • តំបន់/ជាន់:</strong> <span id="confirmLogZone">-</span></div>
+        <div><strong>Duty Window • ម៉ោងកំណត់:</strong> <span id="confirmLogWindow" style="color:var(--gold-bright); font-weight:700;">-</span></div>
         <div><strong>Scanned Payload • កូដ QR:</strong> <span id="confirmLogPayload" class="small" style="word-break:break-all;">-</span></div>
-        <div><strong>Timestamp • ម៉ោង:</strong> <span id="confirmLogTime">-</span></div>
+        <div><strong>Timestamp • ម៉ោងស្កេន:</strong> <span id="confirmLogTime">-</span></div>
         <div><strong>Standby Window • ពេលកំណត់:</strong> <span style="color:#4ade80; font-weight:700;">20 mins active on confirm</span></div>
       </div>
       <label for="confirmLogNote" style="margin-top:10px;">Note / Remarks • កំណត់សម្គាល់ (Optional)</label>
@@ -1892,6 +2325,155 @@
 
   <script>
   (() => {
+    /* =====================================================================
+       LIVE CAMBODIAN & SEASONAL THEME ENGINE (sps_cpv1_template_v2)
+       ===================================================================== */
+    const THEME_STORAGE_KEY = "sps_cpv1_template_v2";
+    const SEASONAL_TEMPLATES = {
+      golden: {
+        labelKh: "សុវណ្ណភូមិ (Golden Classic)",
+        labelEn: "Golden Classic",
+        badge: "Default: Golden",
+        greeting: "អរុណសួស្តី! Golden Classic Live Loop",
+        desc: "Your original Golden template with continuous looping gold sparkles and warm royal accents.",
+        symbols: ["✨", "✦", "👑", "💛"],
+        mode: "fall",
+        count: 24
+      },
+      christmas: {
+        labelKh: "បុណ្យណូអែល (Christmas)",
+        labelEn: "Christmas Holiday",
+        badge: "Seasonal: Christmas",
+        greeting: "រីករាយបុណ្យណូអែល! Festive Holiday Loop",
+        desc: "Pine & holiday palette with continuous looping snowflakes, stars, and ornaments.",
+        symbols: ["❄️", "🎄", "⭐", "🎁"],
+        mode: "fall",
+        count: 28
+      },
+      "khmer-new-year": {
+        labelKh: "បុណ្យចូលឆ្នាំថ្មីប្រពៃណីជាតិ",
+        labelEn: "Khmer New Year",
+        badge: "Cambodia: Moha Sangkran",
+        greeting: "សួស្តីឆ្នាំថ្មី! Moha Sangkran Celebration",
+        desc: "Cambodian New Year palette with looping lotus blossoms, champa flowers, and festive gold.",
+        symbols: ["🪷", "🌸", "✨", "🌼"],
+        mode: "fall",
+        count: 26
+      },
+      "china-new-year": {
+        labelKh: "បុណ្យចូលឆ្នាំចិន",
+        labelEn: "Chinese New Year",
+        badge: "Cambodia: Spring Festival",
+        greeting: "ហេងៗ! Lunar New Year Celebration",
+        desc: "Crimson & gold festive theme with rising lanterns, fireworks, and lucky gold motifs.",
+        symbols: ["🏮", "🧧", "✨", "🎆"],
+        mode: "rise",
+        count: 22
+      },
+      "water-festival": {
+        labelKh: "ព្រះរាជពិធីបុណ្យអុំទូក",
+        labelEn: "Khmer Water Festival",
+        badge: "Cambodia: Bon Om Touk",
+        greeting: "សប្បាយរីករាយបុណ្យអុំទូក! Bon Om Touk",
+        desc: "River indigo & sky palette with looping water droplets, boats, and festival lights.",
+        symbols: ["💧", "🚣", "🌊", "✨"],
+        mode: "fall",
+        count: 26
+      }
+    };
+
+    let currentThemeKey = "golden";
+    let themeAnimationsPaused = false;
+
+    function buildLoopParticles(cfg) {
+      const layer = document.getElementById("live-animation-layer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      for (let i = 0; i < cfg.count; i++) {
+        const el = document.createElement("span");
+        el.className = "anim-particle";
+        el.textContent = cfg.symbols[i % cfg.symbols.length];
+
+        const leftPct = ((i * 37) % 96) + 2;
+        const sizeRem = 0.95 + ((i * 19) % 10) * 0.11;
+        const durationSec = 7.5 + ((i * 13) % 8);
+        const delaySec = -((i * 1.7) % durationSec);
+        const driftPx = ((i % 2 === 0 ? 1 : -1) * (25 + ((i * 11) % 45))) + "px";
+        const spinDeg = ((i % 2 === 0 ? 1 : -1) * (240 + ((i * 29) % 360))) + "deg";
+
+        el.style.left = leftPct + "%";
+        el.style.fontSize = sizeRem.toFixed(2) + "rem";
+        el.style.setProperty("--drift-x", driftPx);
+        el.style.setProperty("--spin-deg", spinDeg);
+
+        const animName = cfg.mode === "rise" ? "floatRiseLoop" : "fallLoop";
+        el.style.animation = `${animName} ${durationSec}s linear ${delaySec}s infinite`;
+        el.style.animationPlayState = themeAnimationsPaused ? "paused" : "running";
+        layer.appendChild(el);
+      }
+    }
+
+    function applyThemeTemplate(key, save = true) {
+      const cfgKey = SEASONAL_TEMPLATES[key] ? key : "golden";
+      currentThemeKey = cfgKey;
+      const data = SEASONAL_TEMPLATES[cfgKey];
+
+      document.body.setAttribute("data-theme", cfgKey);
+
+      const headerSel = document.getElementById("headerThemeSelect");
+      if (headerSel) headerSel.value = cfgKey;
+
+      const loginPill = document.getElementById("loginThemePill");
+      if (loginPill) loginPill.textContent = `✨ ${data.labelKh}`;
+
+      const modalGreeting = document.getElementById("themeModalGreeting");
+      if (modalGreeting) modalGreeting.textContent = data.greeting;
+
+      const modalTitle = document.getElementById("modalThemeTitle");
+      if (modalTitle) modalTitle.textContent = data.labelEn;
+
+      const modalDesc = document.getElementById("modalThemeDesc");
+      if (modalDesc) modalDesc.textContent = data.desc;
+
+      document.querySelectorAll("#template-grid .template-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.template === cfgKey);
+      });
+
+      buildLoopParticles(data);
+
+      if (save) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, cfgKey); } catch (_) {}
+      }
+    }
+
+    function toggleThemeAnimations() {
+      themeAnimationsPaused = !themeAnimationsPaused;
+      const layer = document.getElementById("live-animation-layer");
+      if (layer) {
+        layer.querySelectorAll(".anim-particle").forEach((p) => {
+          p.style.animationPlayState = themeAnimationsPaused ? "paused" : "running";
+        });
+      }
+      const hdrBtn = document.getElementById("headerAnimToggleBtn");
+      if (hdrBtn) hdrBtn.textContent = themeAnimationsPaused ? "▶" : "⏸";
+
+      const modalBtn = document.getElementById("modalAnimToggleBtn");
+      if (modalBtn) modalBtn.textContent = themeAnimationsPaused ? "Resume Animation" : "Pause Animation";
+
+      const modalStatus = document.getElementById("modalAnimStatus");
+      if (modalStatus) modalStatus.textContent = themeAnimationsPaused ? "Paused" : "Active (Loop)";
+    }
+
+    function openThemePickerModal() {
+      document.getElementById("themePickerModal")?.classList.remove("hidden");
+    }
+    function closeThemePickerModal() {
+      document.getElementById("themePickerModal")?.classList.add("hidden");
+    }
+
+    /* =====================================================================
+       PRIMARY SPSCPV1 APPLICATION (Firebase + Roster + QR + Incidents)
+       ===================================================================== */
     const firebaseConfig = {
       apiKey: "AIzaSyBdI2mV9tzINW2cAjJeZsuxAf9wFhKIvrU",
       authDomain: "test-a8b1b.firebaseapp.com",
@@ -1933,6 +2515,7 @@
     const AUTO_SYNC_INTERVAL_MS = 4000;
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const DEPARTMENTS = ["Admin", "KGE", "GEP", "Operation"];
+    const ADMIN_FOLDERS = ["ALL", "KGE", "GEP", "Operation"];
 
     const DEFAULT_FLOORS = [
       { code: "FL G", name: "ជាន់ផ្ទាល់ដី • Ground Floor" },
@@ -2177,6 +2760,7 @@
     let currentLang = "km";
     let currentUser = null;
     let activePageKey = "overview";
+    let activeAdminDeptFolder = "ALL";
     let chartRange = 7;
     let chartMode = "stacked";
     let incidentFilter = "ALL";
@@ -2224,7 +2808,12 @@
 
     function getScopedStaffList() {
       const all = getStaffList();
-      if (isAdmin()) return all;
+      if (isAdmin()) {
+        if (activeAdminDeptFolder && activeAdminDeptFolder !== "ALL") {
+          return all.filter((s) => String(s.department || "").toUpperCase() === activeAdminDeptFolder.toUpperCase());
+        }
+        return all;
+      }
       if (isBoss()) return all.filter((s) => s.department === currentUser.department && normalizeRole(s.role) === "STAFF");
       return all.filter((s) => normalizeIdValue(s.userId) === normalizeIdValue(currentUser?.userId));
     }
@@ -2236,6 +2825,53 @@
         return target.department === currentUser.department && normalizeRole(target.role) === "STAFF";
       }
       return false;
+    }
+
+    function setAdminDeptFolder(folderKey) {
+      if (!isAdmin()) return;
+      activeAdminDeptFolder = ADMIN_FOLDERS.includes(folderKey) ? folderKey : "ALL";
+      const deptFilterEl = document.getElementById("staffDeptFilter");
+      if (deptFilterEl) deptFilterEl.value = activeAdminDeptFolder;
+      renderAdminDeptFolders();
+      renderStaffDirectory();
+      renderWeeklyRoster();
+    }
+
+    function onStaffDeptDropdownChange(val) {
+      if (isAdmin()) {
+        activeAdminDeptFolder = ADMIN_FOLDERS.includes(val) ? val : "ALL";
+        renderAdminDeptFolders();
+      }
+      renderStaffDirectory();
+      renderWeeklyRoster();
+    }
+
+    function renderAdminDeptFolders() {
+      const bars = [
+        document.getElementById("adminRosterFoldersBar"),
+        document.getElementById("adminStaffFoldersBar")
+      ];
+      if (!isAdmin()) {
+        bars.forEach((b) => { if (b) { b.classList.add("hidden"); b.innerHTML = ""; } });
+        return;
+      }
+
+      const allStaff = getStaffList().filter((s) => normalizeRole(s.role) === "STAFF");
+      const folderMeta = [
+        { key: "ALL", label: "📁 All", count: allStaff.length },
+        { key: "KGE", label: "📁 KGE", count: allStaff.filter((s) => String(s.department || "").toUpperCase() === "KGE").length },
+        { key: "GEP", label: "📁 GEP", count: allStaff.filter((s) => String(s.department || "").toUpperCase() === "GEP").length },
+        { key: "Operation", label: "📁 Operation", count: allStaff.filter((s) => String(s.department || "").toUpperCase() === "OPERATION").length }
+      ];
+
+      bars.forEach((b) => {
+        if (!b) return;
+        b.classList.remove("hidden");
+        b.innerHTML = folderMeta.map((f) => {
+          const active = activeAdminDeptFolder === f.key ? "active" : "";
+          return `<button type="button" class="dept-folder-btn ${active}" onclick="setAdminDeptFolder('${f.key}')">${f.label} (${f.count})</button>`;
+        }).join("");
+      });
     }
 
     function loadJson(key, fallback) {
@@ -2250,29 +2886,17 @@
     }
 
     const getFloorsList = () => loadJson(STORAGE_FLOORS_KEY, DEFAULT_FLOORS);
-    const setFloorsList = (v) => {
-      saveJson(STORAGE_FLOORS_KEY, v);
-      pushSystemConfigToCloud({ floors: v });
-    };
+    const setFloorsList = (v) => { saveJson(STORAGE_FLOORS_KEY, v); pushSystemConfigToCloud({ floors: v }); };
     const getStaffList = () => loadJson(STORAGE_STAFF_KEY, DEFAULT_STAFF);
     const setStaffList = (v) => saveJson(STORAGE_STAFF_KEY, v);
     const getZonesList = () => loadJson(STORAGE_ZONES_KEY, DEFAULT_ZONES);
-    const setZonesList = (v) => {
-      saveJson(STORAGE_ZONES_KEY, v);
-      pushAppStateToCloud({ zones: v });
-    };
+    const setZonesList = (v) => { saveJson(STORAGE_ZONES_KEY, v); pushAppStateToCloud({ zones: v }); };
     const getIncidentsList = () => loadJson(STORAGE_INC_KEY, DEFAULT_INCIDENTS);
-    const setIncidentsList = (v) => {
-      saveJson(STORAGE_INC_KEY, v);
-      pushAppStateToCloud({ incidents: v });
-    };
+    const setIncidentsList = (v) => { saveJson(STORAGE_INC_KEY, v); pushAppStateToCloud({ incidents: v }); };
     const getRosterAssignments = () => loadJson(STORAGE_ROSTER_KEY, {});
     const setRosterAssignments = (v) => saveJson(STORAGE_ROSTER_KEY, v);
     const getAnalyticsData = () => loadJson(STORAGE_ANALYTICS_KEY, DEFAULT_ANALYTICS);
-    const setAnalyticsData = (v) => {
-      saveJson(STORAGE_ANALYTICS_KEY, v);
-      pushAppStateToCloud({ analytics: v });
-    };
+    const setAnalyticsData = (v) => { saveJson(STORAGE_ANALYTICS_KEY, v); pushAppStateToCloud({ analytics: v }); };
 
     function mapFirestoreUserDoc(doc) {
       const d = doc.data() || {};
@@ -2295,10 +2919,7 @@
       writeLocalOnly(STORAGE_STAFF_KEY, normalized);
       if (currentUser) {
         const updatedSelf = normalized.find((u) => normalizeIdValue(u.userId) === normalizeIdValue(currentUser.userId));
-        if (!updatedSelf) {
-          logout();
-          return normalized;
-        }
+        if (!updatedSelf) { logout(); return normalized; }
         currentUser = { ...updatedSelf, role: normalizeRole(updatedSelf.role) };
         document.getElementById("hdrUserName").textContent = `${currentUser.fullName} (${currentUser.department})`;
         document.getElementById("hdrRolePill").textContent = currentUser.role === "MAIN_ADMIN" ? "ADMIN" : (currentUser.role === "BOSS" ? "SUPERVISOR" : "STAFF");
@@ -2313,9 +2934,7 @@
       try {
         const snap = await db.collection(USERS_COLLECTION).get();
         const cloudList = snap.docs.map(mapFirestoreUserDoc);
-        if (cloudList.length > 0) {
-          return applyCloudStaffSnapshot(cloudList);
-        }
+        if (cloudList.length > 0) return applyCloudStaffSnapshot(cloudList);
         if (localList.length > 0) {
           await Promise.all(localList.map((u) => pushStaffToCloud(u)));
           return localList;
@@ -2423,40 +3042,70 @@
 
     function applyCloudConfigDoc(data) {
       if (!data || typeof data !== "object") return;
-      if (Array.isArray(data.floors) && data.floors.length > 0) {
-        writeLocalOnly(STORAGE_FLOORS_KEY, data.floors);
-      }
-      if (typeof data.radiusMeters === "number" && data.radiusMeters > 0) {
-        zoneRuntime.radiusMeters = data.radiusMeters;
-      }
-      if (data.floorAnchors && typeof data.floorAnchors === "object") {
-        zoneRuntime.floorAnchors = data.floorAnchors;
-      }
-      writeLocalOnly(STORAGE_ZONE_KEY, {
-        radiusMeters: zoneRuntime.radiusMeters,
-        floorAnchors: zoneRuntime.floorAnchors
-      });
+      if (Array.isArray(data.floors) && data.floors.length > 0) writeLocalOnly(STORAGE_FLOORS_KEY, data.floors);
+      if (typeof data.radiusMeters === "number" && data.radiusMeters > 0) zoneRuntime.radiusMeters = data.radiusMeters;
+      if (data.floorAnchors && typeof data.floorAnchors === "object") zoneRuntime.floorAnchors = data.floorAnchors;
+      writeLocalOnly(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
     }
 
     let lastNotifiedAlertId = "";
 
-    function triggerDashboardAlert(message, alertId = "") {
+    function playAlertChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(587.33, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+        setTimeout(() => { ctx.close().catch(() => {}); }, 350);
+      } catch (_) {}
+    }
+
+    function showAlertToast(message, variant = "alert") {
+      const stack = document.getElementById("alertToastStack");
+      if (!stack || !message) return;
+      const card = document.createElement("div");
+      card.className = `alert-toast-card ${variant === "info" ? "info-toast" : ""}`;
+      const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      card.innerHTML = `
+        <div class="alert-toast-head">
+          <span>${variant === "info" ? "🔔 SPSCPV1 Alert Status" : "🚨 SPSCPV1 Urgent Alert"} • ${timeLabel}</span>
+          <button type="button" class="alert-toast-close" aria-label="Dismiss">✕</button>
+        </div>
+        <div class="alert-toast-body"></div>
+      `;
+      card.querySelector(".alert-toast-body").textContent = message;
+      card.querySelector(".alert-toast-close").addEventListener("click", () => card.remove());
+      stack.prepend(card);
+      while (stack.children.length > 4) stack.lastElementChild.remove();
+      setTimeout(() => { if (card.isConnected) card.remove(); }, 9000);
+    }
+
+    function triggerDashboardAlert(message, alertId = "", variant = "alert") {
       const banner = document.getElementById("liveAlertBanner");
       if (banner && message) {
         banner.classList.remove("hidden");
         banner.textContent = message;
       }
-      if (
-        zoneRuntime.alertsEnabled &&
-        "Notification" in window &&
-        Notification.permission === "granted" &&
-        message &&
-        (!alertId || alertId !== lastNotifiedAlertId)
-      ) {
+      const isNewAlert = Boolean(message) && (!alertId || alertId !== lastNotifiedAlertId);
+      if (isNewAlert) {
         if (alertId) lastNotifiedAlertId = alertId;
-        try {
-          new Notification("SPSCPV1 Dashboard Alert", { body: message });
-        } catch (_) {}
+        showAlertToast(message, variant);
+        if (zoneRuntime.alertsEnabled) {
+          playAlertChime();
+          if ("Notification" in window && Notification.permission === "granted") {
+            try { new Notification("SPSCPV1 Dashboard Alert", { body: message }); } catch (_) {}
+          }
+        }
       }
     }
 
@@ -2464,9 +3113,7 @@
       const banner = document.getElementById("liveAlertBanner");
       if (!banner) return;
       const all = getIncidentsList();
-      const scoped = isAdmin()
-        ? all
-        : all.filter((i) => !i.department || i.department === currentUser?.department);
+      const scoped = isAdmin() ? all : all.filter((i) => !i.department || i.department === currentUser?.department);
       const openItems = scoped.filter((i) => !i.resolved);
       if (openItems.length > 0) {
         const latest = openItems[0];
@@ -2480,27 +3127,20 @@
 
     function applyCloudAppStateDoc(data) {
       if (!data || typeof data !== "object") return;
-      const prevOpenIds = new Set(
-        getIncidentsList()
-          .filter((i) => !i.resolved)
-          .map((i) => i.id)
-      );
-      if (Array.isArray(data.zones) && data.zones.length > 0) {
-        writeLocalOnly(STORAGE_ZONES_KEY, data.zones);
-      }
+      const prevOpenIds = new Set(getIncidentsList().filter((i) => !i.resolved).map((i) => i.id));
+      if (Array.isArray(data.zones) && data.zones.length > 0) writeLocalOnly(STORAGE_ZONES_KEY, data.zones);
       if (Array.isArray(data.incidents)) {
         writeLocalOnly(STORAGE_INC_KEY, data.incidents);
         const newlyOpened = data.incidents.find((i) => !i.resolved && !prevOpenIds.has(i.id));
         if (newlyOpened) {
           triggerDashboardAlert(
             `🔔 New Staff Request / Alert: ${newlyOpened.title} — ${newlyOpened.desc} (${newlyOpened.reporter || "Staff"})`,
-            newlyOpened.id
+            newlyOpened.id,
+            "alert"
           );
         }
       }
-      if (data.analytics && typeof data.analytics === "object") {
-        writeLocalOnly(STORAGE_ANALYTICS_KEY, data.analytics);
-      }
+      if (data.analytics && typeof data.analytics === "object") writeLocalOnly(STORAGE_ANALYTICS_KEY, data.analytics);
     }
 
     async function syncStandbyDocsFromCloud() {
@@ -2527,9 +3167,7 @@
       unsubUsers = db.collection(USERS_COLLECTION).onSnapshot(
         (snap) => {
           const cloudList = snap.docs.map(mapFirestoreUserDoc);
-          if (cloudList.length > 0 || !snap.metadata.hasPendingWrites) {
-            applyCloudStaffSnapshot(cloudList);
-          }
+          if (cloudList.length > 0 || !snap.metadata.hasPendingWrites) applyCloudStaffSnapshot(cloudList);
         },
         (err) => console.error("Realtime app_users listener error:", err)
       );
@@ -2546,20 +3184,14 @@
 
       unsubConfig = db.collection(STANDBY_COLLECTION).doc(SYSTEM_CONFIG_DOC_ID).onSnapshot(
         (doc) => {
-          if (doc.exists) {
-            applyCloudConfigDoc(doc.data());
-            refreshAutoSyncSnapshot(true);
-          }
+          if (doc.exists) { applyCloudConfigDoc(doc.data()); refreshAutoSyncSnapshot(true); }
         },
         (err) => console.error("Realtime system_config listener error:", err)
       );
 
       unsubAppState = db.collection(STANDBY_COLLECTION).doc(APP_STATE_DOC_ID).onSnapshot(
         (doc) => {
-          if (doc.exists) {
-            applyCloudAppStateDoc(doc.data());
-            refreshAutoSyncSnapshot(true);
-          }
+          if (doc.exists) { applyCloudAppStateDoc(doc.data()); refreshAutoSyncSnapshot(true); }
         },
         (err) => console.error("Realtime app_state listener error:", err)
       );
@@ -2581,9 +3213,7 @@
       const sig = computeStateSignature();
       if (forceRender || sig !== lastSnapshotSignature) {
         lastSnapshotSignature = sig;
-        if (currentUser) {
-          renderAllViews();
-        }
+        if (currentUser) renderAllViews();
       }
     }
 
@@ -2593,13 +3223,9 @@
       attachRealtimeListeners();
       setInterval(() => {
         const clockBadge = document.getElementById("liveRealCalendarClock");
-        if (clockBadge && currentUser) {
-          clockBadge.textContent = formatRealDateTime(new Date());
-        }
+        if (clockBadge && currentUser) clockBadge.textContent = formatRealDateTime(new Date());
         const staffDateEl = document.getElementById("staffTodayDateText");
-        if (staffDateEl && currentUser && isStaff()) {
-          staffDateEl.textContent = formatRealDateTime(new Date());
-        }
+        if (staffDateEl && currentUser && isStaff()) staffDateEl.textContent = formatRealDateTime(new Date());
       }, 1000);
       autoSyncTimerId = setInterval(() => {
         Promise.all([syncStaffFromCloud(), syncRosterFromCloud(), syncStandbyDocsFromCloud()]).then(() => refreshAutoSyncSnapshot(false));
@@ -2607,9 +3233,8 @@
     }
 
     window.addEventListener("storage", (ev) => {
-      if (!ev.key || ev.key.startsWith("spscpv1_")) {
-        refreshAutoSyncSnapshot(true);
-      }
+      if (!ev.key || ev.key.startsWith("spscpv1_")) refreshAutoSyncSnapshot(true);
+      if (ev.key === THEME_STORAGE_KEY && ev.newValue) applyThemeTemplate(ev.newValue, false);
     });
 
     function clearAnalyticsData() {
@@ -2661,21 +3286,9 @@
       const filterDeptSel = document.getElementById("staffDeptFilter");
 
       if (isBoss()) {
-        if (stDeptSel) {
-          stDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department}</option>`;
-          stDeptSel.value = currentUser.department;
-          stDeptSel.disabled = true;
-        }
-        if (editDeptSel) {
-          editDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department}</option>`;
-          editDeptSel.value = currentUser.department;
-          editDeptSel.disabled = true;
-        }
-        if (filterDeptSel) {
-          filterDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department} (My Dept Only)</option>`;
-          filterDeptSel.value = currentUser.department;
-          filterDeptSel.disabled = true;
-        }
+        if (stDeptSel) { stDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department}</option>`; stDeptSel.value = currentUser.department; stDeptSel.disabled = true; }
+        if (editDeptSel) { editDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department}</option>`; editDeptSel.value = currentUser.department; editDeptSel.disabled = true; }
+        if (filterDeptSel) { filterDeptSel.innerHTML = `<option value="${currentUser.department}">${currentUser.department} (My Dept Only)</option>`; filterDeptSel.value = currentUser.department; filterDeptSel.disabled = true; }
       } else {
         if (stDeptSel) {
           stDeptSel.disabled = false;
@@ -2691,11 +3304,8 @@
         }
         if (filterDeptSel) {
           filterDeptSel.disabled = false;
-          const prev = filterDeptSel.value;
-          filterDeptSel.innerHTML = [
-            `<option value="ALL">គ្រប់ផ្នែក • All Depts</option>`,
-            ...DEPARTMENTS.map((d) => `<option value="${d}">${d}</option>`)
-          ].join("");
+          const prev = activeAdminDeptFolder || filterDeptSel.value || "ALL";
+          filterDeptSel.innerHTML = [`<option value="ALL">គ្រប់ផ្នែក • All Depts</option>`, ...DEPARTMENTS.map((d) => `<option value="${d}">${d}</option>`)].join("");
           if (prev === "ALL" || DEPARTMENTS.includes(prev)) filterDeptSel.value = prev;
         }
       }
@@ -2703,42 +3313,16 @@
 
     function syncFloorDropdownsEverywhere() {
       const floors = getFloorsList();
-      if (buildingFloorFilter !== "ALL" && !floors.some((f) => f.code === buildingFloorFilter)) {
-        buildingFloorFilter = "ALL";
-      }
-
-      const znSel = document.getElementById("znFloorSelect");
-      if (znSel) {
-        const cur = znSel.value;
-        znSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
-        if (floors.some((f) => f.code === cur)) znSel.value = cur;
-      }
-
-      const stFloorSel = document.getElementById("stFloor");
-      if (stFloorSel) {
-        const cur = stFloorSel.value;
-        stFloorSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
-        if (floors.some((f) => f.code === cur)) stFloorSel.value = cur;
-      }
-
-      const editFloorSel = document.getElementById("editFloor");
-      if (editFloorSel) {
-        const cur = editFloorSel.value;
-        editFloorSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
-        if (floors.some((f) => f.code === cur)) editFloorSel.value = cur;
-      }
-
-      const cfgFloorSel = document.getElementById("cfgFloorSelect");
-      if (cfgFloorSel) {
-        const cur = cfgFloorSel.value;
-        cfgFloorSel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
-        if (floors.some((f) => f.code === cur)) cfgFloorSel.value = cur;
-      }
-
+      if (buildingFloorFilter !== "ALL" && !floors.some((f) => f.code === buildingFloorFilter)) buildingFloorFilter = "ALL";
+      ["znFloorSelect", "stFloor", "editFloor", "cfgFloorSelect"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const cur = sel.value;
+        sel.innerHTML = floors.map((f) => `<option value="${f.code}">${f.code} — ${f.name}</option>`).join("");
+        if (floors.some((f) => f.code === cur)) sel.value = cur;
+      });
       floors.forEach((f) => {
-        if (!zoneRuntime.floorAnchors[f.code]) {
-          zoneRuntime.floorAnchors[f.code] = [{ lat: null, lng: null }, { lat: null, lng: null }];
-        }
+        if (!zoneRuntime.floorAnchors[f.code]) zoneRuntime.floorAnchors[f.code] = [{ lat: null, lng: null }, { lat: null, lng: null }];
       });
     }
 
@@ -2789,7 +3373,6 @@
       setFloorsList(remaining);
       pushSystemConfigToCloud({ floors: remaining, floorAnchors: zoneRuntime.floorAnchors });
       pushAppStateToCloud({ zones: updatedZones });
-
       renderAllViews();
     }
 
@@ -2798,7 +3381,6 @@
       if (!tbody) return;
       const floors = getFloorsList();
       const zones = getZonesList();
-
       tbody.innerHTML = floors.map((f) => {
         const zCount = zones.filter((z) => z.band === f.code).length;
         return `
@@ -2851,15 +3433,9 @@
       const supSummary = document.getElementById("supervisorZonesSummary");
       const flHeading = document.getElementById("floorManagerHeading");
       const flSub = document.getElementById("floorManagerSubtext");
-      if (supBanner) {
-        supBanner.classList.toggle("hidden", !boss);
-      }
+      if (supBanner) supBanner.classList.toggle("hidden", !boss);
       if (boss) {
-        const floorCount = getFloorsList().length;
-        const zoneCount = getZonesList().length;
-        if (supSummary) {
-          supSummary.textContent = `${currentUser?.department || "Department"} Supervisor • ${floorCount} Floors & ${zoneCount} Duty Zones available for roster assignment.`;
-        }
+        if (supSummary) supSummary.textContent = `${currentUser?.department || "Department"} Supervisor • ${getFloorsList().length} Floors & ${getZonesList().length} Duty Zones available for roster assignment.`;
         if (flHeading) flHeading.textContent = "🏢 បញ្ជីជាន់អគារ • Building Floors Reference";
         if (flSub) flSub.textContent = `Supervisor view (${currentUser?.department || "Department"}) — Full-width floor & zone reference for scheduling duty shifts.`;
       } else {
@@ -2870,17 +3446,8 @@
       document.getElementById("addStaffForm")?.classList.toggle("hidden", !(admin || boss));
       const stRoleSel = document.getElementById("stRole");
       if (stRoleSel) {
-        if (boss) {
-          stRoleSel.innerHTML = `<option value="STAFF">STAFF</option>`;
-          stRoleSel.value = "STAFF";
-          stRoleSel.disabled = true;
-        } else {
-          stRoleSel.innerHTML = `
-            <option value="STAFF">STAFF</option>
-            <option value="BOSS">BOSS (Supervisor)</option>
-            <option value="MAIN_ADMIN">ADMIN</option>`;
-          stRoleSel.disabled = false;
-        }
+        if (boss) { stRoleSel.innerHTML = `<option value="STAFF">STAFF</option>`; stRoleSel.value = "STAFF"; stRoleSel.disabled = true; }
+        else { stRoleSel.innerHTML = `<option value="STAFF">STAFF</option><option value="BOSS">BOSS (Supervisor)</option><option value="MAIN_ADMIN">ADMIN</option>`; stRoleSel.disabled = false; }
       }
 
       ["cfgCatchMeters", "cfgLat", "cfgLng", "btnCaptureGpsAnchor"].forEach((id) => {
@@ -2891,7 +3458,7 @@
       const noteEl = document.getElementById("anchorPermissionNote");
       if (noteEl) {
         noteEl.textContent = admin
-          ? "ADMIN Access: Full control across all departments (Admin, KGE, GEP, Operation), floors, zones, roster & QR anchors."
+          ? "ADMIN Access: Full control across folders (KGE, GEP, Operation), floors, zones, roster & QR anchors."
           : boss
             ? `Supervisor Access (${currentUser.department}): You can view & control STAFF belonging to the ${currentUser.department} department only.`
             : "STAFF Access: View-only profile & QR Scan.";
@@ -2900,7 +3467,7 @@
       const rosterNote = document.getElementById("rosterScopeNote");
       if (rosterNote) {
         rosterNote.textContent = admin
-          ? "ADMIN Mode (Mon–Sat): Assign & manage staff across all departments (Admin, KGE, GEP, Operation)."
+          ? `ADMIN Mode (Mon–Sat): Folder [${activeAdminDeptFolder}] • Assign & manage shift times across KGE, GEP, Operation & Admin.`
           : boss
             ? `Supervisor Mode (${currentUser.department}, Mon–Sat): You can assign & manage STAFF from ${currentUser.department} only.`
             : "";
@@ -2919,10 +3486,7 @@
       const errEl = document.getElementById("loginErrorMsg");
       const btn = document.getElementById("loginSubmitBtn");
       if (errEl) errEl.textContent = "";
-      if (!idInput) {
-        if (errEl) errEl.textContent = "Please enter User ID or Staff ID";
-        return;
-      }
+      if (!idInput) { if (errEl) errEl.textContent = "Please enter User ID or Staff ID"; return; }
 
       if (btn) btn.disabled = true;
       const list = await syncStaffFromCloud();
@@ -2934,17 +3498,12 @@
         const sNum = normalizeNumericId(sId);
         return uId === idInput || sId === idInput || (numInput && sNum === numInput);
       });
-      if (!found) {
-        if (errEl) errEl.textContent = "Account not found • រកមិនឃើញគណនី";
-        return;
-      }
+      if (!found) { if (errEl) errEl.textContent = "Account not found • រកមិនឃើញគណនី"; return; }
       const storedPw = String(found.password ?? "").replace(/^'+/, "").trim();
-      if (storedPw && storedPw !== pwInput) {
-        if (errEl) errEl.textContent = "Incorrect password • ពាក្យសម្ងាត់មិនត្រឹមត្រូវ";
-        return;
-      }
+      if (storedPw && storedPw !== pwInput) { if (errEl) errEl.textContent = "Incorrect password • ពាក្យសម្ងាត់មិនត្រឹមត្រូវ"; return; }
 
       currentUser = { ...found, role: normalizeRole(found.role) };
+      activeAdminDeptFolder = "ALL";
       await Promise.all([syncRosterFromCloud(), syncStandbyDocsFromCloud()]);
       document.getElementById("loginView")?.classList.add("hidden");
       document.getElementById("appView")?.classList.remove("hidden");
@@ -2971,6 +3530,7 @@
       if (unsubConfig) { unsubConfig(); unsubConfig = null; }
       if (unsubAppState) { unsubAppState(); unsubAppState = null; }
       currentUser = null;
+      activeAdminDeptFolder = "ALL";
       document.getElementById("loggedUserBar")?.classList.add("hidden");
       document.getElementById("topNavLinks")?.classList.add("hidden");
       document.getElementById("appView")?.classList.add("hidden");
@@ -2999,10 +3559,7 @@
     }
 
     function formatCalendarDayLabel(dateObj) {
-      const m = dateObj.getMonth() + 1;
-      const d = dateObj.getDate();
-      const wd = dateObj.toLocaleDateString("en-US", { weekday: "short" });
-      return `${d}/${m} (${wd})`;
+      return `${dateObj.getDate()}/${dateObj.getMonth() + 1} (${dateObj.toLocaleDateString("en-US", { weekday: "short" })})`;
     }
 
     function computeLiveAnalyticsSnapshot(now = new Date()) {
@@ -3013,7 +3570,6 @@
 
       const nowMs = now.getTime();
       const totalStaff = Math.max(staff.length, 1);
-
       const unconfirmedNoScanStaff = staff.filter((s) => {
         if (s.status === "LEFT_ZONE" || !s.lastScanAt) return true;
         if (s.standbyExpiresAt) {
@@ -3033,13 +3589,8 @@
       const hasSeed = Array.isArray(data.series) && data.series.length > 0;
       const isExplicitlyCleared = !hasSeed && baseLate === 0 && baseNoShow === 0;
 
-      const lateTotal = isExplicitlyCleared
-        ? openAlertsOnly
-        : baseLate + openAlertsOnly;
-
-      const noShowTotal = isExplicitlyCleared
-        ? unconfirmedNoScanStaff
-        : baseNoShow + unconfirmedNoScanStaff;
+      const lateTotal = isExplicitlyCleared ? openAlertsOnly : baseLate + openAlertsOnly;
+      const noShowTotal = isExplicitlyCleared ? unconfirmedNoScanStaff : baseNoShow + unconfirmedNoScanStaff;
 
       const zoneCounts = zones.map((z) => {
         const incMatch = openIncidents.filter((i) =>
@@ -3047,11 +3598,7 @@
           String(i.zone || "").toLowerCase().includes(z.enName.toLowerCase()) ||
           String(i.zone || "").toLowerCase().includes(z.khName.toLowerCase())
         ).length;
-        const noScanWeight = unconfirmedNoScanStaff > 0 ? Math.max(0, 1 - Number(z.scans || 0)) : 0;
-        return {
-          name: z.khName || z.enName || z.id,
-          score: incMatch * 3 + noScanWeight
-        };
+        return { name: z.khName || z.enName || z.id, score: incMatch * 3 + (unconfirmedNoScanStaff > 0 ? Math.max(0, 1 - Number(z.scans || 0)) : 0) };
       }).sort((a, b) => b.score - a.score);
 
       const topZone = openIncidents.length > 0 && zoneCounts[0]?.score > 0
@@ -3060,19 +3607,8 @@
             ? { name: zoneCounts[0].name, count: Math.max(unconfirmedNoScanStaff, Number(data.topZoneIncidents || 0)) }
             : { name: data.topZoneName || "គ្មានទិន្នន័យ • None", count: Number(data.topZoneIncidents || 0) });
 
-      const liveRate = staff.length > 0
-        ? Math.max(0, Math.min(100, Math.round((scannedStandbyStaff / totalStaff) * 100)))
-        : Number(data.attendanceRate || 0);
-
-      const attendanceRate = isExplicitlyCleared
-        ? liveRate
-        : (hasSeed && scannedStandbyStaff === 0 && openIncidents.length === 0
-            ? Number(data.attendanceRate || 0)
-            : liveRate);
-
-      const swapsApproved = Number(data.swapsApproved || 0);
-      const swapsPending = Number(data.swapsPending || 0) + pendingSwaps;
-      const conflictsCount = Number(data.conflictsCount || 0) + Math.max(0, openAlertsOnly - (hasSeed ? 2 : 0));
+      const liveRate = staff.length > 0 ? Math.max(0, Math.min(100, Math.round((scannedStandbyStaff / totalStaff) * 100))) : Number(data.attendanceRate || 0);
+      const attendanceRate = isExplicitlyCleared ? liveRate : (hasSeed && scannedStandbyStaff === 0 && openIncidents.length === 0 ? Number(data.attendanceRate || 0) : liveRate);
 
       const dayCount = Math.min(chartRange, 14);
       const series = [];
@@ -3080,38 +3616,24 @@
         const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
         const seedItem = hasSeed ? data.series[(dayCount - 1 - offset) % data.series.length] : { late: 0, noshow: 0 };
         const isToday = offset === 0;
-        const dayLate = (hasSeed ? Number(seedItem.late || 0) : 0) + (isToday ? openAlertsOnly : 0);
-        const dayNoShow = (hasSeed ? Number(seedItem.noshow || 0) : 0) + (isToday ? unconfirmedNoScanStaff : 0);
         series.push({
           label: formatCalendarDayLabel(dt),
-          late: Math.max(0, dayLate),
-          noshow: Math.max(0, dayNoShow),
-          timeStamp: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          late: Math.max(0, (hasSeed ? Number(seedItem.late || 0) : 0) + (isToday ? openAlertsOnly : 0)),
+          noshow: Math.max(0, (hasSeed ? Number(seedItem.noshow || 0) : 0) + (isToday ? unconfirmedNoScanStaff : 0))
         });
       }
 
       return {
-        lateTotal,
-        noShowTotal,
-        topZoneName: topZone.name,
-        topZoneIncidents: topZone.count,
-        attendanceRate,
-        swapsApproved,
-        swapsPending,
-        conflictsCount,
-        series,
-        unconfirmedNoScanStaff,
-        openIncidentsCount: openIncidents.length,
-        isExplicitlyCleared,
-        clockText: formatRealDateTime(now)
+        lateTotal, noShowTotal, topZoneName: topZone.name, topZoneIncidents: topZone.count,
+        attendanceRate, swapsApproved: Number(data.swapsApproved || 0), swapsPending: Number(data.swapsPending || 0) + pendingSwaps,
+        conflictsCount: Number(data.conflictsCount || 0) + Math.max(0, openAlertsOnly - (hasSeed ? 2 : 0)),
+        series, isExplicitlyCleared, clockText: formatRealDateTime(now)
       };
     }
 
     function renderAttendanceChart() {
-      const now = new Date();
-      const live = computeLiveAnalyticsSnapshot(now);
+      const live = computeLiveAnalyticsSnapshot(new Date());
       const factor = chartRange === 7 ? 1 : chartRange === 14 ? 1.4 : 2.1;
-
       const clockBadge = document.getElementById("liveRealCalendarClock");
       if (clockBadge) clockBadge.textContent = live.clockText;
 
@@ -3128,50 +3650,26 @@
 
       const area = document.getElementById("attendanceBarsArea");
       if (!area) return;
-
       const series = live.series || [];
-      const hasAnyActivity = lateCount > 0 || noShowCount > 0 || series.some((s) => s.late > 0 || s.noshow > 0);
-      if (series.length === 0 || (live.isExplicitlyCleared && !hasAnyActivity)) {
+      if (series.length === 0 || (live.isExplicitlyCleared && lateCount === 0 && noShowCount === 0)) {
         area.innerHTML = `<div class="small" style="width:100%; text-align:center; align-self:center; padding:24px 0;">${live.clockText} — ទិន្នន័យត្រូវបានសម្អាត (Cleared) • ចុច "ទិន្នន័យគំរូ • Auto-Seed" ឬមានបុគ្គលិកមិនទាន់ស្កេន។</div>`;
         return;
       }
 
       const maxVal = Math.max(...series.map((s) => (chartMode === "stacked" ? s.late + s.noshow : Math.max(s.late, s.noshow))), 10);
-
       area.innerHTML = series.map((s) => {
         const hLate = Math.round((s.late / maxVal) * 145);
         const hNoShow = Math.round((s.noshow / maxVal) * 145);
         if (chartMode === "stacked") {
-          return `
-            <div class="bar-col-wrap" title="${s.label} (${live.clockText}): Late ${s.late}, No-Scan/No-Show ${s.noshow}">
-              <div class="bar-stack">
-                <div class="bar-noshow" style="height:${hNoShow}px;"></div>
-                <div class="bar-late" style="height:${hLate}px;"></div>
-              </div>
-              <span class="bar-x-label">${s.label}</span>
-            </div>`;
+          return `<div class="bar-col-wrap" title="${s.label}: Late ${s.late}, No-Show ${s.noshow}"><div class="bar-stack"><div class="bar-noshow" style="height:${hNoShow}px;"></div><div class="bar-late" style="height:${hLate}px;"></div></div><span class="bar-x-label">${s.label}</span></div>`;
         }
-        return `
-          <div class="bar-col-wrap" title="${s.label} (${live.clockText}): Late ${s.late}, No-Scan/No-Show ${s.noshow}">
-            <div style="display:flex; align-items:flex-end; gap:3px; height:150px;">
-              <div style="width:11px; height:${hLate}px; background:var(--gold-bright); border-radius:6px 6px 0 0; animation:barRise 0.5s var(--ease-elastic) both;"></div>
-              <div style="width:11px; height:${hNoShow}px; background:#ef4444; border-radius:6px 6px 0 0; animation:barRise 0.5s var(--ease-elastic) both;"></div>
-            </div>
-            <span class="bar-x-label">${s.label}</span>
-          </div>`;
+        return `<div class="bar-col-wrap" title="${s.label}: Late ${s.late}, No-Show ${s.noshow}"><div style="display:flex; align-items:flex-end; gap:3px; height:150px;"><div style="width:11px; height:${hLate}px; background:var(--gold-bright); border-radius:6px 6px 0 0; animation:barRise 0.5s var(--ease-elastic) both;"></div><div style="width:11px; height:${hNoShow}px; background:#ef4444; border-radius:6px 6px 0 0; animation:barRise 0.5s var(--ease-elastic) both;"></div></div><span class="bar-x-label">${s.label}</span></div>`;
       }).join("");
     }
 
     function setIncidentFilter(f) { incidentFilter = f; renderIncidents(); }
-    function resolveIncident(incId) {
-      setIncidentsList(getIncidentsList().map((it) => (it.id === incId ? { ...it, resolved: true } : it)));
-      renderIncidents();
-    }
-    function clearResolvedIncidents() {
-      if (!isAdmin()) return;
-      setIncidentsList(getIncidentsList().filter((it) => !it.resolved));
-      renderIncidents();
-    }
+    function resolveIncident(incId) { setIncidentsList(getIncidentsList().map((it) => (it.id === incId ? { ...it, resolved: true } : it))); renderIncidents(); }
+    function clearResolvedIncidents() { if (!isAdmin()) return; setIncidentsList(getIncidentsList().filter((it) => !it.resolved)); renderIncidents(); }
 
     function renderIncidents() {
       const all = getIncidentsList();
@@ -3185,19 +3683,14 @@
       const shown = list.filter((i) => (incidentFilter === "OPEN" ? !i.resolved : incidentFilter === "RESOLVED" ? i.resolved : true));
       const box = document.getElementById("incidentsListContainer");
       if (!box) return;
-      if (shown.length === 0) {
-        box.innerHTML = `<div class="small" style="padding:14px 0;">មិនមានកំណត់ហេតុក្នុងប្រភេទនេះទេ • No incidents in this view.</div>`;
-        return;
-      }
+      if (shown.length === 0) { box.innerHTML = `<div class="small" style="padding:14px 0;">មិនមានកំណត់ហេតុក្នុងប្រភេទនេះទេ • No incidents in this view.</div>`; return; }
 
       box.innerHTML = shown.map((inc) => `
         <div class="incident-card" style="${inc.resolved ? "opacity:0.62;" : ""}">
           <div style="flex:1; min-width:220px;">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11px; font-weight:700;">
               <span class="small">${inc.id}</span>
-              <span style="background:rgba(251,191,36,0.16); color:var(--gold-bright); border:1px solid var(--gold-border); padding:2px 8px; border-radius:999px;">
-                ${inc.resolved ? "Resolved" : "High • ខ្ពស់"}
-              </span>
+              <span style="background:var(--gold-soft); color:var(--gold-bright); border:1px solid var(--gold-border); padding:2px 8px; border-radius:999px;">${inc.resolved ? "Resolved" : "High • ខ្ពស់"}</span>
               <span class="floor-g-chip">${inc.department || "Operation"}</span>
               <span class="small">${inc.time}</span>
             </div>
@@ -3205,30 +3698,21 @@
             <div style="font-size:13px; color:#e2e8f0; margin-top:4px; line-height:1.55;">${inc.desc}</div>
             <div class="small" style="margin-top:6px;">📍 <strong>${inc.zone}</strong> • 👤 <strong>${inc.reporter}</strong></div>
           </div>
-          <div>
-            ${inc.resolved
-              ? `<span style="color:#4ade80; font-weight:700; font-size:12px;">✓ Resolved</span>`
-              : `<button type="button" class="btn-resolve" onclick="resolveIncident('${inc.id}')">✓ ដោះស្រាយ (Resolve)</button>`}
-          </div>
+          <div>${inc.resolved ? `<span style="color:#4ade80; font-weight:700; font-size:12px;">✓ Resolved</span>` : `<button type="button" class="btn-resolve" onclick="resolveIncident('${inc.id}')">✓ ដោះស្រាយ (Resolve)</button>`}</div>
         </div>`).join("");
       syncDashboardAlertBannerFromIncidents();
     }
 
     function toggleShowAllQrZones() {
       showAllQrZones = !showAllQrZones;
-      document.getElementById("toggleAllQrLabel").textContent = showAllQrZones
-        ? "បង្ហាញ ៤ តំបន់ • Show 4 Zones"
-        : "បង្ហាញទាំងអស់ • Show All Zones";
+      document.getElementById("toggleAllQrLabel").textContent = showAllQrZones ? "បង្ហាញ ៤ តំបន់ • Show 4 Zones" : "បង្ហាញទាំងអស់ • Show All Zones";
       renderZoneQrGrid();
     }
 
     function buildZoneQrLink(zone) {
       const base = `${window.location.origin}${window.location.pathname}`;
       const pt = (zoneRuntime.floorAnchors[zone.band] || [])[0] || { lat: null, lng: null };
-      const params = new URLSearchParams({
-        zoneId: zone.id, floor: zone.band, radius: String(zoneRuntime.radiusMeters),
-        lat: pt.lat !== null ? String(pt.lat) : "", lng: pt.lng !== null ? String(pt.lng) : ""
-      });
+      const params = new URLSearchParams({ zoneId: zone.id, floor: zone.band, radius: String(zoneRuntime.radiusMeters), lat: pt.lat !== null ? String(pt.lat) : "", lng: pt.lng !== null ? String(pt.lng) : "" });
       return `${base}?${params.toString()}`;
     }
 
@@ -3237,26 +3721,16 @@
       if (!grid) return;
       const zones = getZonesList();
       const visible = showAllQrZones ? zones : zones.slice(0, 4);
-      document.getElementById("qrZonesSubText").textContent =
-        `កំពុងបង្ហាញកូដ QR (${visible.length} នៃ ${zones.length} តំបន់)`;
+      document.getElementById("qrZonesSubText").textContent = `កំពុងបង្ហាញកូដ QR (${visible.length} នៃ ${zones.length} តំបន់)`;
 
       grid.innerHTML = visible.map((z) => {
         const url = buildZoneQrLink(z);
         const imgSrc = QRMatrix.toDataUrl(url, 4, 3);
         return `
           <div class="zone-qr-card">
-            <div class="zone-qr-top">
-              <span>${z.id}</span>
-              <span class="floor-g-chip">${z.band}</span>
-            </div>
-            <div>
-              <div style="font-weight:700; font-size:14px; color:#f8fafc;">${z.khName}</div>
-              <div class="small" style="margin-top:1px;">${z.enName}</div>
-            </div>
-            <div class="scan-rate-strip">
-              <span>⛶ ${z.scans} Scans</span>
-              <span>${z.rate}%</span>
-            </div>
+            <div class="zone-qr-top"><span>${z.id}</span><span class="floor-g-chip">${z.band}</span></div>
+            <div><div style="font-weight:700; font-size:14px; color:#f8fafc;">${z.khName}</div><div class="small" style="margin-top:1px;">${z.enName}</div></div>
+            <div class="scan-rate-strip"><span>⛶ ${z.scans} Scans</span><span>${z.rate}%</span></div>
             <div class="qr-img-frame"><img src="${imgSrc}" alt="${z.id} QR" /></div>
             <div style="display:flex; gap:6px; margin-top:auto;">
               <button type="button" class="btn-view-qr" onclick="openZoneQrModal('${z.id}')">⛶ មើលភ្លាម</button>
@@ -3280,14 +3754,11 @@
     function copyCurrentModalQr() {
       if (activeModalQrUrl && navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(activeModalQrUrl).catch(() => {});
-        alert("Copied QR Link!");
+        showAlertToast("Copied QR Link!", "info");
       }
     }
 
-    function setBuildingFloorFilter(code) {
-      buildingFloorFilter = code;
-      renderCampusMap();
-    }
+    function setBuildingFloorFilter(code) { buildingFloorFilter = code; renderCampusMap(); }
 
     function renderCampusMap() {
       const floors = getFloorsList();
@@ -3311,9 +3782,7 @@
         const filtered = staff.filter((s) => !q || [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
         rosterBox.innerHTML = filtered.slice(0, 8).map((s) => `
           <div style="background:rgba(16,32,66,0.9); border:1px solid var(--gold-border); border-radius:12px; padding:9px 10px; margin-bottom:7px; display:flex; gap:8px; align-items:center;">
-            <span style="width:28px; height:28px; flex-shrink:0; border-radius:50%; background:var(--gold-soft); border:1px solid var(--gold-border); color:var(--gold-bright); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">
-              ${(s.fullName || "ST").slice(0, 2).toUpperCase()}
-            </span>
+            <span style="width:28px; height:28px; flex-shrink:0; border-radius:50%; background:var(--gold-soft); border:1px solid var(--gold-border); color:var(--gold-bright); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">${(s.fullName || "ST").slice(0, 2).toUpperCase()}</span>
             <div style="min-width:0; flex:1;">
               <div style="font-size:12px; font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.fullName}</div>
               <div class="small" style="margin:0;">${s.department} • ${s.position || "Staff"} • ${s.floor || "FL G"}</div>
@@ -3335,11 +3804,7 @@
               <div class="zone-slots-grid">
                 ${bZones.length > 0 ? bZones.map((z) => {
                   const isSel = z.id === selectedZoneIdForMap;
-                  return `
-                    <button type="button" class="zone-slot-tile ${isSel ? "active-zone selected-slot" : ""}" onclick="selectMapZone('${z.id}')">
-                      <span style="font-weight:700;">${z.khName}</span>
-                      <span style="font-size:10px; opacity:0.88;">${z.id} • Catch ${zoneRuntime.radiusMeters}m</span>
-                    </button>`;
+                  return `<button type="button" class="zone-slot-tile ${isSel ? "active-zone selected-slot" : ""}" onclick="selectMapZone('${z.id}')"><span style="font-weight:700;">${z.khName}</span><span style="font-size:10px; opacity:0.88;">${z.id} • Catch ${zoneRuntime.radiusMeters}m</span></button>`;
                 }).join("") : `<div class="small" style="grid-column:1/-1; padding:6px;">No zones on ${f.code} yet.</div>`}
               </div>
             </div>`;
@@ -3365,18 +3830,13 @@
       const tbody = document.getElementById("staffDirectoryTbody");
       if (!tbody) return;
       const q = (document.getElementById("staffTableSearch")?.value || "").trim().toLowerCase();
-      const deptF = document.getElementById("staffDeptFilter")?.value || "ALL";
+      const deptF = isAdmin() ? activeAdminDeptFolder : (document.getElementById("staffDeptFilter")?.value || "ALL");
       let list = getStaffList();
 
-      if (isBoss()) {
-        list = list.filter((s) => s.department === currentUser.department && normalizeRole(s.role) === "STAFF");
-      } else if (deptF !== "ALL") {
-        list = list.filter((s) => s.department === deptF);
-      }
+      if (isBoss()) list = list.filter((s) => s.department === currentUser.department && normalizeRole(s.role) === "STAFF");
+      else if (deptF !== "ALL") list = list.filter((s) => String(s.department || "").toUpperCase() === deptF.toUpperCase());
 
-      if (q) {
-        list = list.filter((s) => [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
-      }
+      if (q) list = list.filter((s) => [s.fullName, s.khName, s.position, s.userId, s.staffId, s.department].some((v) => String(v || "").toLowerCase().includes(q)));
 
       tbody.innerHTML = list.map((s, idx) => {
         const canEdit = canManageTargetStaff(s);
@@ -3384,54 +3844,27 @@
         return `
           <tr style="border-bottom:1px solid rgba(251,191,36,0.12);">
             <td style="padding:9px 10px; font-weight:700;">${idx + 1}</td>
-            <td style="padding:9px 10px;">
-              <div style="font-weight:700; color:#f8fafc;">${s.khName || s.fullName}</div>
-              <div class="small" style="margin:0;">${s.fullName} • @${s.userId} (ID:${s.staffId})</div>
-            </td>
-            <td style="padding:9px 10px;">
-              <span class="pos-chip">${s.position || "Staff"}</span>
-              <div class="small" style="margin-top:3px;">${s.floor || "FL G"} • ${normalizeRole(s.role) === "MAIN_ADMIN" ? "ADMIN" : (normalizeRole(s.role) === "BOSS" ? "SUPERVISOR" : "STAFF")}</div>
-            </td>
+            <td style="padding:9px 10px;"><div style="font-weight:700; color:#f8fafc;">${s.khName || s.fullName}</div><div class="small" style="margin:0;">${s.fullName} • @${s.userId} (ID:${s.staffId})</div></td>
+            <td style="padding:9px 10px;"><span class="pos-chip">${s.position || "Staff"}</span><div class="small" style="margin-top:3px;">${s.floor || "FL G"} • ${normalizeRole(s.role) === "MAIN_ADMIN" ? "ADMIN" : (normalizeRole(s.role) === "BOSS" ? "SUPERVISOR" : "STAFF")}</div></td>
             <td style="padding:9px 10px;"><span class="floor-g-chip">${s.department}</span></td>
             <td style="padding:9px 10px; color:${s.status === "LEFT_ZONE" ? "#f87171" : "#4ade80"}; font-weight:700;">${s.status || "STANDBY"}</td>
-            <td style="padding:9px 10px; white-space:nowrap;">
-              ${canEdit
-                ? `<button type="button" class="btn-dark-pill" onclick="openEditStaffModal('${s.userId}')">✏️ Edit</button>
-                   ${canDelete ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteStaffRow('${s.userId}')">🗑</button>` : ""}`
-                : `<span class="small">View only</span>`}
-            </td>
+            <td style="padding:9px 10px; white-space:nowrap;">${canEdit ? `<button type="button" class="btn-dark-pill" onclick="openEditStaffModal('${s.userId}')">✏️ Edit</button> ${canDelete ? `<button type="button" class="btn-outline-pill" style="color:#fca5a5;" onclick="deleteStaffRow('${s.userId}')">🗑</button>` : ""}` : `<span class="small">View only</span>`}</td>
           </tr>`;
       }).join("");
     }
 
     function openEditStaffModal(userId) {
       const st = getStaffList().find((s) => s.userId === userId);
-      if (!st || !canManageTargetStaff(st)) {
-        alert("Access denied: You can only control staff within your own department.");
-        return;
-      }
+      if (!st || !canManageTargetStaff(st)) { showAlertToast("Access denied: You can only control staff within your own department.", "alert"); return; }
       syncFloorDropdownsEverywhere();
       syncDepartmentDropdowns();
-
       document.getElementById("editOriginalUserId").value = st.userId;
       document.getElementById("editKhName").value = st.khName || "";
       document.getElementById("editFullName").value = st.fullName || "";
       document.getElementById("editPosition").value = st.position || "Floor Standby Guard";
-
       const editRoleSel = document.getElementById("editRole");
-      if (isBoss()) {
-        editRoleSel.innerHTML = `<option value="STAFF">STAFF</option>`;
-        editRoleSel.value = "STAFF";
-        editRoleSel.disabled = true;
-      } else {
-        editRoleSel.innerHTML = `
-          <option value="STAFF">STAFF</option>
-          <option value="BOSS">BOSS (Supervisor)</option>
-          <option value="MAIN_ADMIN">ADMIN</option>`;
-        editRoleSel.value = normalizeRole(st.role);
-        editRoleSel.disabled = false;
-      }
-
+      if (isBoss()) { editRoleSel.innerHTML = `<option value="STAFF">STAFF</option>`; editRoleSel.value = "STAFF"; editRoleSel.disabled = true; }
+      else { editRoleSel.innerHTML = `<option value="STAFF">STAFF</option><option value="BOSS">BOSS (Supervisor)</option><option value="MAIN_ADMIN">ADMIN</option>`; editRoleSel.value = normalizeRole(st.role); editRoleSel.disabled = false; }
       document.getElementById("editDept").value = isBoss() ? currentUser.department : (st.department || "Operation");
       document.getElementById("editFloor").value = st.floor || (getFloorsList()[0]?.code || "FL G");
       document.getElementById("editUserId").value = st.userId || "";
@@ -3441,9 +3874,7 @@
       document.getElementById("editStaffModal")?.classList.remove("hidden");
     }
 
-    function closeEditStaffModal() {
-      document.getElementById("editStaffModal")?.classList.add("hidden");
-    }
+    function closeEditStaffModal() { document.getElementById("editStaffModal")?.classList.add("hidden"); }
 
     async function saveEditedStaff(ev) {
       ev.preventDefault();
@@ -3452,43 +3883,36 @@
       const idx = list.findIndex((s) => s.userId === origId);
       if (idx === -1 || !canManageTargetStaff(list[idx])) return;
 
-      const khName = document.getElementById("editKhName").value.trim();
-      const fullName = document.getElementById("editFullName").value.trim();
-      const position = document.getElementById("editPosition").value;
-      const role = isBoss() ? "STAFF" : normalizeRole(document.getElementById("editRole").value);
-      const department = isBoss() ? currentUser.department : document.getElementById("editDept").value;
-      const floor = document.getElementById("editFloor").value;
-      const userId = document.getElementById("editUserId").value.trim().toLowerCase();
-      const staffId = document.getElementById("editStaffId").value.trim();
-      const status = document.getElementById("editStatus").value;
-      const newPw = document.getElementById("editPassword").value.trim();
-
       const updated = {
         ...list[idx],
-        khName, fullName, position, role, department, floor, userId, staffId, status,
-        password: newPw ? newPw : (list[idx].password || "")
+        khName: document.getElementById("editKhName").value.trim(),
+        fullName: document.getElementById("editFullName").value.trim(),
+        position: document.getElementById("editPosition").value,
+        role: isBoss() ? "STAFF" : normalizeRole(document.getElementById("editRole").value),
+        department: isBoss() ? currentUser.department : document.getElementById("editDept").value,
+        floor: document.getElementById("editFloor").value,
+        userId: document.getElementById("editUserId").value.trim().toLowerCase(),
+        staffId: document.getElementById("editStaffId").value.trim(),
+        status: document.getElementById("editStatus").value,
+        password: document.getElementById("editPassword").value.trim() || (list[idx].password || "")
       };
       list[idx] = updated;
       setStaffList(list);
       await pushStaffToCloud(updated);
-      if (origId !== userId) {
-        await deleteStaffFromCloud(origId);
-      }
+      if (origId !== updated.userId) await deleteStaffFromCloud(origId);
 
       const roster = getRosterAssignments();
       Object.keys(roster).forEach((k) => {
         if (Array.isArray(roster[k])) {
-          roster[k] = roster[k].map((entry) => (entry.userId === origId ? { ...entry, userId, name: fullName, position, department } : entry));
+          roster[k] = roster[k].map((entry) => (entry.userId === origId ? { ...entry, userId: updated.userId, name: updated.fullName, position: updated.position, department: updated.department } : entry));
         }
       });
       setRosterAssignments(roster);
       await pushRosterToCloud(roster);
-
       if (currentUser && currentUser.userId === origId) {
         currentUser = { ...updated };
         document.getElementById("hdrUserName").textContent = `${currentUser.fullName} (${currentUser.department})`;
       }
-
       closeEditStaffModal();
       renderAllViews();
     }
@@ -3497,14 +3921,7 @@
       const target = getStaffList().find((s) => s.userId === userId);
       if (!target || !canManageTargetStaff(target)) return;
       let updatedItem = null;
-      const nextList = getStaffList().map((s) => {
-        if (s.userId === userId) {
-          updatedItem = { ...s, position: newPos };
-          return updatedItem;
-        }
-        return s;
-      });
-      setStaffList(nextList);
+      setStaffList(getStaffList().map((s) => { if (s.userId === userId) { updatedItem = { ...s, position: newPos }; return updatedItem; } return s; }));
       if (updatedItem) pushStaffToCloud(updatedItem);
       renderAllViews();
     }
@@ -3512,36 +3929,30 @@
     async function handleAddStaff(ev) {
       ev.preventDefault();
       if (!isAdmin() && !isBoss()) return;
-      const khName = document.getElementById("stKhmerName").value.trim();
-      const fullName = document.getElementById("stEnglishName").value.trim();
-      const position = document.getElementById("stPosition").value;
-      const role = isBoss() ? "STAFF" : normalizeRole(document.getElementById("stRole").value);
-      const department = isBoss() ? currentUser.department : document.getElementById("stDept").value;
-      const floor = document.getElementById("stFloor").value;
-      const userId = document.getElementById("stUserId").value.trim().toLowerCase();
-      const staffId = document.getElementById("stStaffId").value.trim();
-      const password = document.getElementById("stPassword").value.trim();
+      const newStaff = {
+        userId: document.getElementById("stUserId").value.trim().toLowerCase(),
+        staffId: document.getElementById("stStaffId").value.trim(),
+        khName: document.getElementById("stKhmerName").value.trim(),
+        fullName: document.getElementById("stEnglishName").value.trim(),
+        position: document.getElementById("stPosition").value,
+        role: isBoss() ? "STAFF" : normalizeRole(document.getElementById("stRole").value),
+        department: isBoss() ? currentUser.department : document.getElementById("stDept").value,
+        floor: document.getElementById("stFloor").value,
+        status: "STANDBY",
+        password: document.getElementById("stPassword").value.trim()
+      };
       const msg = document.getElementById("addStaffMsg");
       const list = getStaffList();
-
-      if (list.some((x) => normalizeIdValue(x.userId) === userId || normalizeIdValue(x.staffId) === staffId)) {
+      if (list.some((x) => normalizeIdValue(x.userId) === newStaff.userId || normalizeIdValue(x.staffId) === newStaff.staffId)) {
         if (msg) { msg.style.color = "#f87171"; msg.textContent = "Duplicate User ID or Staff ID."; }
         return;
       }
-
-      const newStaff = { userId, staffId, khName, fullName, position, role, department, floor, status: "STANDBY", password };
       list.push(newStaff);
       setStaffList(list);
       const synced = await pushStaffToCloud(newStaff);
-
       document.getElementById("addStaffForm").reset();
       syncDepartmentDropdowns();
-      if (msg) {
-        msg.style.color = "#4ade80";
-        msg.textContent = synced
-          ? `Added & synced ${fullName} (${department} • ${position}) to app_users.`
-          : `Added ${fullName} (${department} • ${position}) locally.`;
-      }
+      if (msg) { msg.style.color = "#4ade80"; msg.textContent = synced ? `Added & synced ${newStaff.fullName} to app_users.` : `Added ${newStaff.fullName} locally.`; }
       renderAllViews();
     }
 
@@ -3556,21 +3967,20 @@
     function handleCreateZone(ev) {
       ev.preventDefault();
       if (!isAdmin()) return;
-      const khName = document.getElementById("znKhmerName").value.trim();
-      const enName = document.getElementById("znEnglishName").value.trim();
-      const band = document.getElementById("znFloorSelect").value;
-      const scope = document.getElementById("znScope").value.trim() || band;
       const zones = getZonesList();
-      zones.push({ id: `Z_N${zones.length + 1}`, khName, enName, band, scope, scans: 0, rate: 0 });
+      zones.push({
+        id: `Z_N${zones.length + 1}`,
+        khName: document.getElementById("znKhmerName").value.trim(),
+        enName: document.getElementById("znEnglishName").value.trim(),
+        band: document.getElementById("znFloorSelect").value,
+        scope: document.getElementById("znScope").value.trim() || document.getElementById("znFloorSelect").value,
+        scans: 0, rate: 0
+      });
       setZonesList(zones);
       ev.target.reset();
       renderAllViews();
     }
-    function deleteZoneRow(zoneId) {
-      if (!isAdmin()) return;
-      setZonesList(getZonesList().filter((z) => z.id !== zoneId));
-      renderAllViews();
-    }
+    function deleteZoneRow(zoneId) { if (!isAdmin()) return; setZonesList(getZonesList().filter((z) => z.id !== zoneId)); renderAllViews(); }
 
     function renderZonesCatalog() {
       const tbody = document.getElementById("zonesCatalogTbody");
@@ -3592,8 +4002,7 @@
       const pool = document.getElementById("draggableStaffPool");
       if (!tbody || !pool) return;
       const now = new Date();
-      const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon..6=Sat
-      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const diffToMon = now.getDay() === 0 ? -6 : 1 - now.getDay();
       const monDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon + weekOffset * 7);
       const satDate = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + 5);
       const fmtShort = (dt) => `${dt.getDate()}/${dt.getMonth() + 1}`;
@@ -3623,9 +4032,7 @@
                         <span>${entry.name} (${entry.department || targetObj.department || ""})</span>
                         ${allowModify ? `<button type="button" style="background:none; color:inherit; padding:0; margin:0; font-size:11px;" onclick="removeAssignment('${key}', ${idx})">✕</button>` : ""}
                       </div>
-                      ${allowModify
-                        ? `<button type="button" class="assigned-time-btn" onclick="openEditAssignmentTime('${key}', ${idx})">🕒 ${timeLabel}</button>`
-                        : `<span class="assigned-time-btn" style="cursor:default;">🕒 ${timeLabel}</span>`}
+                      ${allowModify ? `<button type="button" class="assigned-time-btn" onclick="openEditAssignmentTime('${key}', ${idx})">🕒 ${timeLabel}</button>` : `<span class="assigned-time-btn" style="cursor:default;">🕒 ${timeLabel}</span>`}
                     </div>`;
                 }).join("")}
                 <button type="button" class="drop-slot-btn" onclick="quickAssignFirstAvailable('${z.id}', '${day}')">+ Assign</button>
@@ -3654,18 +4061,13 @@
 
     function handleDragStart(ev, userId, fromKey, fromIdx) {
       const target = getStaffList().find((s) => s.userId === userId);
-      if (!target || !canManageTargetStaff(target)) {
-        ev.preventDefault();
-        return;
-      }
+      if (!target || !canManageTargetStaff(target)) { ev.preventDefault(); return; }
       ev.dataTransfer.setData("text/plain", JSON.stringify({ userId, fromKey, fromIdx }));
     }
 
     let pendingAssignModal = null;
-
     function setModalTimePreset(startId, endId, startVal, endVal) {
-      const s = document.getElementById(startId);
-      const e = document.getElementById(endId);
+      const s = document.getElementById(startId), e = document.getElementById(endId);
       if (s) s.value = startVal;
       if (e) e.value = endVal;
     }
@@ -3676,9 +4078,6 @@
       const selWrap = document.getElementById("assignStaffSelectWrap");
       const sSel = document.getElementById("assignModalStaffSelect");
       const titleEl = document.getElementById("assignTimeModalTitle");
-      const startEl = document.getElementById("assignStartTime");
-      const endEl = document.getElementById("assignEndTime");
-
       const z = getZonesList().find((item) => item.id === opts.zoneId);
       const zName = z ? `${z.enName} (${z.band})` : opts.zoneId;
 
@@ -3690,1025 +4089,544 @@
         if (titleEl) titleEl.textContent = "🕒 កំណត់ម៉ោងយាម • Assign Duty Time";
         if (ctxEl) ctxEl.textContent = `${zName} — ${opts.day}`;
         if (selWrap) selWrap.classList.remove("hidden");
-        const candidates = getScopedStaffList();
         if (sSel) {
-          sSel.innerHTML = candidates.map((s) => `<option value="${s.userId}">${s.fullName} (${s.department} • ${s.position || "Staff"})</option>`).join("");
+          sSel.innerHTML = getScopedStaffList().map((s) => `<option value="${s.userId}">${s.fullName} (${s.department} • ${s.position || "Staff"})</option>`).join("");
           if (opts.userId) sSel.value = opts.userId;
         }
       }
-      if (startEl) startEl.value = opts.startTime || "07:00";
-      if (endEl) endEl.value = opts.endTime || "11:00";
+      document.getElementById("assignStartTime").value = opts.startTime || "07:00";
+      document.getElementById("assignEndTime").value = opts.endTime || "11:00";
       document.getElementById("assignTimeModal")?.classList.remove("hidden");
     }
 
-    function closeAssignTimeModal() {
-      pendingAssignModal = null;
-      document.getElementById("assignTimeModal")?.classList.add("hidden");
-    }
+    function closeAssignTimeModal() { pendingAssignModal = null; document.getElementById("assignTimeModal")?.classList.add("hidden"); }
 
     function openEditAssignmentTime(key, idx) {
       const assignments = getRosterAssignments();
       const entry = Array.isArray(assignments[key]) ? assignments[key][idx] : null;
       if (!entry) return;
-      const st = getStaffList().find((s) => s.userId === entry.userId) || { department: entry.department, role: "STAFF" };
-      if (!canManageTargetStaff(st)) {
-        alert("Access denied: You can only modify assignments for staff in your own department.");
-        return;
-      }
+      const targetObj = getStaffList().find((s) => s.userId === entry.userId) || { department: entry.department, role: "STAFF" };
+      if (!canManageTargetStaff(targetObj)) { showAlertToast("Access denied: You can only edit duty times for staff in your own department.", "alert"); return; }
       const [zoneId, day] = key.split("__");
-      openAssignTimeModal({
-        mode: "edit",
-        key,
-        idx,
-        zoneId,
-        day,
-        entryName: entry.name,
-        startTime: entry.startTime || "07:00",
-        endTime: entry.endTime || "11:00"
-      });
+      openAssignTimeModal({ mode: "edit", key, idx, zoneId, day, entryName: entry.name, startTime: entry.startTime || "07:00", endTime: entry.endTime || "11:00" });
     }
 
-    function confirmAssignTimeModal() {
+    async function confirmAssignTimeModal() {
       if (!pendingAssignModal) return;
-      const startTime = (document.getElementById("assignStartTime")?.value || "").trim();
-      const endTime = (document.getElementById("assignEndTime")?.value || "").trim();
-      if (!startTime || !endTime) {
-        alert("Please select both Start Time and End Time.");
-        return;
-      }
+      const startTime = (document.getElementById("assignStartTime")?.value || "07:00").trim();
+      const endTime = (document.getElementById("assignEndTime")?.value || "11:00").trim();
       const shiftTime = `${startTime}–${endTime}`;
       const assignments = getRosterAssignments();
 
       if (pendingAssignModal.mode === "edit") {
-        const list = assignments[pendingAssignModal.key];
-        if (Array.isArray(list) && list[pendingAssignModal.idx]) {
-          list[pendingAssignModal.idx] = {
-            ...list[pendingAssignModal.idx],
-            startTime,
-            endTime,
-            shiftTime
-          };
-          setRosterAssignments(assignments);
-          pushRosterToCloud(assignments);
+        const list = Array.isArray(assignments[pendingAssignModal.key]) ? assignments[pendingAssignModal.key] : [];
+        if (list[pendingAssignModal.idx]) {
+          list[pendingAssignModal.idx] = { ...list[pendingAssignModal.idx], startTime, endTime, shiftTime };
+          assignments[pendingAssignModal.key] = list;
         }
       } else {
-        const chosenUserId = document.getElementById("assignModalStaffSelect")?.value || pendingAssignModal.userId;
-        const st = getStaffList().find((s) => s.userId === chosenUserId);
-        if (!st || !canManageTargetStaff(st)) return;
-
-        if (pendingAssignModal.fromKey && Array.isArray(assignments[pendingAssignModal.fromKey]) && pendingAssignModal.fromIdx >= 0) {
+        const pickedUserId = pendingAssignModal.mode === "drop" ? pendingAssignModal.userId : (document.getElementById("assignModalStaffSelect")?.value || pendingAssignModal.userId);
+        const st = getStaffList().find((s) => s.userId === pickedUserId);
+        if (!st || !canManageTargetStaff(st)) { closeAssignTimeModal(); return; }
+        if (pendingAssignModal.fromKey && pendingAssignModal.fromIdx >= 0 && Array.isArray(assignments[pendingAssignModal.fromKey])) {
           assignments[pendingAssignModal.fromKey].splice(pendingAssignModal.fromIdx, 1);
         }
         const targetKey = `${pendingAssignModal.zoneId}__${pendingAssignModal.day}`;
         if (!Array.isArray(assignments[targetKey])) assignments[targetKey] = [];
-        assignments[targetKey].push({
-          userId: st.userId,
-          name: st.fullName,
-          position: st.position || "",
-          department: st.department || "",
-          startTime,
-          endTime,
-          shiftTime,
-          noShow: st.status === "LEFT_ZONE"
-        });
-        setRosterAssignments(assignments);
-        pushRosterToCloud(assignments);
+        assignments[targetKey].push({ userId: st.userId, name: st.fullName, position: st.position || "Staff", department: st.department, startTime, endTime, shiftTime, noShow: false });
       }
-
+      setRosterAssignments(assignments);
+      await pushRosterToCloud(assignments);
       closeAssignTimeModal();
       renderWeeklyRoster();
     }
 
     function handleDropToCell(ev, zoneId, day) {
       ev.preventDefault();
-      try {
-        const data = JSON.parse(ev.dataTransfer.getData("text/plain"));
-        const st = getStaffList().find((s) => s.userId === data.userId);
-        if (!st || !canManageTargetStaff(st)) return;
-        const assignments = getRosterAssignments();
-        const prev = (data.fromKey && Array.isArray(assignments[data.fromKey]) && data.fromIdx >= 0)
-          ? assignments[data.fromKey][data.fromIdx]
-          : null;
-        openAssignTimeModal({
-          mode: "add",
-          zoneId,
-          day,
-          userId: st.userId,
-          fromKey: data.fromKey,
-          fromIdx: data.fromIdx,
-          startTime: prev?.startTime || "07:00",
-          endTime: prev?.endTime || "11:00"
-        });
-      } catch (_) {}
+      let payload = null;
+      try { payload = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch (_) { return; }
+      if (!payload?.userId) return;
+      const st = getStaffList().find((s) => s.userId === payload.userId);
+      if (!st || !canManageTargetStaff(st)) { showAlertToast("Access denied: You can only assign staff within your own department.", "alert"); return; }
+      openAssignTimeModal({ mode: "drop", zoneId, day, userId: st.userId, fromKey: payload.fromKey || "", fromIdx: typeof payload.fromIdx === "number" ? payload.fromIdx : -1, startTime: "07:00", endTime: "11:00" });
     }
 
-    function handleDropToDelete(ev) {
+    async function handleDropToDelete(ev) {
       ev.preventDefault();
-      try {
-        const data = JSON.parse(ev.dataTransfer.getData("text/plain"));
-        const st = getStaffList().find((s) => s.userId === data.userId);
-        if (!st || !canManageTargetStaff(st)) return;
-        if (data.fromKey && data.fromIdx >= 0) removeAssignment(data.fromKey, data.fromIdx);
-      } catch (_) {}
-    }
-
-    function removeAssignment(key, idx) {
+      let payload = null;
+      try { payload = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch (_) { return; }
+      if (!payload?.fromKey || payload.fromIdx < 0) return;
       const assignments = getRosterAssignments();
-      if (!Array.isArray(assignments[key])) return;
-      const entry = assignments[key][idx];
-      const st = entry ? getStaffList().find((s) => s.userId === entry.userId) : null;
-      if (entry && st && !canManageTargetStaff(st)) {
-        alert("Access denied: You can only modify assignments for staff in your own department.");
-        return;
-      }
-      assignments[key].splice(idx, 1);
+      const targetEntry = Array.isArray(assignments[payload.fromKey]) ? assignments[payload.fromKey][payload.fromIdx] : null;
+      if (!targetEntry) return;
+      const targetObj = getStaffList().find((s) => s.userId === targetEntry.userId) || { department: targetEntry.department, role: "STAFF" };
+      if (!canManageTargetStaff(targetObj)) return;
+      assignments[payload.fromKey].splice(payload.fromIdx, 1);
       setRosterAssignments(assignments);
-      pushRosterToCloud(assignments);
+      await pushRosterToCloud(assignments);
       renderWeeklyRoster();
     }
 
     function quickAssignFirstAvailable(zoneId, day) {
       const candidates = getScopedStaffList();
-      if (candidates.length === 0) {
-        alert("No staff available in your department to assign.");
-        return;
-      }
-      openAssignTimeModal({
-        mode: "add",
-        zoneId,
-        day,
-        userId: candidates[0].userId,
-        fromKey: "",
-        fromIdx: -1,
-        startTime: "07:00",
-        endTime: "11:00"
-      });
+      if (candidates.length === 0) return;
+      openAssignTimeModal({ mode: "quick", zoneId, day, userId: candidates[0].userId, startTime: "07:00", endTime: "11:00" });
+    }
+
+    async function removeAssignment(key, idx) {
+      const assignments = getRosterAssignments();
+      const targetEntry = Array.isArray(assignments[key]) ? assignments[key][idx] : null;
+      if (!targetEntry) return;
+      const targetObj = getStaffList().find((s) => s.userId === targetEntry.userId) || { department: targetEntry.department, role: "STAFF" };
+      if (!canManageTargetStaff(targetObj)) return;
+      assignments[key].splice(idx, 1);
+      setRosterAssignments(assignments);
+      await pushRosterToCloud(assignments);
+      renderWeeklyRoster();
     }
 
     function openBatchAssignModal() {
-      const candidates = getScopedStaffList();
       const zSel = document.getElementById("batchZoneSelect");
       const sSel = document.getElementById("batchStaffSelect");
-      if (zSel) zSel.innerHTML = getZonesList().map((z) => `<option value="${z.id}">${z.id} — ${z.khName}</option>`).join("");
-      if (sSel) sSel.innerHTML = candidates.map((s) => `<option value="${s.userId}">${s.fullName} (${s.department} • ${s.position || "Staff"})</option>`).join("");
+      if (zSel) zSel.innerHTML = getZonesList().map((z) => `<option value="${z.id}">${z.enName} (${z.band})</option>`).join("");
+      if (sSel) sSel.innerHTML = getScopedStaffList().map((s) => `<option value="${s.userId}">${s.fullName} (${s.department} • ${s.position || "Staff"})</option>`).join("");
       document.getElementById("batchAssignModal")?.classList.remove("hidden");
     }
     function closeBatchAssignModal() { document.getElementById("batchAssignModal")?.classList.add("hidden"); }
-    function applyBatchAssignment() {
-      const zoneId = document.getElementById("batchZoneSelect")?.value;
-      const userId = document.getElementById("batchStaffSelect")?.value;
+
+    async function applyBatchAssignment() {
+      const zoneId = document.getElementById("batchZoneSelect").value;
+      const userId = document.getElementById("batchStaffSelect").value;
       const startTime = (document.getElementById("batchStartTime")?.value || "07:00").trim();
       const endTime = (document.getElementById("batchEndTime")?.value || "11:00").trim();
       const shiftTime = `${startTime}–${endTime}`;
-      const checkedDays = Array.from(document.querySelectorAll("#batchDaysCheckboxes input:checked")).map((c) => c.value);
       const st = getStaffList().find((s) => s.userId === userId);
-      if (!zoneId || !st || !canManageTargetStaff(st) || checkedDays.length === 0) return;
+      if (!st || !canManageTargetStaff(st)) return;
+      const checkedDays = Array.from(document.querySelectorAll("#batchDaysCheckboxes input[type=checkbox]:checked")).map((cb) => cb.value);
       const assignments = getRosterAssignments();
-      checkedDays.forEach((d) => {
-        const key = `${zoneId}__${d}`;
+      checkedDays.forEach((day) => {
+        const key = `${zoneId}__${day}`;
         if (!Array.isArray(assignments[key])) assignments[key] = [];
-        assignments[key].push({
-          userId: st.userId,
-          name: st.fullName,
-          position: st.position || "",
-          department: st.department || "",
-          startTime,
-          endTime,
-          shiftTime,
-          noShow: false
-        });
+        assignments[key].push({ userId: st.userId, name: st.fullName, position: st.position || "Staff", department: st.department, startTime, endTime, shiftTime, noShow: false });
       });
       setRosterAssignments(assignments);
-      pushRosterToCloud(assignments);
+      await pushRosterToCloud(assignments);
       closeBatchAssignModal();
       renderWeeklyRoster();
     }
 
-    function syncAnchorInputsFromState() {
-      const floor = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
-      const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
-      const pt = (zoneRuntime.floorAnchors[floor] || [])[slot] || { lat: null, lng: null };
-      document.getElementById("cfgLat").value = pt.lat !== null ? String(pt.lat) : "";
-      document.getElementById("cfgLng").value = pt.lng !== null ? String(pt.lng) : "";
-      document.getElementById("cfgCatchMeters").value = String(zoneRuntime.radiusMeters);
-      document.getElementById("anchorStatusText").textContent =
-        `${floor} • QR-${slot + 1} | Catch: ${zoneRuntime.radiusMeters}m | Anchor: ${pt.lat !== null ? `${pt.lat}, ${pt.lng}` : "Unset"}`;
-    }
+    let activeStaffPage = "home";
+    let activeStaffRequestKind = "INCIDENT";
+    let pendingStaffRequestData = null;
 
-    function saveAnchorConfig() {
-      if (!isAdmin()) { alert("Access denied: Only ADMIN can set QR anchor points or catch meters."); syncAnchorInputsFromState(); return; }
-      const floor = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
-      const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
-      const radius = Number(document.getElementById("cfgCatchMeters")?.value);
-      const latVal = Number(document.getElementById("cfgLat")?.value);
-      const lngVal = Number(document.getElementById("cfgLng")?.value);
-      if (Number.isFinite(radius) && radius > 0) zoneRuntime.radiusMeters = radius;
-      if (!zoneRuntime.floorAnchors[floor]) zoneRuntime.floorAnchors[floor] = [{ lat: null, lng: null }, { lat: null, lng: null }];
-      if (Number.isFinite(latVal) && Number.isFinite(lngVal) && latVal !== 0 && lngVal !== 0) zoneRuntime.floorAnchors[floor][slot] = { lat: latVal, lng: lngVal };
-      saveJson(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
-      pushSystemConfigToCloud({ radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
-      syncAnchorInputsFromState();
-      renderZoneQrGrid();
-      renderCampusMap();
-    }
-
-    function captureCurrentAnchorGps() {
-      if (!isAdmin() || !navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          document.getElementById("cfgLat").value = String(Number(pos.coords.latitude.toFixed(7)));
-          document.getElementById("cfgLng").value = String(Number(pos.coords.longitude.toFixed(7)));
-          saveAnchorConfig();
-          evaluateZoneNow();
-        },
-        (err) => alert(`GPS error: ${err.message}`),
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    }
-
-    function haversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000, toRad = (d) => (d * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function evaluateZoneNow() {
-      const floor = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
-      const pts = (zoneRuntime.floorAnchors[floor] || []).filter((p) => typeof p.lat === "number" && typeof p.lng === "number");
-      if (pts.length === 0 || !navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          let minDist = Infinity;
-          pts.forEach((p) => { const d = haversineMeters(p.lat, p.lng, pos.coords.latitude, pos.coords.longitude); if (d < minDist) minDist = d; });
-          zoneRuntime.lastDistanceMeters = minDist;
-          const banner = document.getElementById("liveAlertBanner");
-          const nextStatus = minDist > zoneRuntime.radiusMeters ? "LEFT_ZONE" : "STANDBY";
-          const statusChanged = zoneRuntime.lastStatus !== nextStatus;
-          zoneRuntime.lastStatus = nextStatus;
-
-          if (nextStatus === "LEFT_ZONE") {
-            if (banner) { banner.classList.remove("hidden"); banner.textContent = `⚠ LEFT_ZONE (${floor}): Distance ${minDist.toFixed(1)}m exceeds ${zoneRuntime.radiusMeters}m catch radius!`; }
-          } else {
-            if (banner) banner.classList.add("hidden");
-          }
-
-          if (statusChanged && currentUser && currentUser.status !== nextStatus) {
-            const list = getStaffList().map((s) => (
-              normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId) ? { ...s, status: nextStatus } : s
-            ));
-            setStaffList(list);
-            const updatedMe = list.find((s) => normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId));
-            if (updatedMe) pushStaffToCloud(updatedMe);
-          }
-
-          document.getElementById("anchorStatusText").textContent = `${floor} • Dist: ${minDist.toFixed(1)}m / Catch: ${zoneRuntime.radiusMeters}m • Status: ${zoneRuntime.lastStatus}`;
-        },
-        () => {}, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    }
-
-    function startLiveZoneCheck() {
-      if (monitorTimerId) clearInterval(monitorTimerId);
-      evaluateZoneNow();
-      monitorTimerId = setInterval(() => {
-        evaluateZoneNow();
-        if (currentUser) {
-          renderAttendanceChart();
-          renderStaffPortal();
-        }
-      }, CHECK_INTERVAL_MS);
-    }
-
-    function enableAlerts() {
-      zoneRuntime.alertsEnabled = true;
-      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
-      if (typeof evaluateZoneNow === "function") {
-        evaluateZoneNow();
-      }
-      const badge = document.getElementById("alertBadgeCount");
-      const count = badge ? badge.textContent.trim() : "0";
-      setQrFeedback(`Alerts active (${count} open items).`, false);
-    }
-
-    function parseHhMmToMins(hhmm) {
-      const m = String(hhmm || "").trim().match(/^(\d{1,2}):(\d{2})$/);
-      if (!m) return null;
-      const h = Number(m[1]), min = Number(m[2]);
-      if (!Number.isFinite(h) || !Number.isFinite(min) || h < 0 || h > 23 || min < 0 || min > 59) return null;
-      return h * 60 + min;
-    }
-
-    function validateStaffQrScan(parsed, now = new Date(), windowMinutes = 20, graceMinutes = 15) {
-      if (!currentUser || !isStaff()) {
-        return { ok: true, reason: "NON_STAFF", alertMessage: "" };
-      }
-
-      const dayName = DAYS[now.getDay() - 1];
-      const assignments = getRosterAssignments();
-      const zones = getZonesList();
-
-      const matchedAssignments = dayName
-        ? zones.flatMap((z) => {
-            const entries = Array.isArray(assignments[`${z.id}__${dayName}`])
-              ? assignments[`${z.id}__${dayName}`]
-              : [];
-            return entries
-              .filter((e) =>
-                normalizeIdValue(e.userId) === normalizeIdValue(currentUser.userId) ||
-                String(e.name || "").trim().toLowerCase() === String(currentUser.fullName || "").trim().toLowerCase()
-              )
-              .map((entry) => ({ zone: z, entry }));
-          })
-        : [];
-
-      const assignedZones = matchedAssignments.map((item) => item.zone);
-      const matchedPairs = matchedAssignments.filter(({ zone: z }) => {
-        const byId = parsed.zoneId && z.id.toLowerCase() === parsed.zoneId.toLowerCase();
-        const byFloor = !parsed.zoneId && parsed.floor && String(z.band || "").toUpperCase() === String(parsed.floor).toUpperCase();
-        return byId || byFloor;
-      });
-      const matchedZone = matchedPairs[0]?.zone || null;
-      const matchedEntry = matchedPairs[0]?.entry || matchedAssignments[0]?.entry || null;
-
-      const expectedLabels = assignedZones.map((z) => `${z.enName || z.khName} (${z.band})`).join(", ");
-      const currentMins = now.getHours() * 60 + now.getMinutes();
-
-      const shiftStartRaw = matchedEntry?.startTime || currentUser.shiftStart || currentUser.dutyStart || "";
-      const shiftEndRaw = matchedEntry?.endTime || currentUser.shiftEnd || currentUser.dutyEnd || "";
-      let isRightTime = true;
-      let timeWindowText = "";
-
-      if (shiftStartRaw && shiftEndRaw) {
-        const startBase = parseHhMmToMins(shiftStartRaw);
-        const endBase = parseHhMmToMins(shiftEndRaw);
-        if (startBase !== null && endBase !== null) {
-          const startMins = startBase - graceMinutes;
-          const endMins = endBase + graceMinutes;
-          isRightTime = currentMins >= startMins && currentMins <= endMins;
-          timeWindowText = `${shiftStartRaw}–${shiftEndRaw}`;
-        }
-      } else if (currentUser.standbyExpiresAt) {
-        const expDate = new Date(currentUser.standbyExpiresAt);
-        const expMs = expDate.getTime();
-        if (Number.isFinite(expMs)) {
-          // If standbyExpiresAt was an old/stale timestamp from a prior day or expired long ago, only enforce if within 24h
-          const diffHours = Math.abs(now.getTime() - expMs) / (1000 * 60 * 60);
-          if (diffHours <= 24) {
-            const startMs = expMs - windowMinutes * 60 * 1000 - graceMinutes * 60 * 1000;
-            const endMs = expMs + graceMinutes * 60 * 1000;
-            const nowMs = now.getTime();
-            isRightTime = nowMs >= startMs && nowMs <= endMs;
-            timeWindowText = expDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          }
-        }
-      }
-
-      const isRightQr = assignedZones.length > 0 && Boolean(matchedZone);
-
-      if (!isRightQr && !isRightTime) {
-        return {
-          ok: false,
-          reason: "WRONG_QR_AND_TIME",
-          alertMessage: `Staff Alert: Wrong QR & wrong scan time! Expected ${expectedLabels || "your assigned zone"}${timeWindowText ? ` (${timeWindowText})` : ""}.`
-        };
-      }
-      if (!isRightQr) {
-        return {
-          ok: false,
-          reason: "WRONG_QR",
-          alertMessage: `Staff Alert: Wrong QR code! Expected ${expectedLabels || "your assigned duty zone for today"}.`
-        };
-      }
-      if (!isRightTime) {
-        return {
-          ok: false,
-          reason: "WRONG_TIME",
-          alertMessage: `Staff Alert: Not the right scan time! Allowed window: ${timeWindowText || "current scheduled duty slot"}.`
-        };
-      }
-
-      return { ok: true, reason: "VALID", alertMessage: "" };
-    }
-
-    let pendingQrLogContext = null;
-
-    function parseQrPayloadDetails(raw) {
-      const zones = getZonesList();
-      const floors = getFloorsList();
-      let zoneId = "";
-      let floor = "";
-      let radius = zoneRuntime.radiusMeters;
-      let lat = NaN;
-      let lng = NaN;
-      try {
-        const qs = raw.includes("?") ? raw.split("?")[1].split("#")[0] : raw;
-        const u = new URLSearchParams(qs);
-        zoneId = (u.get("zoneId") || u.get("zone") || "").trim();
-        floor = (u.get("floor") || u.get("band") || "").trim();
-        if (u.get("radius")) radius = Number(u.get("radius"));
-        if (u.get("lat")) lat = Number(u.get("lat"));
-        if (u.get("lng")) lng = Number(u.get("lng"));
-      } catch (_) {}
-
-      if (!zoneId) {
-        const directZone = zones.find((z) => raw.toLowerCase().includes(z.id.toLowerCase()));
-        if (directZone) zoneId = directZone.id;
-      }
-      const matchedZone = zones.find((z) => z.id.toLowerCase() === zoneId.toLowerCase());
-      if (!floor) {
-        if (matchedZone) {
-          floor = matchedZone.band;
-        } else {
-          const directFloor = floors.find((fl) => raw.toUpperCase().includes(fl.code.toUpperCase()));
-          if (directFloor) floor = directFloor.code;
-        }
-      }
-      const zoneLabel = matchedZone
-        ? `${matchedZone.id} — ${matchedZone.khName} (${floor || matchedZone.band})`
-        : (zoneId ? `${zoneId} (${floor || "Floor"})` : (floor ? `Floor ${floor}` : raw));
-
-      return { raw, zoneId, floor, radius, lat, lng, zoneLabel };
-    }
-
-    function openQrConfirmLogTemplate(raw) {
-      const parsed = parseQrPayloadDetails(raw);
-      const check = validateStaffQrScan(parsed);
-      if (!check.ok) {
-        setQrFeedback(check.alertMessage, true);
-        alert(check.alertMessage);
-        return;
-      }
-      pendingQrLogContext = parsed;
-
-      if (isAdmin() && parsed.floor && getFloorsList().some((fl) => fl.code === parsed.floor)) {
-        const cfgFloorEl = document.getElementById("cfgFloorSelect");
-        if (cfgFloorEl) cfgFloorEl.value = parsed.floor;
-        if (Number.isFinite(parsed.radius) && parsed.radius > 0) {
-          document.getElementById("cfgCatchMeters").value = String(parsed.radius);
-        }
-        if (Number.isFinite(parsed.lat) && Number.isFinite(parsed.lng) && parsed.lat !== 0 && parsed.lng !== 0) {
-          document.getElementById("cfgLat").value = String(parsed.lat);
-          document.getElementById("cfgLng").value = String(parsed.lng);
-        }
-        saveAnchorConfig();
-      }
-
-      const staffLabel = currentUser
-        ? `${currentUser.fullName} (${currentUser.khName || ""}) • ID: ${currentUser.staffId || currentUser.userId}`
-        : "Guest / Unauthenticated";
-      const nowStr = new Date().toLocaleString();
-
-      document.getElementById("confirmLogStaff").textContent = staffLabel;
-      document.getElementById("confirmLogZone").textContent = parsed.zoneLabel;
-      document.getElementById("confirmLogPayload").textContent = parsed.raw;
-      document.getElementById("confirmLogTime").textContent = nowStr;
-      document.getElementById("confirmLogNote").value = "";
-      document.getElementById("qrConfirmLogModal")?.classList.remove("hidden");
-    }
-
-    function closeQrConfirmLogModal() {
-      document.getElementById("qrConfirmLogModal")?.classList.add("hidden");
-      pendingQrLogContext = null;
-    }
-
-    async function submitConfirmedQrLog() {
-      const ctx = pendingQrLogContext;
-      if (!ctx) return;
-      const check = validateStaffQrScan(ctx);
-      if (!check.ok) {
-        setQrFeedback(check.alertMessage, true);
-        alert(check.alertMessage);
-        return;
-      }
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      const expiresAt = new Date(now.getTime() + 20 * 60 * 1000).toISOString();
-      const note = (document.getElementById("confirmLogNote")?.value || "").trim();
-
-      if (ctx.zoneId) {
-        const nextZones = getZonesList().map((z) => {
-          if (z.id.toLowerCase() === ctx.zoneId.toLowerCase()) {
-            const nextScans = (Number(z.scans) || 0) + 1;
-            return { ...z, scans: nextScans, rate: Math.min(100, Math.max(z.rate || 0, 85)) };
-          }
-          return z;
-        });
-        setZonesList(nextZones);
-      }
-
-      if (currentUser) {
-        const nextStaff = getStaffList().map((s) => {
-          if (normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId)) {
-            return {
-              ...s,
-              status: "STANDBY",
-              floor: ctx.floor || s.floor,
-              lastScanAt: now.toISOString(),
-              standbyExpiresAt: expiresAt
-            };
-          }
-          return s;
-        });
-        writeLocalOnly(STORAGE_STAFF_KEY, nextStaff);
-        const updatedMe = nextStaff.find((s) => normalizeIdValue(s.userId) === normalizeIdValue(currentUser.userId));
-        if (updatedMe) {
-          currentUser = { ...updatedMe, role: normalizeRole(updatedMe.role) };
-          await pushStaffToCloud(updatedMe);
-        }
-      }
-
-      if (db) {
-        try {
-          await db.collection(STANDBY_COLLECTION).add({
-            type: "QR_STANDBY_CONFIRM",
-            userId: currentUser?.userId || "unknown",
-            staffId: currentUser?.staffId || "",
-            staffName: currentUser?.fullName || "Unknown",
-            department: currentUser?.department || "Operation",
-            zoneId: ctx.zoneId || "",
-            floor: ctx.floor || currentUser?.floor || "FL G",
-            payload: ctx.raw,
-            note,
-            status: "STANDBY",
-            standbyExpiresAt: expiresAt,
-            createdAt: now.toISOString()
-          });
-        } catch (err) {
-          console.error("Failed to save QR standby log:", err);
-        }
-      }
-
-      setQrFeedback(`✓ Confirmed & logged ${ctx.zoneLabel} at ${timeStr} (20m standby active).`, false);
-      const staffStatusEl = document.getElementById("staffActionStatus");
-      if (staffStatusEl) {
-        staffStatusEl.style.color = "#4ade80";
-        staffStatusEl.textContent = `✓ Standby confirmed for ${ctx.zoneLabel} at ${timeStr} (expires in 20m)`;
-      }
-
-      closeQrConfirmLogModal();
-      renderAllViews();
-    }
-
-    function applyManualQrInput() {
-      const raw = (document.getElementById("qrPayloadInput")?.value || "").trim();
-      if (!raw) return;
-      openQrConfirmLogTemplate(raw);
-    }
-
-    function setQrFeedback(message, isError = false) {
-      const fb = document.getElementById("qrScannerFeedback");
-      if (!fb) return;
-      fb.style.color = isError ? "#f87171" : "#4ade80";
-      fb.textContent = message;
-    }
-
-    function decodeFrameWithJsQr(sourceEl, w, h) {
-      if (typeof window.jsQR !== "function" || !w || !h) return null;
-      const maxDim = 640;
-      const scale = Math.min(1, maxDim / Math.max(w, h));
-      const cw = Math.max(1, Math.round(w * scale));
-      const ch = Math.max(1, Math.round(h * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = cw;
-      canvas.height = ch;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (!ctx) return null;
-      ctx.drawImage(sourceEl, 0, 0, cw, ch);
-      const imgData = ctx.getImageData(0, 0, cw, ch);
-      const code = window.jsQR(imgData.data, cw, ch, { inversionAttempts: "attemptBoth" });
-      return code?.data || null;
-    }
-
-    async function startCameraQr() {
-      const vid = document.getElementById("qrCamVideo");
-      if (!vid) return;
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setQrFeedback("Camera unavailable. Open over HTTPS (or localhost) and allow camera permission, or paste the QR link below and tap Apply.", true);
-        return;
-      }
-      try {
-        stopCameraQr();
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false
-        });
-        vid.srcObject = camStream;
-        vid.classList.remove("hidden");
-        await vid.play();
-
-        const hasNative = "BarcodeDetector" in window;
-        const hasJsQr = typeof window.jsQR === "function";
-        if (!hasNative && !hasJsQr) {
-          setQrFeedback("Camera opened, but QR decoder is unavailable offline. Paste the QR link below and tap Apply.", true);
-          return;
-        }
-
-        const det = hasNative ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
-        setQrFeedback(hasNative ? "Camera active (BarcodeDetector) — hold QR in frame..." : "Camera active (jsQR) — hold QR in frame...", false);
-
-        let lastJsQrRun = 0;
-        const loop = async (now = 0) => {
-          if (!camStream) return;
-          if (vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
-            try {
-              let rawVal = null;
-              if (det) {
-                const codes = await det.detect(vid);
-                if (codes?.[0]?.rawValue) rawVal = codes[0].rawValue;
-              }
-              if (!rawVal && hasJsQr && now - lastJsQrRun > 180) {
-                lastJsQrRun = now;
-                rawVal = decodeFrameWithJsQr(vid, vid.videoWidth, vid.videoHeight);
-              }
-              if (rawVal) {
-                document.getElementById("qrPayloadInput").value = rawVal;
-                stopCameraQr();
-                applyManualQrInput();
-                return;
-              }
-            } catch (_) {}
-          }
-          camRafId = requestAnimationFrame(loop);
-        };
-        camRafId = requestAnimationFrame(loop);
-      } catch (e) {
-        setQrFeedback(`Camera error: ${e.message}. Paste the QR link below and tap Apply.`, true);
-      }
-    }
-
-    function stopCameraQr() {
-      if (camRafId) { cancelAnimationFrame(camRafId); camRafId = null; }
-      if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
-      const vid = document.getElementById("qrCamVideo");
-      if (vid) { vid.srcObject = null; vid.classList.add("hidden"); }
-    }
-
-    async function scanQrImageFile(ev) {
-      const file = ev?.target?.files?.[0];
-      if (!file) return;
-      try {
-        const bmp = await createImageBitmap(file);
-        let rawVal = null;
-        if ("BarcodeDetector" in window) {
-          const det = new window.BarcodeDetector({ formats: ["qr_code"] });
-          const codes = await det.detect(bmp);
-          if (codes?.[0]?.rawValue) rawVal = codes[0].rawValue;
-        }
-        if (!rawVal && typeof window.jsQR === "function") {
-          rawVal = decodeFrameWithJsQr(bmp, bmp.width, bmp.height);
-        }
-        if (rawVal) {
-          document.getElementById("qrPayloadInput").value = rawVal;
-          applyManualQrInput();
-        } else {
-          setQrFeedback("No QR code decoded from image. Try a closer/clearer photo or paste the link manually.", true);
-        }
-      } catch (e) {
-        setQrFeedback(`Image scan error: ${e.message}`, true);
-      } finally {
-        ev.target.value = "";
-      }
-    }
-
-    let activeStaffSubpage = "home";
-    let staffRequestKind = "INCIDENT";
-    let pendingStaffRequestDraft = null;
-
-    function mountQrScannerForRole() {
-      const card = document.getElementById("sharedQrScannerCard");
-      const slot = document.getElementById("staffQrMountSlot");
-      const shell = document.querySelector(".page-shell");
-      if (!card || !shell) return;
-      if (isStaff() && slot) {
-        if (card.parentElement !== slot) slot.appendChild(card);
-        card.style.maxWidth = "100%";
-        card.style.margin = "0";
-        card.classList.toggle("hidden", activeStaffSubpage !== "qr");
-      } else {
-        if (card.parentElement !== shell) shell.appendChild(card);
-        card.style.maxWidth = "620px";
-        card.style.margin = "16px auto 0";
-        card.classList.toggle("hidden", !currentUser);
-      }
-    }
-
-    function openStaffPage(subpage, reqKind = null) {
-      const valid = ["home", "qr", "schedule", "request", "profile"];
-      activeStaffSubpage = valid.includes(subpage) ? subpage : "home";
-      if (activeStaffSubpage !== "qr") stopCameraQr();
-
+    function openStaffPage(pageKey, requestKind = "") {
+      activeStaffPage = ["home", "qr", "schedule", "request", "profile"].includes(pageKey) ? pageKey : "home";
       document.querySelectorAll(".staff-subpage").forEach((el) => el.classList.add("hidden"));
-      document.getElementById(`staff-page-${activeStaffSubpage}`)?.classList.remove("hidden");
+      document.getElementById(`staff-page-${activeStaffPage}`)?.classList.remove("hidden");
 
-      const navMap = {
-        home: "snavHome",
-        qr: "snavQr",
-        schedule: "snavSchedule",
-        request: "snavRequest",
-        profile: "snavProfile"
-      };
+      const navMap = { home: "snavHome", qr: "snavQr", schedule: "snavSchedule", request: "snavRequest", profile: "snavProfile" };
       document.querySelectorAll(".staff-subnav-btn").forEach((b) => b.classList.remove("active"));
-      if (navMap[activeStaffSubpage]) document.getElementById(navMap[activeStaffSubpage])?.classList.add("active");
+      if (navMap[activeStaffPage]) document.getElementById(navMap[activeStaffPage])?.classList.add("active");
 
-      if (activeStaffSubpage === "request") {
-        setStaffRequestKind(reqKind || staffRequestKind || "INCIDENT");
-        const zInp = document.getElementById("staffReqZone");
-        if (zInp && !zInp.value.trim() && currentUser) zInp.value = currentUser.floor || "FL G";
-      }
+      if (activeStaffPage === "request" && requestKind) setStaffRequestKind(requestKind);
       mountQrScannerForRole();
+      renderStaffHome();
     }
 
     function setStaffRequestKind(kind) {
-      staffRequestKind = kind === "SWAP" ? "SWAP" : "INCIDENT";
-      document.getElementById("reqTabIncident")?.classList.toggle("active", staffRequestKind === "INCIDENT");
-      document.getElementById("reqTabSwap")?.classList.toggle("active", staffRequestKind === "SWAP");
+      activeStaffRequestKind = kind === "SWAP" ? "SWAP" : "INCIDENT";
+      document.getElementById("reqTabIncident")?.classList.toggle("active", activeStaffRequestKind === "INCIDENT");
+      document.getElementById("reqTabSwap")?.classList.toggle("active", activeStaffRequestKind === "SWAP");
+      const zLbl = document.getElementById("lblStaffReqZone");
+      const cLbl = document.getElementById("lblStaffReqComment");
+      const cInp = document.getElementById("staffReqComment");
+      if (activeStaffRequestKind === "SWAP") {
+        if (zLbl) zLbl.textContent = "វេន / តំបន់ដែលចង់ប្តូរ • Shift / Zone to Swap";
+        if (cLbl) cLbl.textContent = "មូលហេតុ & ឈ្មោះអ្នកប្តូរវេន • Swap Comment *";
+        if (cInp) cInp.placeholder = "ឧ. សុំប្តូរវេនថ្ងៃអង្គារ 07:00-11:00 ទៅជាមួយ ... ដោយសារ ...";
+      } else {
+        if (zLbl) zLbl.textContent = "តំបន់ / ជាន់ • Zone or Floor";
+        if (cLbl) cLbl.textContent = "ព័ត៌មានលម្អិតអំពីហេតុការណ៍ • Incident Comment *";
+        if (cInp) cInp.placeholder = "សរសេរអ្វីដែលបានកើតឡើងនៅតំបន់យាម...";
+      }
       const errEl = document.getElementById("staffReqError");
       if (errEl) errEl.textContent = "";
     }
 
     function prepareConfirmStaffRequest() {
       if (!currentUser) return;
+      const zoneText = (document.getElementById("staffReqZone")?.value || "").trim() || (currentUser.floor || "Campus Zone");
       const comment = (document.getElementById("staffReqComment")?.value || "").trim();
-      const zone = (document.getElementById("staffReqZone")?.value || "").trim() || (currentUser.floor || "FL G");
       const errEl = document.getElementById("staffReqError");
       if (!comment) {
-        if (errEl) errEl.textContent = "សូមសរសេរមតិយោបល់ជាអក្សរមុនពេលផ្ញើ • Please enter a text comment before confirming.";
-        document.getElementById("staffReqComment")?.focus();
+        if (errEl) errEl.textContent = "សូមសរសេរមតិយោបល់ / ហេតុផលមុនពេលបញ្ជាក់ • Please enter a comment before confirming.";
         return;
       }
       if (errEl) errEl.textContent = "";
+      pendingStaffRequestData = { kind: activeStaffRequestKind, zoneText, comment };
 
-      const isSwap = staffRequestKind === "SWAP";
-      pendingStaffRequestDraft = {
-        kind: staffRequestKind,
-        isSwap,
-        zone,
-        comment,
-        title: isSwap ? "សំណើប្តូរវេនយាម • Shift Swap Request" : "ការរាយការណ៍សុវត្ថិភាពបន្ទាន់ • Safety Incident Report"
-      };
-
-      document.getElementById("reqConfirmTitle").textContent = isSwap
-        ? "🔄 បញ្ជាក់សំណើប្តូរវេនមុនផ្ញើ • Confirm Shift Swap"
-        : "🚩 បញ្ជាក់របាយការណ៍ហេតុការណ៍មុនផ្ញើ • Confirm Incident";
-      document.getElementById("reqConfirmKind").textContent = pendingStaffRequestDraft.title;
-      document.getElementById("reqConfirmStaff").textContent = `${currentUser.fullName} (${currentUser.khName || ""}) • ${currentUser.department}`;
-      document.getElementById("reqConfirmZone").textContent = zone;
+      const isSwap = activeStaffRequestKind === "SWAP";
+      document.getElementById("reqConfirmTitle").textContent = isSwap ? "🔄 បញ្ជាក់សំណើប្តូរវេន • Confirm Shift Swap" : "🚩 បញ្ជាក់របាយការណ៍ហេតុការណ៍ • Confirm Incident";
+      document.getElementById("reqConfirmKind").textContent = isSwap ? "Shift Swap • ស្នើប្តូរវេន" : "Safety Incident • រាយការណ៍ហេតុការណ៍";
+      document.getElementById("reqConfirmStaff").textContent = `${currentUser.fullName} (${currentUser.department})`;
+      document.getElementById("reqConfirmZone").textContent = zoneText;
       document.getElementById("reqConfirmComment").textContent = comment;
       document.getElementById("staffRequestConfirmModal")?.classList.remove("hidden");
     }
 
-    function closeStaffRequestConfirmModal() {
-      pendingStaffRequestDraft = null;
-      document.getElementById("staffRequestConfirmModal")?.classList.add("hidden");
-    }
+    function closeStaffRequestConfirmModal() { pendingStaffRequestData = null; document.getElementById("staffRequestConfirmModal")?.classList.add("hidden"); }
 
     function confirmAndSendStaffRequest() {
-      if (!currentUser || !pendingStaffRequestDraft) return;
-      const draft = pendingStaffRequestDraft;
+      if (!pendingStaffRequestData || !currentUser) return;
+      const { kind, zoneText, comment } = pendingStaffRequestData;
+      const isSwap = kind === "SWAP";
       const list = getIncidentsList();
-      const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const newItem = {
-        id: `${draft.isSwap ? "SWAP" : "INC"}_${Date.now()}`,
-        time: nowTime,
-        title: draft.title,
-        desc: `${draft.comment} — By ${currentUser.fullName} (${currentUser.khName}) on ${draft.zone}.`,
-        comment: draft.comment,
-        zone: draft.zone,
-        department: currentUser.department || "Operation",
+      const newEntry = {
+        id: `${isSwap ? "SWAP" : "INC"}_${Date.now()}`,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        title: isSwap ? "សំណើប្តូរវេន (Shift Swap Request)" : "របាយការណ៍ហេតុការណ៍ (Staff Incident Report)",
+        desc: comment,
+        zone: zoneText,
+        department: currentUser.department,
         reporter: currentUser.fullName,
         resolved: false
       };
-      list.unshift(newItem);
+      list.unshift(newEntry);
       setIncidentsList(list);
-      if (typeof pushAppStateToCloud === "function") {
-        pushAppStateToCloud({ incidents: list });
-      }
-      if (db) {
-        db.collection(STANDBY_COLLECTION).add({
-          type: draft.isSwap ? "SHIFT_SWAP_REQUEST" : "INCIDENT_REPORT",
-          requestId: newItem.id,
-          userId: currentUser.userId || "",
-          staffName: currentUser.fullName,
-          department: currentUser.department || "Operation",
-          floor: draft.zone,
-          title: newItem.title,
-          comment: draft.comment,
-          desc: newItem.desc,
-          status: "OPEN",
-          createdAt: new Date().toISOString()
-        }).catch((err) => console.error("Failed to save staff request:", err));
-      }
-
-      const msg = `✓ ${draft.isSwap ? "Shift swap request" : "Incident report"} sent (${newItem.id}) at ${nowTime}`;
-      const statusEl = document.getElementById("staffActionStatus");
-      if (statusEl) { statusEl.style.color = "#4ade80"; statusEl.textContent = msg; }
+      triggerDashboardAlert(`🔔 New ${isSwap ? "Shift Swap Request" : "Incident Report"} from ${currentUser.fullName} (${currentUser.department}) at ${zoneText}: ${comment}`, newEntry.id, "alert");
+      const commentEl = document.getElementById("staffReqComment");
+      if (commentEl) commentEl.value = "";
+      const stEl = document.getElementById("staffActionStatus");
+      if (stEl) stEl.textContent = isSwap ? "✓ បានបញ្ជាក់ និងផ្ញើសំណើប្តូរវេនជោគជ័យ! • Shift swap confirmed & sent." : "✓ បានបញ្ជាក់ និងផ្ញើរបាយការណ៍ហេតុការណ៍ជោគជ័យ! • Incident confirmed & sent.";
       const homeFb = document.getElementById("staffHomeActionFeedback");
-      if (homeFb) { homeFb.style.color = "#4ade80"; homeFb.textContent = msg; }
-
-      document.getElementById("staffReqComment").value = "";
+      if (homeFb) homeFb.textContent = stEl?.textContent || "";
       closeStaffRequestConfirmModal();
-      triggerDashboardAlert(`🔔 ${newItem.title}: ${newItem.desc}`, newItem.id);
-      renderIncidents();
+      renderStaffHome();
     }
 
-    function openQrScannerModal() {
-      if (isStaff()) openStaffPage("qr");
-      startCameraQr();
-    }
-    function requestShiftSwap() { openStaffPage("request", "SWAP"); }
-    function quickReportIncident() { openStaffPage("request", "INCIDENT"); }
+    function renderStaffHome() {
+      if (!currentUser || !isStaff()) return;
+      document.getElementById("staffHeroDeptBadge").textContent = `ផ្នែក • ${currentUser.department} (${currentUser.position || "Staff"})`;
+      document.getElementById("staffHeroTitle").textContent = `ស្វាគមន៍ ${currentUser.fullName} • Welcome`;
+      document.getElementById("staffHeroSub").textContent = `User ID: ${currentUser.userId} • Staff ID: ${currentUser.staffId} • ${currentUser.floor || "FL G"}`;
+      document.getElementById("staffTodayDateText").textContent = formatRealDateTime(new Date());
 
-    function getUserWeeklyShifts(user) {
-      if (!user) return [];
-      const assignments = getRosterAssignments();
+      const allAssignments = getRosterAssignments();
       const zones = getZonesList();
-      const shifts = [];
-      DAYS.forEach((day) => {
-        const dayZones = [];
-        zones.forEach((z) => {
-          const key = `${z.id}__${day}`;
-          const entries = Array.isArray(assignments[key]) ? assignments[key] : [];
-          const matched = entries.some(
-            (e) =>
-              normalizeIdValue(e.userId) === normalizeIdValue(user.userId) ||
-              String(e.name || "").trim().toLowerCase() === String(user.fullName || "").trim().toLowerCase()
-          );
-          if (matched) {
-            const mEntry = entries.find(
-              (e) =>
-                normalizeIdValue(e.userId) === normalizeIdValue(user.userId) ||
-                String(e.name || "").trim().toLowerCase() === String(user.fullName || "").trim().toLowerCase()
-            );
-            const tLabel = (mEntry?.startTime && mEntry?.endTime) ? ` [${mEntry.startTime}–${mEntry.endTime}]` : "";
-            dayZones.push(`${z.khName} (${z.band})${tLabel}`);
+      const todayKeyDay = DAYS[Math.min(Math.max(new Date().getDay() - 1, 0), 5)];
+      const myShiftsToday = [];
+      const myWeeklyLines = [];
+      Object.entries(allAssignments).forEach(([k, arr]) => {
+        if (!Array.isArray(arr)) return;
+        const [zId, day] = k.split("__");
+        const z = zones.find((item) => item.id === zId);
+        const zLabel = z ? `${z.enName} (${z.band})` : zId;
+        arr.forEach((e) => {
+          if (e.userId === currentUser.userId) {
+            const tStr = (e.startTime && e.endTime) ? `${e.startTime}–${e.endTime}` : (e.shiftTime || "Time TBD");
+            myWeeklyLines.push(`<div style="display:flex; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:10px; background:rgba(16,32,66,0.75); border:1px solid var(--gold-border); margin-bottom:6px;"><span><strong>${day}</strong> • ${zLabel}</span><span style="color:var(--gold-bright); font-weight:700;">🕒 ${tStr}</span></div>`);
+            if (day === todayKeyDay) myShiftsToday.push(`${zLabel} • 🕒 ${tStr}`);
           }
         });
-        shifts.push({ day, zones: dayZones });
       });
-      return shifts;
-    }
 
-    function renderStaffPortal() {
-      if (!currentUser || !isStaff()) return;
-      document.getElementById("staffHeroDeptBadge").textContent = `ផ្នែក • Dept: ${currentUser.department}`;
-      document.getElementById("staffHeroTitle").textContent = `ស្វាគមន៍ • Welcome, ${currentUser.fullName}`;
-      document.getElementById("staffHeroSub").textContent = `${currentUser.khName} • ${currentUser.position || "Staff"} • ${currentUser.floor}`;
-      document.getElementById("staffTodayDateText").textContent = new Date().toLocaleDateString();
-
-      const weeklyShifts = getUserWeeklyShifts(currentUser);
-      const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      const todayIdx = new Date().getDay() - 1;
-      const todayShift = todayIdx >= 0 && todayIdx < 6 ? weeklyShifts[todayIdx] : null;
-
-      document.getElementById("staffTodayShiftInfo").innerHTML = `
-        <div style="font-weight:700; font-size:14px; color:var(--gold-bright);">Status: ${currentUser.status || "STANDBY"}</div>
-        <div class="small" style="margin-top:4px;">
-          ${
-            todayShift && todayShift.zones.length > 0
-              ? `Today (${todayShift.day}): ${todayShift.zones.join(", ")}`
-              : `Today (${dayNames[todayIdx] || "Sun"}): No duty slot assigned`
-          }
-        </div>`;
-
-      const schedEl = document.getElementById("staffWeeklyScheduleList");
-      if (schedEl) {
-        const expText = currentUser.standbyExpiresAt
-          ? new Date(currentUser.standbyExpiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          : "20m cycle";
-        schedEl.innerHTML = `
-          <div style="overflow-x:auto; border:1px solid var(--gold-border); border-radius:12px;">
-            <table style="width:100%; border-collapse:collapse; font-size:12px;">
-              <thead>
-                <tr style="background:rgba(251,191,36,0.12); color:var(--gold-bright); text-align:left;">
-                  <th style="padding:8px;">Day</th>
-                  <th style="padding:8px;">Assigned Zone / Floor</th>
-                  <th style="padding:8px;">Standby Window</th>
-                  <th style="padding:8px;">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${weeklyShifts.map((s) => {
-                  const hasZone = s.zones.length > 0;
-                  const zoneText = hasZone ? s.zones.join(", ") : `${currentUser.floor || "FL G"} • Standby Template`;
-                  const badge = hasZone
-                    ? `<span style="color:#4ade80; font-weight:700;">Scheduled</span>`
-                    : `<span style="color:var(--gold-bright); font-weight:700;">Template (${currentUser.status || "STANDBY"})</span>`;
-                  return `
-                    <tr style="border-top:1px solid rgba(251,191,36,0.12);">
-                      <td style="padding:8px; font-weight:700;">${s.day}</td>
-                      <td style="padding:8px;">${zoneText}</td>
-                      <td style="padding:8px;" class="small">20m check-in (${expText})</td>
-                      <td style="padding:8px;">${badge}</td>
-                    </tr>`;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>`;
+      const shiftBox = document.getElementById("staffTodayShiftInfo");
+      if (shiftBox) {
+        const expStr = currentUser.standbyExpiresAt ? new Date(currentUser.standbyExpiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        shiftBox.innerHTML = myShiftsToday.length > 0
+          ? `<div style="font-weight:700; color:var(--gold-bright);">${myShiftsToday.join("<br>")}</div>${expStr ? `<div class="small" style="color:#4ade80; margin-top:6px;">Standby Active Until: ${expStr}</div>` : ""}`
+          : `<div style="font-weight:700; color:#e2e8f0;">មិនមានវេនយាមកំណត់ថ្ងៃនេះទេ • No shift assigned today (${todayKeyDay})</div>${expStr ? `<div class="small" style="color:#4ade80; margin-top:4px;">Last QR Check-In Active Until: ${expStr}</div>` : ""}`;
       }
 
-      document.getElementById("staffProfileReadout").innerHTML = `
-        <div><strong>Khmer Name:</strong> ${currentUser.khName}</div>
-        <div><strong>English Name:</strong> ${currentUser.fullName}</div>
-        <div><strong>Position:</strong> ${currentUser.position || "Staff"}</div>
-        <div><strong>User ID:</strong> @${currentUser.userId} | <strong>Staff ID:</strong> ${currentUser.staffId}</div>
-        <div><strong>Department:</strong> ${currentUser.department} | <strong>Floor:</strong> ${currentUser.floor}</div>`;
+      const weeklyBox = document.getElementById("staffWeeklyScheduleList");
+      if (weeklyBox) weeklyBox.innerHTML = myWeeklyLines.length > 0 ? myWeeklyLines.join("") : `<div class="small">មិនទាន់មានកាលវិភាគយាមនៅឡើយទេ • No shifts assigned yet.</div>`;
 
-      const reqBox = document.getElementById("staffSubmittedRequestsBox");
-      if (reqBox) {
-        const myItems = getIncidentsList().filter(
-          (i) => String(i.reporter || "").toLowerCase() === String(currentUser.fullName || "").toLowerCase()
-        );
-        reqBox.innerHTML = myItems.length
-          ? `<div class="small" style="font-weight:700; color:var(--gold-bright); margin-bottom:6px;">Your Submitted Reports &amp; Swap Requests (${myItems.length})</div>` +
-            myItems.slice(0, 6).map((it) => `
-              <div style="background:rgba(7,16,36,0.75); border:1px solid var(--gold-border); border-radius:12px; padding:9px 11px; margin-bottom:6px; font-size:12px;">
-                <div style="display:flex; justify-content:space-between; gap:6px; font-weight:700; color:var(--gold-bright);">
-                  <span>${it.title}</span>
-                  <span style="color:${it.resolved ? "#4ade80" : "#fbbf24"};">${it.resolved ? "Resolved" : "Open"}</span>
-                </div>
-                <div style="color:#e2e8f0; margin-top:3px;">${it.desc}</div>
-                <div class="small" style="margin-top:2px;">📍 ${it.zone || currentUser.floor} • ${it.time}</div>
-              </div>
-            `).join("")
+      const profileBox = document.getElementById("staffProfileReadout");
+      if (profileBox) {
+        profileBox.innerHTML = `
+          <div><strong>Khmer Name:</strong> ${currentUser.khName || currentUser.fullName}</div>
+          <div><strong>English Name:</strong> ${currentUser.fullName}</div>
+          <div><strong>Position:</strong> ${currentUser.position || "Staff"}</div>
+          <div><strong>Department:</strong> ${currentUser.department}</div>
+          <div><strong>Floor:</strong> ${currentUser.floor || "FL G"}</div>
+          <div><strong>User ID:</strong> ${currentUser.userId} | <strong>Staff ID:</strong> ${currentUser.staffId}</div>
+          <div><strong>Status:</strong> <span style="color:${currentUser.status === "LEFT_ZONE" ? "#f87171" : "#4ade80"}; font-weight:700;">${currentUser.status || "STANDBY"}</span></div>`;
+      }
+
+      const myReqBox = document.getElementById("staffSubmittedRequestsBox");
+      if (myReqBox) {
+        const mine = getIncidentsList().filter((i) => i.reporter === currentUser.fullName).slice(0, 5);
+        myReqBox.innerHTML = mine.length > 0
+          ? `<div style="font-weight:700; font-size:12px; color:var(--gold-bright); margin-bottom:6px;">ប្រវត្តិសំណើរបស់អ្នក • Recent Submissions</div>` +
+            mine.map((m) => `<div style="background:rgba(7,16,36,0.75); border:1px solid var(--gold-border); border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:12px;"><div style="display:flex; justify-content:space-between; gap:6px;"><strong>${m.title}</strong><span class="small">${m.time}</span></div><div style="color:#e2e8f0; margin-top:3px;">${m.desc}</div><div class="small" style="margin-top:3px;">📍 ${m.zone} • <span style="color:${m.resolved ? "#4ade80" : "var(--gold-bright)"};">${m.resolved ? "✓ Resolved" : "● Pending"}</span></div></div>`).join("")
           : "";
       }
     }
 
-    function updateTopStats() {
-      const staff = isAdmin() ? getStaffList() : getStaffList().filter((s) => s.department === currentUser?.department);
-      const floors = getFloorsList();
-      const nowMs = Date.now();
-      const unconfirmedOrLeft = staff.filter((s) => {
-        if (s.status === "LEFT_ZONE" || !s.lastScanAt) return true;
-        if (s.standbyExpiresAt) {
-          const expMs = new Date(s.standbyExpiresAt).getTime();
-          if (Number.isFinite(expMs) && nowMs > expMs) return true;
+    function mountQrScannerForRole() {
+      const card = document.getElementById("sharedQrScannerCard");
+      const slot = document.getElementById("staffQrMountSlot");
+      if (!card) return;
+      if (isStaff() && slot) {
+        slot.appendChild(card);
+        card.style.margin = "0";
+        card.style.maxWidth = "100%";
+        card.classList.toggle("hidden", activeStaffPage !== "qr");
+      } else {
+        document.getElementById("appView")?.appendChild(card);
+        card.style.margin = "16px auto 0";
+        card.style.maxWidth = "620px";
+        card.classList.toggle("hidden", !currentUser || isStaff());
+      }
+    }
+
+    function loadZoneState() {
+      const saved = loadJson(STORAGE_ZONE_KEY, null);
+      if (saved) {
+        zoneRuntime.radiusMeters = saved.radiusMeters || 7;
+        zoneRuntime.floorAnchors = saved.floorAnchors || {};
+      }
+      syncFloorDropdownsEverywhere();
+    }
+    function persistZoneState() {
+      writeLocalOnly(STORAGE_ZONE_KEY, { radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+      pushSystemConfigToCloud({ radiusMeters: zoneRuntime.radiusMeters, floorAnchors: zoneRuntime.floorAnchors });
+    }
+    function syncAnchorInputsFromState() {
+      const fl = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
+      const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
+      const pt = (zoneRuntime.floorAnchors[fl] || [])[slot] || { lat: null, lng: null };
+      document.getElementById("cfgCatchMeters").value = String(zoneRuntime.radiusMeters);
+      document.getElementById("cfgLat").value = pt.lat !== null ? String(pt.lat) : "";
+      document.getElementById("cfgLng").value = pt.lng !== null ? String(pt.lng) : "";
+    }
+    function saveAnchorConfig() {
+      if (!isAdmin()) return;
+      const fl = document.getElementById("cfgFloorSelect").value;
+      const slot = Number(document.getElementById("cfgSlotSelect").value);
+      const r = Number(document.getElementById("cfgCatchMeters").value);
+      const lat = document.getElementById("cfgLat").value === "" ? null : Number(document.getElementById("cfgLat").value);
+      const lng = document.getElementById("cfgLng").value === "" ? null : Number(document.getElementById("cfgLng").value);
+      if (Number.isFinite(r) && r > 0) zoneRuntime.radiusMeters = r;
+      if (!zoneRuntime.floorAnchors[fl]) zoneRuntime.floorAnchors[fl] = [{ lat: null, lng: null }, { lat: null, lng: null }];
+      zoneRuntime.floorAnchors[fl][slot] = { lat, lng };
+      persistZoneState();
+      renderZoneQrGrid();
+    }
+    function captureCurrentAnchorGps() {
+      if (!isAdmin() || !navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        document.getElementById("cfgLat").value = String(Number(pos.coords.latitude.toFixed(6)));
+        document.getElementById("cfgLng").value = String(Number(pos.coords.longitude.toFixed(6)));
+        saveAnchorConfig();
+        document.getElementById("anchorStatusText").textContent = "Saved GPS anchor coordinates.";
+      });
+    }
+    function haversineMeters(a, b, c, d) {
+      const R = 6371000, rad = (x) => (x * Math.PI) / 180;
+      const dl = rad(c - a), dn = rad(d - b);
+      const h = Math.sin(dl / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+    function evaluateZoneNow() {
+      if (!navigator.geolocation) return;
+      const fl = document.getElementById("cfgFloorSelect")?.value || (getFloorsList()[0]?.code || "FL G");
+      const pts = (zoneRuntime.floorAnchors[fl] || []).filter((p) => p.lat !== null && p.lng !== null);
+      if (pts.length === 0) { document.getElementById("anchorStatusText").textContent = `No GPS anchor saved for ${fl}.`; return; }
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const minD = Math.min(...pts.map((p) => haversineMeters(pos.coords.latitude, pos.coords.longitude, p.lat, p.lng)));
+        zoneRuntime.lastDistanceMeters = minD;
+        const ok = minD <= zoneRuntime.radiusMeters;
+        zoneRuntime.lastStatus = ok ? "IN_ZONE" : "LEFT_ZONE";
+        document.getElementById("anchorStatusText").textContent = ok ? `In Zone (${minD.toFixed(2)} m <= ${zoneRuntime.radiusMeters} m)` : `Out of Zone (${minD.toFixed(2)} m > ${zoneRuntime.radiusMeters} m)`;
+        if (!ok) {
+          triggerDashboardAlert(`🚨 Alert: ${currentUser?.fullName || "Staff"} moved ${minD.toFixed(1)} m from ${fl} (radius ${zoneRuntime.radiusMeters} m)`, `GPS_${fl}_${Date.now()}`, "alert");
+        } else {
+          syncDashboardAlertBannerFromIncidents();
         }
-        return false;
-      }).length;
-      const activeScanned = Math.max(0, staff.length - unconfirmedOrLeft);
+      });
+    }
+    function startLiveZoneCheck() { if (monitorTimerId) clearInterval(monitorTimerId); monitorTimerId = setInterval(() => { if (currentUser) evaluateZoneNow(); }, CHECK_INTERVAL_MS); }
 
-      document.getElementById("kpi1Val").textContent = String(staff.length);
-      document.getElementById("kpi2Val").textContent = String(activeScanned);
-      document.getElementById("kpi3Val").textContent = String(floors.length);
-      document.getElementById("kpi4Val").textContent = String(unconfirmedOrLeft);
+    let pendingQrScanData = null;
 
-      const clockBadge = document.getElementById("liveRealCalendarClock");
-      if (clockBadge) clockBadge.textContent = formatRealDateTime(new Date());
+    function openQrConfirmLogModal(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return;
+      let matchedZone = null;
+      let zoneId = "";
+      let floor = currentUser?.floor || "FL G";
+      try {
+        const u = new URL(text, window.location.origin);
+        zoneId = u.searchParams.get("zoneId") || "";
+        floor = u.searchParams.get("floor") || floor;
+      } catch (_) {}
+      const zones = getZonesList();
+      if (zoneId) matchedZone = zones.find((z) => z.id.toLowerCase() === zoneId.toLowerCase());
+      if (!matchedZone) matchedZone = zones.find((z) => text.toLowerCase().includes(z.id.toLowerCase()));
+      const now = new Date();
+
+      const todayKeyDay = DAYS[Math.min(Math.max(now.getDay() - 1, 0), 5)];
+      const rosterKey = matchedZone ? `${matchedZone.id}__${todayKeyDay}` : "";
+      const dayEntries = rosterKey && Array.isArray(getRosterAssignments()[rosterKey]) ? getRosterAssignments()[rosterKey] : [];
+      const myDuty = dayEntries.find((e) => e.userId === currentUser?.userId);
+      const dutyWindowLabel = myDuty ? (myDuty.startTime && myDuty.endTime ? `${myDuty.startTime}–${myDuty.endTime}` : (myDuty.shiftTime || "Assigned")) : "No specific shift window today";
+
+      pendingQrScanData = { raw: text, zoneId: matchedZone?.id || zoneId || "CUSTOM", zoneLabel: matchedZone ? `${matchedZone.khName} (${matchedZone.band})` : floor, floor, dutyWindow: dutyWindowLabel, timestamp: now.toISOString(), timeLabel: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+
+      document.getElementById("confirmLogStaff").textContent = currentUser ? `${currentUser.fullName} (${currentUser.department})` : "Guest";
+      document.getElementById("confirmLogZone").textContent = pendingQrScanData.zoneLabel;
+      const winEl = document.getElementById("confirmLogWindow");
+      if (winEl) winEl.textContent = dutyWindowLabel;
+      document.getElementById("confirmLogPayload").textContent = text;
+      document.getElementById("confirmLogTime").textContent = pendingQrScanData.timeLabel;
+      document.getElementById("confirmLogNote").value = "";
+      document.getElementById("qrConfirmLogModal")?.classList.remove("hidden");
+    }
+
+    function closeQrConfirmLogModal() { pendingQrScanData = null; document.getElementById("qrConfirmLogModal")?.classList.add("hidden"); }
+
+    async function submitConfirmedQrLog() {
+      if (!pendingQrScanData) return;
+      const note = (document.getElementById("confirmLogNote")?.value || "").trim();
+      const { zoneId, zoneLabel, floor, timestamp, timeLabel, raw, dutyWindow } = pendingQrScanData;
+      const expIso = new Date(Date.now() + 20 * 60 * 1000).toISOString();
+      const expLabel = new Date(expIso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      if (zoneId && zoneId !== "CUSTOM") {
+        setZonesList(getZonesList().map((z) => (z.id === zoneId ? { ...z, scans: Number(z.scans || 0) + 1, rate: Math.min(100, Number(z.rate || 0) + 5) } : z)));
+      }
+      if (currentUser) {
+        const list = getStaffList();
+        const idx = list.findIndex((s) => s.userId === currentUser.userId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], status: "STANDBY", floor: floor || list[idx].floor, lastScanAt: timestamp, standbyExpiresAt: expIso };
+          currentUser = { ...list[idx], role: normalizeRole(list[idx].role) };
+          setStaffList(list);
+          pushStaffToCloud(list[idx]);
+        }
+      }
+      if (db) {
+        try {
+          await db.collection(STANDBY_COLLECTION).add({ type: "qr_checkin", userId: currentUser?.userId || "unknown", staffName: currentUser?.fullName || "Unknown", department: currentUser?.department || "Operation", zoneId, zoneLabel, floor, dutyWindow: dutyWindow || "", payload: raw, note, checkedInAt: timestamp, standbyExpiresAt: expIso });
+        } catch (err) { console.error("Firestore QR checkin save error:", err); }
+      }
+      const fb = document.getElementById("qrScannerFeedback");
+      if (fb) fb.textContent = `✅ Confirmed & Logged at ${zoneLabel} (${timeLabel}) — Standby Active 20m until ${expLabel}`;
+      showAlertToast(`✅ QR Check-In: ${currentUser?.fullName || "Staff"} checked in at ${zoneLabel} (${timeLabel})`, `CHK_${Date.now()}`, "info");
+      const inp = document.getElementById("qrPayloadInput");
+      if (inp) inp.value = "";
+      closeQrConfirmLogModal();
+      renderAllViews();
+    }
+
+    function applyManualQrInput() {
+      const val = document.getElementById("qrPayloadInput").value.trim();
+      if (!val) return;
+      openQrConfirmLogModal(val);
+    }
+    async function startCameraQr() {
+      const video = document.getElementById("qrCamVideo");
+      if (!video || !navigator.mediaDevices?.getUserMedia) return;
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = camStream; video.classList.remove("hidden"); await video.play();
+        const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const tick = () => {
+          if (!camStream) return;
+          if (video.readyState === video.HAVE_ENOUGH_DATA && typeof window.jsQR === "function") {
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight; ctx.drawImage(video, 0, 0);
+            const code = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+            if (code?.data) { document.getElementById("qrPayloadInput").value = code.data; stopCameraQr(); openQrConfirmLogModal(code.data); return; }
+          }
+          camRafId = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (_) {}
+    }
+    function stopCameraQr() {
+      if (camRafId) { cancelAnimationFrame(camRafId); camRafId = null; }
+      if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+      document.getElementById("qrCamVideo")?.classList.add("hidden");
+    }
+    function scanQrImageFile(ev) {
+      const file = ev.target?.files?.[0];
+      if (!file || typeof window.jsQR !== "function") return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+        const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
+        const code = window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        if (code?.data) { document.getElementById("qrPayloadInput").value = code.data; openQrConfirmLogModal(code.data); }
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function enableAlerts() {
+      zoneRuntime.alertsEnabled = !zoneRuntime.alertsEnabled;
+      const btn = document.querySelector(".icon-circle-btn");
+      if (btn) btn.classList.toggle("alerts-armed", zoneRuntime.alertsEnabled);
+      if (zoneRuntime.alertsEnabled) {
+        if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+        playAlertChime();
+        showAlertToast("🔔 Live Alerts ON — Sound chime & desktop notifications active for urgent requests.", "", "info");
+      } else {
+        showAlertToast("🔕 Live Alert sound muted (visual banner & toasts remain active).", "", "info");
+      }
+      evaluateZoneNow();
     }
 
     function renderAllViews() {
-      applyRoleLockdown();
-      syncDepartmentDropdowns();
       syncFloorDropdownsEverywhere();
-      updateTopStats();
+      syncDepartmentDropdowns();
+      renderAdminDeptFolders();
+      const staff = isAdmin() ? getStaffList() : getStaffList().filter((s) => s.department === currentUser?.department);
+      document.getElementById("kpi1Val").textContent = String(staff.length);
+      document.getElementById("kpi2Val").textContent = String(staff.filter((s) => s.status !== "LEFT_ZONE").length);
+      document.getElementById("kpi3Val").textContent = String(getFloorsList().length);
+      document.getElementById("kpi4Val").textContent = String(staff.filter((s) => s.status === "LEFT_ZONE").length);
+
+      applyRoleLockdown();
       renderAttendanceChart();
       renderIncidents();
       renderZoneQrGrid();
       renderCampusMap();
       renderFloorsCatalog();
-      renderStaffDirectory();
       renderZonesCatalog();
       renderWeeklyRoster();
+      renderStaffDirectory();
+      renderStaffHome();
       syncAnchorInputsFromState();
-      renderStaffPortal();
-      lastSnapshotSignature = computeStateSignature();
+      syncDashboardAlertBannerFromIncidents();
     }
 
     Object.assign(window, {
-      setLanguage, toggleManageDropdown, openPage,
-      handleAddCustomFloor, deleteFloor,
+      login, logout, setLanguage, openPage, toggleManageDropdown,
       clearAnalyticsData, restoreSampleAnalytics,
-      login, logout, setChartRange, setChartMode, setIncidentFilter, resolveIncident,
-      clearResolvedIncidents, toggleShowAllQrZones, openZoneQrModal, closeQrPreviewModal,
-      copyCurrentModalQr, setBuildingFloorFilter, selectMapZone, handleAddStaff,
-      openEditStaffModal, closeEditStaffModal, saveEditedStaff, setStaffPositionInline,
-      deleteStaffRow, handleCreateZone, deleteZoneRow,
-      shiftWeekOffset, handleDragStart, handleDropToCell, handleDropToDelete,
-      removeAssignment, quickAssignFirstAvailable, openBatchAssignModal,
-      closeBatchAssignModal, applyBatchAssignment,
-      setModalTimePreset, openAssignTimeModal, closeAssignTimeModal,
-      openEditAssignmentTime, confirmAssignTimeModal, syncAnchorInputsFromState,
-      saveAnchorConfig, captureCurrentAnchorGps, evaluateZoneNow, enableAlerts,
-      applyManualQrInput, startCameraQr, stopCameraQr, scanQrImageFile,
-      openStaffPage, setStaffRequestKind, prepareConfirmStaffRequest,
-      closeStaffRequestConfirmModal, confirmAndSendStaffRequest,
-      openQrScannerModal, requestShiftSwap, quickReportIncident,
-      closeQrConfirmLogModal, submitConfirmedQrLog
+      handleAddCustomFloor, deleteFloor,
+      setChartRange, setChartMode, setIncidentFilter, resolveIncident, clearResolvedIncidents,
+      toggleShowAllQrZones, openZoneQrModal, closeQrPreviewModal, copyCurrentModalQr,
+      setBuildingFloorFilter, selectMapZone,
+      handleAddStaff, deleteStaffRow, openEditStaffModal, closeEditStaffModal, saveEditedStaff, setStaffPositionInline,
+      setAdminDeptFolder, onStaffDeptDropdownChange,
+      handleCreateZone, deleteZoneRow,
+      shiftWeekOffset, handleDragStart, handleDropToCell, handleDropToDelete, quickAssignFirstAvailable, removeAssignment,
+      openBatchAssignModal, closeBatchAssignModal, applyBatchAssignment,
+      openAssignTimeModal, closeAssignTimeModal, openEditAssignmentTime, confirmAssignTimeModal, setModalTimePreset,
+      openStaffPage, setStaffRequestKind, prepareConfirmStaffRequest, closeStaffRequestConfirmModal, confirmAndSendStaffRequest,
+      syncAnchorInputsFromState, saveAnchorConfig, captureCurrentAnchorGps, evaluateZoneNow,
+      startCameraQr, stopCameraQr, scanQrImageFile, applyManualQrInput,
+      openQrConfirmLogModal, closeQrConfirmLogModal, submitConfirmedQrLog, enableAlerts,
+      applyThemeTemplate, toggleThemeAnimations, openThemePickerModal, closeThemePickerModal
     });
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const savedZone = loadJson(STORAGE_ZONE_KEY, null);
-      if (savedZone) {
-        if (typeof savedZone.radiusMeters === "number" && savedZone.radiusMeters > 0) zoneRuntime.radiusMeters = savedZone.radiusMeters;
-        if (savedZone.floorAnchors) zoneRuntime.floorAnchors = savedZone.floorAnchors;
-      }
-      setLanguage(loadJson(STORAGE_LANG_KEY, "km"));
-      syncStaffFromCloud();
-      syncRosterFromCloud();
-      syncStandbyDocsFromCloud();
-    });
+    // Initialize saved seasonal theme BEFORE login screen displays
+    let savedTheme = "golden";
+    try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "golden"; } catch (_) {}
+    applyThemeTemplate(savedTheme, false);
+
+    loadZoneState();
+    setLanguage(loadJson(STORAGE_LANG_KEY, "km"));
   })();
   </script>
 </body>
