@@ -2150,36 +2150,41 @@
               </div>
               <div>
                 <label for="cfgFloorSelect">ជាន់ • Floor</label>
-                <select id="cfgFloorSelect" onchange="syncAnchorInputsFromState()"></select>
+                <select id="cfgFloorSelect" onchange="onAnchorSlotOrFloorChanged()"></select>
               </div>
               <div>
                 <label for="cfgSlotSelect">ចំណុច QR • QR Slot</label>
-                <select id="cfgSlotSelect" onchange="syncAnchorInputsFromState()">
+                <select id="cfgSlotSelect" onchange="onAnchorSlotOrFloorChanged()">
                   <option value="0">QR-1 (Point A)</option>
                   <option value="1">QR-2 (Point B)</option>
+                  <option value="2">QR-3 (Point C)</option>
                 </select>
               </div>
               <div>
                 <label for="cfgCatchMeters">រង្វង់ចាប់ • Catch Meters (m)</label>
-                <input id="cfgCatchMeters" type="number" min="0.5" max="500" step="0.5" value="7" onchange="saveAnchorConfig()" />
+                <input id="cfgCatchMeters" type="number" min="0.5" max="500" step="0.5" value="7" />
               </div>
               <div>
                 <label for="cfgLat">Latitude</label>
-                <input id="cfgLat" type="number" step="any" onchange="saveAnchorConfig()" />
+                <input id="cfgLat" type="number" step="any" />
               </div>
               <div>
                 <label for="cfgLng">Longitude</label>
-                <input id="cfgLng" type="number" step="any" onchange="saveAnchorConfig()" />
+                <input id="cfgLng" type="number" step="any" />
               </div>
             </div>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center;">
               <button type="button" id="btnCaptureGpsAnchor" class="btn-primary-grad" style="margin:0;" onclick="captureCurrentAnchorGps()">📍 កំណត់ពី GPS • Set From GPS</button>
+              <button type="button" id="btnSaveAnchor" class="btn-primary-grad" style="margin:0; background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16;" onclick="saveAnchorConfig()">💾 រក្សាទុក • Save Anchor</button>
+              <button type="button" id="btnEditAnchor" class="btn-gold-outline hidden" onclick="unlockAnchorForEdit()">✏️ កែសម្រួល • Edit Anchor</button>
+              <button type="button" id="btnCancelEditAnchor" class="btn-outline-pill hidden" onclick="cancelAnchorEdit()">Cancel</button>
               <button type="button" class="btn-gold-outline" onclick="evaluateZoneNow(false)">🔍 ពិនិត្យតំបន់ឥឡូវនេះ • Check Zone Now</button>
               <button type="button" id="btnSimulateOutOfZone" class="btn-danger-outline" onclick="simulateStaffZoneCheck('LEFT_ZONE')">🧪 Test Catch: Outside Zone (Red Alert)</button>
               <button type="button" id="btnSimulateInZone" class="btn-outline-pill" style="color:#4ade80; border-color:#22c55e;" onclick="simulateStaffZoneCheck('STANDBY')">✓ Test Catch: Back Inside Zone (Green Safezone)</button>
             </div>
             <div id="anchorStatusText" class="small" style="font-weight:700; margin-top:8px; color:#e2e8f0;"></div>
+            <div id="savedAnchorsSummaryList" style="margin-top:12px;"></div>
             <div id="zoneStaffComplianceList" style="margin-top:12px;"></div>
           </div>
         </div>
@@ -5195,48 +5200,137 @@
       return 7;
     }
 
+    let anchorEditUnlocked = false;
+
+    function getAnchorSlotKey(zoneId, slotIndex = 0) {
+      return `${zoneId}__S${slotIndex}`;
+    }
+
+    function setAnchorFieldsLocked(locked) {
+      const admin = isAdmin();
+      const disableFields = !admin || locked;
+      ["cfgCatchMeters", "cfgLat", "cfgLng", "btnCaptureGpsAnchor"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disableFields;
+      });
+      document.getElementById("btnSaveAnchor")?.classList.toggle("hidden", !admin || locked);
+      document.getElementById("btnEditAnchor")?.classList.toggle("hidden", !admin || !locked);
+      document.getElementById("btnCancelEditAnchor")?.classList.toggle("hidden", !admin || locked || !anchorEditUnlocked);
+    }
+
     function onAnchorZoneChanged() {
       const zId = document.getElementById("cfgZoneSelect")?.value;
       const zObj = getZonesList().find((z) => z.id === zId);
       const fSel = document.getElementById("cfgFloorSelect");
       if (zObj && fSel) fSel.value = zObj.band;
+      anchorEditUnlocked = false;
       syncAnchorInputsFromState();
+    }
+
+    function onAnchorSlotOrFloorChanged() {
+      anchorEditUnlocked = false;
+      syncAnchorInputsFromState();
+    }
+
+    function unlockAnchorForEdit() {
+      if (!isAdmin()) return;
+      anchorEditUnlocked = true;
+      setAnchorFieldsLocked(false);
+      const statusEl = document.getElementById("anchorStatusText");
+      if (statusEl) {
+        statusEl.textContent = "✏️ Edit mode enabled — update GPS or coordinates, then click Save Anchor.";
+      }
+    }
+
+    function cancelAnchorEdit() {
+      anchorEditUnlocked = false;
+      syncAnchorInputsFromState();
+    }
+
+    function editSavedAnchor(zoneId, slotIndex) {
+      const zSel = document.getElementById("cfgZoneSelect");
+      const sSel = document.getElementById("cfgSlotSelect");
+      const fSel = document.getElementById("cfgFloorSelect");
+      const zObj = getZonesList().find((z) => z.id === zoneId);
+      if (zSel) zSel.value = zoneId;
+      if (fSel && zObj) fSel.value = zObj.band;
+      if (sSel) sSel.value = String(slotIndex);
+      anchorEditUnlocked = true;
+      syncAnchorInputsFromState();
+      document.getElementById("cfgCatchMeters")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderSavedAnchorsList() {
+      const box = document.getElementById("savedAnchorsSummaryList");
+      if (!box) return;
+      const zones = getZonesList();
+      const entries = Object.entries(zoneRuntime.zoneAnchors || {})
+        .filter(([k, v]) => v && typeof v.lat === "number" && typeof v.lng === "number");
+
+      if (!entries.length) {
+        box.innerHTML = `<div class="small" style="color:var(--ink-muted);">No saved QR anchors yet. Select a zone &amp; QR slot above, capture GPS, then click <strong>Save Anchor</strong>.</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="small" style="font-weight:700; color:var(--gold-bright); margin-bottom:6px;">
+          📋 Saved QR Anchors (${entries.length}):
+        </div>
+        ${entries.map(([key, anc]) => {
+          const isSlotted = key.includes("__S");
+          const zoneId = isSlotted ? key.split("__S")[0] : key;
+          const slotIdx = isSlotted ? Number(key.split("__S")[1] || 0) : Number(anc.slotIndex || 0);
+          const zObj = zones.find((z) => z.id === zoneId);
+          const zName = zObj ? `${zObj.khName} (${zObj.band})` : zoneId;
+          const rad = typeof anc.radiusMeters === "number" ? anc.radiusMeters : 7;
+          return `
+            <div class="detail-list-card ok-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div>
+                <strong style="color:var(--gold-bright);">${zName} • QR-${slotIdx + 1}</strong><br>
+                <span class="small">${anc.lat.toFixed(6)}, ${anc.lng.toFixed(6)} • Catch Radius: ${rad}m</span>
+              </div>
+              ${isAdmin() ? `<button type="button" class="btn-outline-pill" onclick="editSavedAnchor('${zoneId}', ${slotIdx})">✏️ Edit</button>` : ""}
+            </div>`;
+        }).join("")}
+      `;
     }
 
     function syncAnchorInputsFromState() {
       const zId = document.getElementById("cfgZoneSelect")?.value || getZonesList()[0]?.id || "Z_A1";
+      const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
+      const slotKey = getAnchorSlotKey(zId, slot);
       const zObj = getZonesList().find((z) => z.id === zId);
       const fl = normalizeFloorCode(document.getElementById("cfgFloorSelect")?.value || zObj?.band || "FL G");
-      const zAnc = zoneRuntime.zoneAnchors[zId] || {};
+
+      const zAnc = zoneRuntime.zoneAnchors[slotKey] || (slot === 0 ? zoneRuntime.zoneAnchors[zId] : null) || {};
       const latVal = typeof zAnc.lat === "number" ? zAnc.lat : null;
       const lngVal = typeof zAnc.lng === "number" ? zAnc.lng : null;
       const radVal = typeof zAnc.radiusMeters === "number" && zAnc.radiusMeters > 0 ? zAnc.radiusMeters : 7;
+      const hasSaved = latVal !== null && lngVal !== null;
 
       const rEl = document.getElementById("cfgCatchMeters");
       const latEl = document.getElementById("cfgLat");
       const lngEl = document.getElementById("cfgLng");
       if (rEl) rEl.value = radVal;
-      if (latEl) latEl.value = typeof latVal === "number" ? latVal : "";
-      if (lngEl) lngEl.value = typeof lngVal === "number" ? lngVal : "";
+      if (latEl) latEl.value = hasSaved ? latVal : "";
+      if (lngEl) lngEl.value = hasSaved ? lngVal : "";
 
       const boundLbl = document.getElementById("anchorBoundZoneLabel");
       const coordsLbl = document.getElementById("anchorCoordsPreview");
       const sumBadge = document.getElementById("anchorCatchSummaryBadge");
-      if (boundLbl) boundLbl.textContent = zObj ? `${zObj.khName} (${fl})` : `${zId} (${fl})`;
-      if (coordsLbl) {
-        coordsLbl.textContent = (typeof latVal === "number" && typeof lngVal === "number")
-          ? `${latVal.toFixed(6)}, ${lngVal.toFixed(6)}`
-          : "Not set yet";
-      }
+      if (boundLbl) boundLbl.textContent = `${zObj ? zObj.khName : zId} (${fl}) • QR-${slot + 1}`;
+      if (coordsLbl) coordsLbl.textContent = hasSaved ? `${latVal.toFixed(6)}, ${lngVal.toFixed(6)}` : "Not set yet";
       if (sumBadge) sumBadge.textContent = `● Catch Radius: ${radVal}m`;
 
       const statusEl = document.getElementById("anchorStatusText");
       if (statusEl) {
-        statusEl.textContent = (typeof latVal === "number" && typeof lngVal === "number")
-          ? `Active anchor for ${zObj?.khName || zId}: ${latVal.toFixed(6)}, ${lngVal.toFixed(6)} • Catch radius: ${radVal}m.`
-          : `No GPS anchor saved for ${zObj?.khName || zId} yet. Click "កំណត់ពី GPS • Set From GPS" or enter Lat/Lng.`;
+        statusEl.textContent = hasSaved
+          ? `Saved anchor for ${zObj?.khName || zId} (QR-${slot + 1}): ${latVal.toFixed(6)}, ${lngVal.toFixed(6)} • Catch radius: ${radVal}m.`
+          : `No GPS anchor saved for ${zObj?.khName || zId} (QR-${slot + 1}) yet. Click "កំណត់ពី GPS • Set From GPS" and then Save Anchor.`;
       }
 
+      setAnchorFieldsLocked(hasSaved && !anchorEditUnlocked);
+      renderSavedAnchorsList();
       renderZoneStaffCompliance();
     }
 
@@ -5244,13 +5338,22 @@
       if (!isAdmin()) return;
       const zId = document.getElementById("cfgZoneSelect")?.value || getZonesList()[0]?.id || "Z_A1";
       const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
+      const slotKey = getAnchorSlotKey(zId, slot);
       const r = Math.max(0.5, Number(document.getElementById("cfgCatchMeters")?.value) || 7);
       const latRaw = parseFloat(document.getElementById("cfgLat")?.value);
       const lngRaw = parseFloat(document.getElementById("cfgLng")?.value);
       const lat = Number.isFinite(latRaw) ? latRaw : null;
       const lng = Number.isFinite(lngRaw) ? lngRaw : null;
 
-      zoneRuntime.zoneAnchors[zId] = { lat, lng, radiusMeters: r, slotIndex: slot };
+      if (lat === null || lng === null) {
+        const statusEl = document.getElementById("anchorStatusText");
+        if (statusEl) statusEl.textContent = "⚠ Please capture GPS or enter both Latitude and Longitude before saving.";
+        return;
+      }
+
+      const record = { lat, lng, radiusMeters: r, slotIndex: slot, zoneId: zId };
+      zoneRuntime.zoneAnchors[slotKey] = record;
+      if (slot === 0) zoneRuntime.zoneAnchors[zId] = record;
 
       const payload = {
         radiusMeters: zoneRuntime.radiusMeters,
@@ -5259,8 +5362,11 @@
       };
       writeLocalOnly(STORAGE_ZONE_KEY, payload);
       pushSystemConfigToCloud({ floors: getFloorsList(), ...payload });
+
+      anchorEditUnlocked = false;
       syncAnchorInputsFromState();
       renderZoneQrCards();
+      showAlertToast(`Saved QR-${slot + 1} anchor for ${zId} (${lat.toFixed(6)}, ${lng.toFixed(6)}).`, "info");
     }
 
     function captureCurrentAnchorGps() {
@@ -5270,12 +5376,12 @@
         if (statusEl) statusEl.textContent = "Geolocation not supported in this browser.";
         return;
       }
-      if (statusEl) statusEl.textContent = "Capturing high-accuracy GPS coordinates...";
+      if (statusEl) statusEl.textContent = "Capturing high-accuracy GPS coordinates... (Click Save Anchor when ready)";
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           document.getElementById("cfgLat").value = pos.coords.latitude.toFixed(6);
           document.getElementById("cfgLng").value = pos.coords.longitude.toFixed(6);
-          saveAnchorConfig();
+          if (statusEl) statusEl.textContent = `GPS captured: ${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)} — click "Save Anchor" to save.`;
         },
         (err) => {
           if (statusEl) statusEl.textContent = `GPS error: ${err.message}`;
@@ -6446,6 +6552,10 @@
     window.focusAnchorEditorForZone = focusAnchorEditorForZone;
     window.onAnchorZoneChanged = onAnchorZoneChanged;
     window.syncAnchorInputsFromState = syncAnchorInputsFromState;
+    window.onAnchorSlotOrFloorChanged = onAnchorSlotOrFloorChanged;
+    window.unlockAnchorForEdit = unlockAnchorForEdit;
+    window.cancelAnchorEdit = cancelAnchorEdit;
+    window.editSavedAnchor = editSavedAnchor;
     window.saveAnchorConfig = saveAnchorConfig;
     window.captureCurrentAnchorGps = captureCurrentAnchorGps;
     window.simulateStaffZoneCheck = simulateStaffZoneCheck;
