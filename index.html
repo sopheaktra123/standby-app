@@ -1648,10 +1648,10 @@
 
       <form id="loginForm" onsubmit="event.preventDefault(); login();">
         <label id="lblLoginUser" for="loginUsername">User ID ឬ Staff ID • User ID or Staff ID</label>
-        <input id="loginUsername" type="text" autocomplete="username" placeholder="" />
+        <input id="loginUsername" type="text" autocomplete="username" placeholder="ឧ. pom.sokray ឬ 5021" />
 
         <label id="lblLoginPass" for="loginPassword">ពាក្យសម្ងាត់ • Password</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="" />
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="ទុកទំនេរប្រសិនបើមិនមានពាក្យសម្ងាត់" />
 
         <div id="loginErrorMsg" class="small" style="color:#f87171; font-weight:700; margin-top:8px;"></div>
 
@@ -2473,9 +2473,12 @@
           </div>
         </div>
 
-        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px;">
-          <button type="button" class="btn-outline-pill" onclick="closeEditStaffModal()">Cancel</button>
-          <button type="submit" class="btn-primary-grad" style="margin:0;">💾 រក្សាទុក &amp; ធ្វើបច្ចុប្បន្នភាពទាំងអស់</button>
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-top:16px;">
+          <button type="button" id="btnDeleteStaffModal" class="btn-danger-outline" onclick="deleteStaffFromModal()">🗑 លុបបុគ្គលិក • Delete Staff</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;">
+            <button type="button" class="btn-outline-pill" onclick="closeEditStaffModal()">Cancel</button>
+            <button type="submit" class="btn-primary-grad" style="margin:0;">💾 រក្សាទុក &amp; ធ្វើបច្ចុប្បន្នភាពទាំងអស់</button>
+          </div>
         </div>
       </form>
     </div>
@@ -4790,8 +4793,15 @@
             <td style="padding:10px;"><span style="color:var(--gold-bright); font-weight:700;">${s.position || "Staff"}</span><br><span class="small">Floor: ${s.floor || "FL G"}</span></td>
             <td style="padding:10px;"><span class="role-tag-pill">${s.department}</span></td>
             <td style="padding:10px; font-weight:700; color:${stColor};">${s.status || "STANDBY"}</td>
-            <td style="padding:10px;">
-              ${canEdit ? `<button type="button" class="btn-outline-pill" onclick="openEditStaffModal('${s.userId}')">✏️ កែ • Edit</button>` : `<span class="small">View Only</span>`}
+            <td style="padding:10px; white-space:nowrap;">
+              ${canEdit
+                ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+                     <button type="button" class="btn-outline-pill" onclick="openEditStaffModal('${s.userId}')">✏️ កែ • Edit</button>
+                     ${currentUser && normalizeIdValue(currentUser.userId) !== normalizeIdValue(s.userId)
+                       ? `<button type="button" class="btn-danger-outline" onclick="deleteStaffMember('${s.userId}')">🗑 លុប • Delete</button>`
+                       : ""}
+                   </div>`
+                : `<span class="small">View Only</span>`}
             </td>
           </tr>`;
       }).join("");
@@ -4813,6 +4823,11 @@
       document.getElementById("editStaffId").value = target.staffId || "";
       document.getElementById("editStatus").value = target.status || "STANDBY";
       document.getElementById("editPassword").value = "";
+
+      const delBtn = document.getElementById("btnDeleteStaffModal");
+      const isSelf = currentUser && normalizeIdValue(currentUser.userId) === normalizeIdValue(target.userId);
+      if (delBtn) delBtn.classList.toggle("hidden", isSelf || (!isAdmin() && !isBoss()));
+
       document.getElementById("editStaffModal").classList.remove("hidden");
     }
 
@@ -4850,6 +4865,53 @@
       pushStaffToCloud(updatedObj);
       closeEditStaffModal();
       renderAllViews();
+    }
+
+    function deleteStaffMember(userId) {
+      if (!isAdmin() && !isBoss()) return;
+      const uidNorm = normalizeIdValue(userId);
+      if (!uidNorm) return;
+      if (currentUser && normalizeIdValue(currentUser.userId) === uidNorm) {
+        alert("មិនអាចលុបគណនីដែលកំពុងចូលប្រើបានទេ • Cannot delete your own active account.");
+        return;
+      }
+      const list = getStaffList();
+      const target = list.find((s) => normalizeIdValue(s.userId) === uidNorm);
+      if (!target || !canManageTargetStaff(target)) return;
+
+      const confirmed = confirm(`លុបបុគ្គលិក "${target.fullName}" (${target.userId})?\nDelete staff "${target.fullName}" (${target.userId})?`);
+      if (!confirmed) return;
+
+      const remaining = list.filter((s) => normalizeIdValue(s.userId) !== uidNorm);
+      writeLocalOnly(STORAGE_STAFF_KEY, remaining);
+      deleteStaffFromCloud(uidNorm);
+
+      const roster = getRosterAssignments();
+      let rosterChanged = false;
+      Object.keys(roster).forEach((key) => {
+        if (key.startsWith("__week_snapshot_")) return;
+        const beforeLen = (roster[key] || []).length;
+        const filtered = (roster[key] || [])
+          .map((x) => normalizeRosterEntry(x))
+          .filter((item) => item && item.userId !== uidNorm);
+        if (filtered.length !== beforeLen) {
+          roster[key] = filtered;
+          rosterChanged = true;
+        }
+      });
+      if (rosterChanged) {
+        writeLocalOnly(STORAGE_ROSTER_KEY, roster);
+        pushRosterToCloud(roster);
+      }
+
+      refreshAutoSyncSnapshot(true);
+    }
+
+    function deleteStaffFromModal() {
+      const origId = document.getElementById("editOriginalUserId")?.value || "";
+      if (!origId) return;
+      closeEditStaffModal();
+      deleteStaffMember(origId);
     }
 
     function handleCreateZone(ev) {
@@ -6414,6 +6476,8 @@
     window.setAdminDeptFolder = setAdminDeptFolder;
     window.onStaffDeptDropdownChange = onStaffDeptDropdownChange;
     window.openEditStaffModal = openEditStaffModal;
+    window.deleteStaffMember = deleteStaffMember;
+    window.deleteStaffFromModal = deleteStaffFromModal;
     window.closeEditStaffModal = closeEditStaffModal;
     window.saveEditedStaff = saveEditedStaff;
     window.handleAddCustomFloor = handleAddCustomFloor;
