@@ -1466,6 +1466,42 @@
       padding: 10px 12px;
       font-size: 12px;
     }
+
+    /* ==========================================================================
+       PRINT STYLES — THEME-AWARE QR PRINTING (HIDE RAW URL ON PRINT)
+       ========================================================================== */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #qrModalUrlText,
+      .print-hide {
+        display: none !important;
+      }
+      body.printing-single-qr > *:not(#qrPreviewModal) {
+        display: none !important;
+      }
+      body.printing-single-qr #qrPreviewModal {
+        position: static !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+      }
+      body.printing-single-qr #qrPreviewModal .modal-card {
+        box-shadow: none !important;
+        border: 2px solid var(--gold-bright) !important;
+        max-height: none !important;
+        width: min(460px, 100%) !important;
+        margin: 24px auto !important;
+      }
+      body.printing-single-qr #qrPreviewModal .modal-card button {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2520,7 +2556,8 @@
       <div id="qrModalAnchorInfo" class="small" style="color:#4ade80; font-weight:700; margin-bottom:6px;"></div>
       <div id="qrModalUrlText" class="small" style="word-break:break-all; background:var(--navy-abyss); padding:8px; border-radius:10px;"></div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
-        <button type="button" class="btn-primary-grad" style="margin:0;" onclick="copyCurrentModalQr()">Copy Link</button>
+        <button type="button" class="btn-primary-grad" style="margin:0;" onclick="printCurrentModalQr()">🖨 Print QR • បោះពុម្ព QR</button>
+        <button type="button" class="btn-gold-outline" style="margin:0;" onclick="copyCurrentModalQr()">Copy Link</button>
         <button type="button" class="btn-outline-pill" onclick="closeQrPreviewModal()">Close</button>
       </div>
     </div>
@@ -5103,6 +5140,17 @@
 
     function closeQrPreviewModal() { document.getElementById("qrPreviewModal").classList.add("hidden"); }
 
+    function printCurrentModalQr() {
+      document.body.classList.add("printing-single-qr");
+      const cleanup = () => {
+        document.body.classList.remove("printing-single-qr");
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      setTimeout(cleanup, 1000);
+    }
+
     function copyCurrentModalQr() {
       if (!activeModalQrUrl) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5138,19 +5186,13 @@
         const za = zoneRuntime.zoneAnchors[zoneId];
         if (typeof za.lat === "number" && typeof za.lng === "number") return za;
       }
-      const normFl = normalizeFloorCode(floorCode || "FL G");
-      const list = zoneRuntime.floorAnchors[normFl];
-      if (Array.isArray(list)) {
-        const valid = list.find((a) => a && typeof a.lat === "number" && typeof a.lng === "number");
-        if (valid) return valid;
-      }
-      return zoneRuntime.zoneAnchors[zoneId] || null;
+      return null;
     }
 
     function getEffectiveRadiusForZone(zoneId) {
       const za = zoneId ? zoneRuntime.zoneAnchors[zoneId] : null;
       if (za && typeof za.radiusMeters === "number" && za.radiusMeters > 0) return za.radiusMeters;
-      return zoneRuntime.radiusMeters || 7;
+      return 7;
     }
 
     function onAnchorZoneChanged() {
@@ -5165,13 +5207,10 @@
       const zId = document.getElementById("cfgZoneSelect")?.value || getZonesList()[0]?.id || "Z_A1";
       const zObj = getZonesList().find((z) => z.id === zId);
       const fl = normalizeFloorCode(document.getElementById("cfgFloorSelect")?.value || zObj?.band || "FL G");
-      const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
       const zAnc = zoneRuntime.zoneAnchors[zId] || {};
-      const fArr = zoneRuntime.floorAnchors[fl] || [{ lat: null, lng: null }, { lat: null, lng: null }];
-      const fAnc = fArr[slot] || { lat: null, lng: null };
-      const latVal = typeof zAnc.lat === "number" ? zAnc.lat : fAnc.lat;
-      const lngVal = typeof zAnc.lng === "number" ? zAnc.lng : fAnc.lng;
-      const radVal = typeof zAnc.radiusMeters === "number" && zAnc.radiusMeters > 0 ? zAnc.radiusMeters : (zoneRuntime.radiusMeters || 7);
+      const latVal = typeof zAnc.lat === "number" ? zAnc.lat : null;
+      const lngVal = typeof zAnc.lng === "number" ? zAnc.lng : null;
+      const radVal = typeof zAnc.radiusMeters === "number" && zAnc.radiusMeters > 0 ? zAnc.radiusMeters : 7;
 
       const rEl = document.getElementById("cfgCatchMeters");
       const latEl = document.getElementById("cfgLat");
@@ -5204,7 +5243,6 @@
     function saveAnchorConfig() {
       if (!isAdmin()) return;
       const zId = document.getElementById("cfgZoneSelect")?.value || getZonesList()[0]?.id || "Z_A1";
-      const fl = normalizeFloorCode(document.getElementById("cfgFloorSelect")?.value || "FL G");
       const slot = Number(document.getElementById("cfgSlotSelect")?.value || 0);
       const r = Math.max(0.5, Number(document.getElementById("cfgCatchMeters")?.value) || 7);
       const latRaw = parseFloat(document.getElementById("cfgLat")?.value);
@@ -5212,9 +5250,6 @@
       const lat = Number.isFinite(latRaw) ? latRaw : null;
       const lng = Number.isFinite(lngRaw) ? lngRaw : null;
 
-      zoneRuntime.radiusMeters = r;
-      if (!zoneRuntime.floorAnchors[fl]) zoneRuntime.floorAnchors[fl] = [{ lat: null, lng: null }, { lat: null, lng: null }];
-      zoneRuntime.floorAnchors[fl][slot] = { lat, lng };
       zoneRuntime.zoneAnchors[zId] = { lat, lng, radiusMeters: r, slotIndex: slot };
 
       const payload = {
@@ -5226,7 +5261,6 @@
       pushSystemConfigToCloud({ floors: getFloorsList(), ...payload });
       syncAnchorInputsFromState();
       renderZoneQrCards();
-      evaluateZoneNow(false);
     }
 
     function captureCurrentAnchorGps() {
@@ -6407,6 +6441,7 @@
     window.toggleShowAllQrZones = toggleShowAllQrZones;
     window.openQrPreviewModal = openQrPreviewModal;
     window.closeQrPreviewModal = closeQrPreviewModal;
+    window.printCurrentModalQr = printCurrentModalQr;
     window.copyCurrentModalQr = copyCurrentModalQr;
     window.focusAnchorEditorForZone = focusAnchorEditorForZone;
     window.onAnchorZoneChanged = onAnchorZoneChanged;
